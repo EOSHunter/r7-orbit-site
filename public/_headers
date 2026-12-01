@@ -25,7 +25,7 @@
 # (docs/PAGES.md "Waitlist"): its widget is a frame too. Nothing is requested from it unless the waitlist is on and the reader
 # comes to the form.
 /projects/*
-  Content-Security-Policy: frame-src https://vesper.r7orbit.io https://housepainter.r7orbit.io https://challenges.cloudflare.com
+  Content-Security-Policy: frame-src https://vesper.r7orbit.io https://housepainter.r7orbit.io https://lastiteration.r7orbit.io https://challenges.cloudflare.com
 
 # An unlisted page (the Movie Wheel). It is not linked from the nav, the sitemap or robots.txt (listing it there would advertise it); this keeps
 # it out of search results too. Sign-in (Cloudflare Access, docs/MOVIE_WHEEL.md) protects it. no-cache makes a browser check for a newer copy of the
