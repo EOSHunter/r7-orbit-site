@@ -85,7 +85,11 @@ describe('the frame-src rule for a game', () => {
   const headers = readFileSync('public/_headers', 'utf8');
 
   it('reads the hosts public/_headers lets the site frame', () => {
-    expect(frameSrcOrigins(headers)).toEqual(['https://vesper.r7orbit.io', 'https://housepainter.r7orbit.io']);
+    expect(frameSrcOrigins(headers)).toEqual([
+      'https://vesper.r7orbit.io',
+      'https://housepainter.r7orbit.io',
+      'https://lastiteration.r7orbit.io',
+    ]);
     expect(frameSrcOrigins('/*\n  X: y\n')).toEqual([]);
     // Turnstile (the waitlist form) is framed on project pages too, but it is not a place a game can be.
     expect(frameSrcOrigins('/projects/*\n  Content-Security-Policy: frame-src https://a.test https://challenges.cloudflare.com\n')).toEqual(['https://a.test']);

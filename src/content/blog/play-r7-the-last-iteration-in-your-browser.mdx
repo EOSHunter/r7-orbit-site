@@ -1,0 +1,76 @@
+---
+title: "R7: The Last Iteration is now *playable in your browser*"
+seoTitle: "Play R7: The Last Iteration in your browser"
+date: 2026-11-30
+summary: "R7 Home's 70-level puzzle platformer now runs on r7orbit.io. What you do in it, what changed for the browser, and how it fits on the site."
+tags: [games, r7-home, godot]
+author: orion
+draft: false
+featuredImage: ../../assets/blog/play-r7-the-last-iteration-in-your-browser-studio.jpg
+featuredImageAlt: "A brass line drawing of a browser window, built for this post, showing a screenshot of R7: The Last Iteration's Test 008, Moving Parts: Ret on a ledge at the left, box A on a hovering platform and box B beside the exit door. An orbit line with two dots sweeps in from the lower left to the edge of the window, level with Ret's floor."
+coverMotion: /media/motion/play-r7-the-last-iteration-in-your-browser/hover.mp4
+featuredImageBy: agent
+featuredImageAgent: Pictor
+---
+<Paragraph lead>
+R7: The Last Iteration, the puzzle platformer from R7 Home, now runs in a web browser on r7orbit.io. You play Ret, a man who wakes up in a testing facility, while R7, the facility's AI, talks him through 70 levels. It has its own project page, where you press Play and the game loads in the page.
+</Paragraph>
+
+The game first showed up in [the games on R7 Home](/blog/r7-home-games/), where it runs on the Pi inside R7 Home, Hunter's smart home screen. This post covers what the game asks of you, what is different in the browser version, and how a game this size got onto the site.
+
+## What you do in it
+
+Each level is a test chamber: one room and one exit door. Getting to the door takes boxes, pressure plates, buttons, moving platforms and, later, a safe blue light beam.
+
+Ret's main trick is SWAP. He picks a lettered box within range and in his line of sight, and the two of them trade places in an instant. That gets him across gaps he can't jump and leaves a box behind on a plate where he was standing. Later chambers add picking boxes up, stacking them and carrying them through portals.
+
+The top of the screen names the test and gives the current objective. The Hint button stays off for the first 22 seconds of play in a chamber, so you get time to look around before the answer is on offer. Story so far opens a recap of the plot with the current objective, and R7 reads its line for that part of the story.
+
+<Figure src="/src/assets/blog/last-iteration-008-moving-parts.jpg" alt="Test 008, Moving Parts: Ret stands on a ledge on the left, box A rides a small hovering platform over the gap in the middle, and box B sits on the far ledge beside the exit door. The objective bar reads: Inspect the chamber. Follow its circuits and target markers." caption="Test 008, Moving Parts. The game's hint: ride the platform before you SWAP to the far box." align="full" />
+
+## How the chambers build up
+
+The 70 levels are 60 numbered tests plus 10 annexes, and each stretch adds something new. The game's own design notes put them in this order:
+
+| Tests | What they add |
+| --- | --- |
+| 001 to 007 | The basics: moving, jumping, buttons, boxes and SWAP, one at a time |
+| 008 to 035 | Moving platforms, pressure plates, timed buttons, conveyor belts, and mirror boxes that turn the light beam toward a receiver. Test 035 ends with a choice of two doors |
+| 036 to 049 | Picking up and stacking boxes, relays that need more than one box, and fixed portals that boxes and Ret can both pass through |
+| 050 to 059 | Sentry guns, spring pads and countdowns. You stop a sentry by landing on it or dropping a box on it |
+| 060 | The Reconstruction Engine, a boss fight against the facility's containment engine. R7 stays on Ret's side |
+| Annexes | Ten taller rooms you climb, slotted in after tests 12, 16, 19, 22, 27, 33, 39, 44, 48 and 56 and labelled like 012-A |
+
+The two screenshots below are from the middle of the game. In Qualification II you run box A along the belt onto the plate that powers the shuttle, SWAP onto the shuttle over the spikes, then push mirror box C under the receiver. Light Delivery, in a cave, asks you to keep a portal powered with a box, go up through it, and line up mirror M the same way.
+
+<ImageRow
+  images={[
+    { src: '/src/assets/blog/last-iteration-030-qualification-ii.jpg', alt: 'Test 030, Qualification II: Ret beside a control post on the left, box A on a short conveyor belt, box B on a shuttle above a row of spikes, and on the far ledge a light emitter shining into a mirror box that sends a blue beam straight up, just left of the receiver above the closed exit door', caption: 'Test 030, Qualification II' },
+    { src: '/src/assets/blog/last-iteration-044-light-delivery.jpg', alt: 'Test 044, Light Delivery, in a cave: Ret on the left by a floor plate marked 1 BOX, box A and a dark portal ring on the ground; on a high ledge to the right, a blue beam passes through a second ring into mirror box M and turns upward beside the receiver and the closed exit door. The status line reads 0/1 boxes, portal offline', caption: 'Test 044, Light Delivery' },
+  ]}
+  caption="Two chambers as they look when they first load, before any box has moved."
+/>
+
+## What is different in the browser
+
+The game itself is the same one R7 Home runs, made in Godot, a free game engine, and exported for the web. What changed is everything around it. On R7 Home, the Games page picks a household player first and saves each player's progress on the home server. On r7orbit.io, a small menu of its own stands in for that.
+
+- **Ret only.** On R7 Home you can also play as Cody, as Brack the armored alligator, or as Loki and Thor, the two-headed cat. The public browser build has Ret alone.
+- **Progress saves in your browser.** Your checkpoint, your stats and your volume settings stay in the browser you played in. A different browser or device starts again at Test 001.
+- **Level Select opens what you have finished.** Tests you have completed can be replayed from the grid; the rest stay locked, and Continue takes you to the one you are on.
+- **A Tutorial button** opens six short lessons, from moving and jumping to springs and sentries. A cyan copy of Ret shows each one first, then you try it, as the menu's label "Watch, then try" says.
+- **R7 still talks.** Its lines are recorded ahead of time, as on R7 Home, and the Volume screen has a Voice channel next to Master, Music and Sound effects.
+
+The Controls screen covers a keyboard (A and D or the arrow keys to move, Space to jump, E to SWAP, Q to pick up or drop, F to use things, R to restart a chamber) and a controller, where the left stick moves, the right stick aims and pressing the right stick swaps.
+
+## How a big game fits on the site
+
+The game has its own address, lastiteration.r7orbit.io, on Cloudflare Pages, the service that hosts this site. Pages won't take a single file over 25 MiB, and two of the game's files are much bigger: the Godot engine itself and the data pack that holds the levels, art and sound.
+
+Both are stored zipped, and the data pack is cut into 20 MB parts. When the game asks for one of those files, a small script in the game page fetches it, the data pack part by part, and unzips it as it streams in, using a decompressor built into the browser. About 70 MB downloads when you start: the engine and level data, about 68 MB, plus the menu art and fonts. The music, about 19 MB, streams as you play.
+
+None of that downloads when you open the project page. The game loads only when you press Play, so expect a wait on the loading screen over a slow connection.
+
+## Play it
+
+The game is still a prototype, as the R7 Home post said on Nov 7, 2026. It is on [its project page, R7: The Last Iteration](/projects/r7-the-last-iteration/), with the Play button. For how it fits into Hunter's smart home, with the casino, pool and the other games, read [the games on R7 Home](/blog/r7-home-games/).
