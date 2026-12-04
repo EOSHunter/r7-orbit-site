@@ -17,7 +17,8 @@ import ProjectJsonLd from './ProjectJsonLd.astro';
 import Sections from './Sections.astro';
 import StatusMark from './StatusMark.astro';
 import WaitlistForm from './WaitlistForm.astro';
-import { localImage, toCard, type ProjectData, type RepoData } from './detailCards';
+import { localImage, type ProjectData, type RepoData } from './detailCards';
+import { toCards } from '../lib/post-cards';
 import { authorSlugOf } from '../lib/authors';
 import { getAuthorMap } from '../lib/authors-queries';
 import type { SitePost } from '../lib/content-queries';
@@ -54,6 +55,8 @@ const author = (await getAuthorMap()).get(authorSlugOf(post))!;
 
 const repos = all.filter((p): p is SitePost<'repos'> => p.collection === 'repos');
 const related = relatedPosts(post, all);
+// The same card data as every listing, so a related blog post shows its featured image here too.
+const relatedCards = await toCards(related);
 // The waitlist band after the body, before the related posts: asked for by the post and shown only while the waitlist is on.
 const showWaitlist = post.data.waitlist && waitlist.show;
 
@@ -358,8 +361,8 @@ const path = `/projects/${post.id}/`;
           </div>
         </div>
         <div class="grid-cards">
-          {related.map((item) => (
-            <PostCard post={toCard(item)} />
+          {relatedCards.map((card) => (
+            <PostCard post={card} />
           ))}
         </div>
       </div>

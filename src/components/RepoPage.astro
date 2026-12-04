@@ -13,7 +13,8 @@ import ReadmeBlock from './ReadmeBlock.astro';
 import Sections from './Sections.astro';
 import StatsRow from './StatsRow.astro';
 import WaitlistForm from './WaitlistForm.astro';
-import { toCard, type RepoData } from './detailCards';
+import type { RepoData } from './detailCards';
+import { toCards } from '../lib/post-cards';
 import { authorSlugOf } from '../lib/authors';
 import { getAuthorMap } from '../lib/authors-queries';
 import type { SitePost } from '../lib/content-queries';
@@ -53,6 +54,8 @@ const useLocal = data.readme === 'local';
 const readmeHtml = gh.status === 'ok' ? gh.readmeHtml : null;
 
 const related = relatedPosts(post, all);
+// The same card data as every listing, so a related blog post shows its featured image here too.
+const relatedCards = await toCards(related);
 // The waitlist band after the body, before the related posts: asked for by the post and shown only while the waitlist is on.
 const showWaitlist = post.data.waitlist && waitlist.show;
 const path = `/repos/${post.id}/`;
@@ -201,8 +204,8 @@ const author = (await getAuthorMap()).get(authorSlugOf(post))!;
             </div>
           </div>
           <div class="grid-cards">
-            {related.map((item) => (
-              <PostCard post={toCard(item)} />
+            {relatedCards.map((card) => (
+              <PostCard post={card} />
             ))}
           </div>
         </div>
