@@ -1,44 +1,9 @@
-// Shared by the project and repo pages: collection entries -> card props, repo slug lookup, local-image check.
+// Shared by the project and repo pages: their data types and the local-image check. Cards come from src/lib/post-cards.ts.
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import type { CardData, ProjectStatus } from '../lib/cards';
-import { postUrl, readTime } from '../lib/content';
+import type { ProjectStatus } from '../lib/cards';
 import type { SitePost } from '../lib/content-queries';
-import { isPlayable, type PlayFields } from '../lib/play';
-import { coverOf } from '../lib/post-cards';
-
-/** The post as a card, with its cover drawn at the same 16:9 as every other card (coverOf). */
-export function toCard(post: SitePost): CardData {
-  const base = {
-    href: postUrl(post),
-    title: post.data.title,
-    summary: post.data.summary,
-    date: post.data.date,
-    tags: post.data.tags,
-  };
-  const cover = coverOf(post.data as { cover?: string; coverAlt?: string });
-  switch (post.collection) {
-    case 'news':
-      return { ...base, kind: 'news', readTime: readTime(post), cover };
-    case 'blog':
-      return { ...base, kind: 'blog', readTime: readTime(post), cover };
-    case 'vlogs': {
-      const vlog = post.data as unknown as { duration: string; poster?: string; cover?: string; coverAlt?: string };
-      return { ...base, kind: 'vlog', duration: vlog.duration, cover: coverOf({ cover: vlog.poster ?? vlog.cover, coverAlt: vlog.coverAlt }) };
-    }
-    case 'projects':
-      return {
-        ...base,
-        kind: 'project',
-        status: (post.data as unknown as { status: ProjectStatus }).status,
-        stack: (post.data as unknown as { stack: string[] }).stack,
-        playable: isPlayable(post.data as unknown as PlayFields),
-        cover,
-      };
-    case 'repos':
-      return { ...base, kind: 'repo', repo: (post.data as unknown as { repo: string }).repo };
-  }
-}
+import type { PlayFields } from '../lib/play';
 
 /** `src` when it is a local file that exists in public/, else undefined (the page then shows the plate placeholder). */
 export function localImage(src: string | undefined): string | undefined {
