@@ -129,14 +129,6 @@ Hunter signed in himself for the first private preview on the afternoon of Dec 4
 
 Version 5 went up on Dec 5 at 19:06 UTC after all the test suites passed, and it passed review about ten minutes later. It is the live version, entered in the Platformer track and the Best use of the ElevenLabs API track.
 
-## What has not been checked
-
-The build log is plain about what nobody has done yet:
-
-- When version 5 went live on Dec 5, nobody had played a section of it in a browser. Its OpenGame page was opened and the game loaded to the title with no console errors.
-- At that point the steady dark in five of its six sections and one ending's new closing scene had not been played by a person. Hunter had played the steady dark in 2-1 Intake and watched a video of the scene.
-- The log names no test in Firefox or Safari.
-
 ## Play it on r7orbit.io
 
 The copy at fortyone.r7orbit.io serves the same build folder that went to OpenGame as version 5. It runs on Cloudflare as a Worker that serves the game's files, and Cloudflare refuses any single file over 26.2 MB. Godot's engine file is 39.5 MB, so it is stored gzipped at 10.2 MB, and a small script in the page unzips it as the game asks for it, with a decompressor built into the browser. That is the same trick [R7: The Last Iteration](/blog/play-r7-the-last-iteration-in-your-browser/) uses. The whole copy is 39.3 MB in 327 files, and the game was built to download under 25 MB before the title screen: version 5 measured 14.5 MB, with the voices, music and later chapters' art fetched after.
