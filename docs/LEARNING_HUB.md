@@ -32,7 +32,7 @@ Each format has an icon and a label, never a colour of its own (design rule 3).
 |---|---|---|---|
 | **Basics** | A plain explainer of one idea | 3–6 min | What a context window is · Why models make things up · Open vs closed models · How to pick a model |
 | **Tutorial** | Step by step, with a "What you need" box and a time estimate | 10–30 min | Set up Claude Code on Windows · Run a model on your own PC with Ollama · Build your first MCP server · Make a voiceover with ElevenLabs |
-| **Tip** | One idea you can use today; the card shows the whole tip | 30 sec | Ask for the plan before the code · Paste the error, not your guess · Show the model one example of the output you want |
+| **Tip** | One idea you can use today; the card shows the whole tip | 30 sec | Ask for the plan before the code · Paste the error, not your guess · Show the model an example of the output you want |
 | **Tool guide** | One page per LLM or tool: what it is good at, how to start, its quirks, then every entry tagged with it | 5–8 min | Claude · ChatGPT · Gemini · Claude Code · Cursor · ElevenLabs |
 | **Glossary** | One-line definitions with a short "in practice" note, linked from every other entry | — | Token · Context window · RAG · MCP · Agent · Fine-tuning · Open weights |
 
@@ -91,6 +91,12 @@ tool; at least one source on basics and tool guides; `checked` no later than the
 changed." The site already rebuilds every day (`.github/workflows/scheduled-deploy.yml`), so the note appears on time
 without anyone touching the entry.
 
+**Re-checking (author's call, 2026-12-08).** When a tool updates, or an entry's `checked` date is a few months old,
+Vega re-runs the steps or re-reads the sources and updates `checked`/`checkedWith`. Named models and version-specific
+details are allowed (the `checked` date covers them), but a claim the source makes about one model stays tied to that
+model ("it names Claude Opus 5"), never widened to "newer models". Where a maker's own pages disagree (a knowledge
+cutoff, which model a free plan gets), the entry leaves the detail out rather than pick one.
+
 **Glossary.** A collection of its own, one small file per term in `src/content/glossary/`:
 `term`, `aliases` (other spellings), `short` (one sentence, ≤ 160 characters), `body` (a short paragraph, optional),
 `related` (other terms), `sources`. In the admin as "Glossary".
@@ -128,7 +134,10 @@ without anyone touching the entry.
 - **Search:** `pagefind.yml` gains `learn/*/index.html`; the result label is the format ("Tip", "Tutorial").
 - **Feeds:** `/learn/rss.xml` for the hub. Basics, tutorials and tool guides also go in the main feed and `/latest/`;
   tips do not (they would flood both). *(Open question 4.)*
-- **Tags:** entries keep the site's `tags` field, so `/tags/<tag>/` shows them next to posts.
+- **Tags:** entries keep the site's `tags` field, so `/tags/<tag>/` shows them next to posts. The first batch has no
+  tags; they are added in phase 2, when learn joins `/tags/` (author's call, 2026-12-08).
+- **Links between entries** (a term in one entry linking to its own entry): added once the author approves the whole
+  first batch, so no link points at a draft (author's call, 2026-12-08).
 - **Later:** news posts link a term's first mention to the glossary; the newsletter gets a "Tip of the week".
 
 ## Phases

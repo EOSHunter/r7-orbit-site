@@ -29,7 +29,7 @@ Lengths count the words in the visuals too (the layout check counts only the pro
 - **Teach, don't sell.** No product is "the best". Say what a tool is good at, what it is not, and how to tell which one you need.
 - **Plain words first, the term second:** "the amount of text a model can read at once (its context window)". Define a term the first time it appears.
 - **Specific over general.** A real prompt, a real command, a real error message. Example prompts and outputs that you made up are marked as examples ("for example:"), never presented as something a user or a source said.
-- **Facts from sources only.** Version numbers, model names, limits, features and dates come from the maker's current docs, opened today, and linked in `sources`. If the docs don't say, the entry doesn't say.
+- **Facts from sources only.** Version numbers, model names, limits, features and dates come from the maker's current docs, opened today, and linked in `sources`. If the docs don't say, the entry doesn't say. A claim the source makes about one model stays tied to it ("it names Claude Opus 5"), never widened to "newer models"; where a maker's own pages disagree, leave the detail out (docs/LEARNING_HUB.md, "Re-checking").
 - **Say what you checked.** `checkedWith` is honest: the tool and version you actually ran or read the docs for.
 
 No personality beyond that: no catchphrases, no backstory, no sign-off.
