@@ -89,6 +89,7 @@ describe('the frame-src rule for a game', () => {
       'https://vesper.r7orbit.io',
       'https://housepainter.r7orbit.io',
       'https://lastiteration.r7orbit.io',
+      'https://fortyone.r7orbit.io',
     ]);
     expect(frameSrcOrigins('/*\n  X: y\n')).toEqual([]);
     // Turnstile (the waitlist form) is framed on project pages too, but it is not a place a game can be.
