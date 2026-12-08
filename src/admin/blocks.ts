@@ -14,6 +14,11 @@ import { IMAGE_LIBRARY } from '../lib/media-rules.mjs';
 import {
   calloutHtml,
   agentCardsHtml,
+  compareCardsHtml,
+  contextMeterHtml,
+  flowHtml,
+  promptCompareHtml,
+  tokenStripHtml,
   dividerHtml,
   figureHtml,
   imageRowHtml,
@@ -56,6 +61,13 @@ export function optionAttr(name: string, value: unknown, fallback: string): stri
 /** ` name={true}` when the box is ticked, nothing otherwise. */
 export function flagAttr(name: string, value: unknown): string {
   return value === true ? ` ${name}={true}` : '';
+}
+
+/** Like `stringAttr`, but line breaks are kept: ` name={"line one\nline two"}`. For a prompt, where the breaks are part of it. */
+export function multilineAttr(name: string, value: unknown): string {
+  const s = text(value).trim();
+  if (!s) return '';
+  return /^[^"\\{}<>&\n]*$/.test(s) ? ` ${name}="${s}"` : ` ${name}={${JSON.stringify(s)}}`;
 }
 
 /** ` name={[...]}` with the list as one line of JSON (which is valid JavaScript, so valid in MDX). */
@@ -497,6 +509,180 @@ const statDial: BlockEditorComponentOptions = {
   toPreview: preview((d) => statDialHtml(d)),
 };
 
+// ---- Learning Hub visuals (src/lib/learn-visuals.ts): drawn, no picture files ----------------------------------------
+
+const promptCompare: BlockEditorComponentOptions = {
+  id: 'PromptCompare',
+  label: 'Prompt: before and after',
+  fields: [
+    field({ name: 'before', label: 'Weaker prompt', widget: 'text' }),
+    field({ name: 'after', label: 'Better prompt', widget: 'text' }),
+    field({ name: 'beforeLabel', label: 'Label over the weaker one', widget: 'string', required: false, default: 'Before' }),
+    field({ name: 'afterLabel', label: 'Label over the better one', widget: 'string', required: false, default: 'Better' }),
+    field({ name: 'caption', label: 'Caption', widget: 'string', hint: 'Say they are examples written for this page.' }),
+  ],
+  pattern: selfClosing('PromptCompare'),
+  fromBlock: (m) => parseAttrs(m[1]),
+  toBlock: (d: BlockData) =>
+    tag('PromptCompare', [
+      multilineAttr('before', d.before),
+      multilineAttr('after', d.after),
+      optionAttr('beforeLabel', d.beforeLabel, 'Before'),
+      optionAttr('afterLabel', d.afterLabel, 'Better'),
+      stringAttr('caption', d.caption),
+    ]),
+  toPreview: preview((d) => promptCompareHtml(d)),
+};
+
+const flow: BlockEditorComponentOptions = {
+  id: 'Flow',
+  label: 'Flow of steps',
+  fields: [
+    field({
+      name: 'steps',
+      label: 'Steps',
+      widget: 'list',
+      min: 2,
+      max: 6,
+      hint: 'Two to six, in order. `code` in backticks shows as code.',
+      fields: [
+        field({ name: 'title', label: 'Step', widget: 'string' }),
+        field({ name: 'text', label: 'Line under it', widget: 'string', required: false }),
+      ],
+    }),
+    field({ name: 'loop', label: 'The last step leads back to the first', widget: 'boolean', required: false, default: false }),
+    field({ name: 'loopLabel', label: 'When the loop stops', widget: 'string', required: false, hint: 'For example: until the check passes' }),
+    field({ name: 'caption', label: 'Caption', widget: 'string', required: false }),
+  ],
+  pattern: selfClosing('Flow'),
+  fromBlock: (m) => {
+    const read = parseAttrs(m[1]);
+    return { ...read, steps: listOf(read.steps) };
+  },
+  toBlock: (d: BlockData) =>
+    tag('Flow', [
+      jsonAttr('steps', listOf(d.steps).map((s) => picked(s, ['title', 'text']))),
+      flagAttr('loop', d.loop),
+      stringAttr('loopLabel', d.loopLabel),
+      stringAttr('caption', d.caption),
+    ]),
+  toPreview: preview((d) => flowHtml(d)),
+};
+
+const tokenStrip: BlockEditorComponentOptions = {
+  id: 'TokenStrip',
+  label: 'Text as tokens',
+  fields: [
+    field({
+      name: 'pieces',
+      label: 'Pieces',
+      widget: 'string',
+      hint: 'The text split with | between pieces; keep a piece\'s leading space: Token|izers| split| text|.',
+    }),
+    field({ name: 'caption', label: 'Caption', widget: 'string', hint: 'Say the split is an illustration, not a real tokenizer.' }),
+  ],
+  pattern: selfClosing('TokenStrip'),
+  fromBlock: (m) => {
+    const read = parseAttrs(m[1]);
+    return { caption: read.caption, pieces: listOf(read.tokens).join('|') };
+  },
+  toBlock: (d: BlockData) =>
+    tag('TokenStrip', [
+      jsonAttr('tokens', text(d.pieces).split('|').filter((t) => t.length > 0)),
+      stringAttr('caption', d.caption),
+    ]),
+  toPreview: preview((d) => tokenStripHtml({ tokens: text(d.pieces).split('|').filter((t) => t.length > 0), caption: d.caption })),
+};
+
+const contextMeter: BlockEditorComponentOptions = {
+  id: 'ContextMeter',
+  label: 'Context window bar',
+  fields: [
+    field({ name: 'label', label: 'Label over the bar', widget: 'string', required: false, hint: 'For example: One context window' }),
+    field({
+      name: 'parts',
+      label: 'Parts',
+      widget: 'list',
+      min: 2,
+      hint: 'What fills the window, in order. Sizes are rough shares; the bar scales them.',
+      fields: [
+        field({ name: 'label', label: 'What it is', widget: 'string' }),
+        field({ name: 'size', label: 'Share', widget: 'number', value_type: 'float', min: 0.1, default: 1 }),
+        field({
+          name: 'kind',
+          label: 'Tone',
+          widget: 'select',
+          options: [
+            { label: 'Fixed (instructions, rules)', value: 'fixed' },
+            { label: 'Conversation', value: 'chat' },
+            { label: 'Tool results and files', value: 'tools' },
+            { label: 'The reply', value: 'reply' },
+            { label: 'Free space', value: 'free' },
+            { label: 'Dropped or summarised', value: 'dropped' },
+          ],
+          default: 'chat',
+        }),
+      ],
+    }),
+    field({ name: 'caption', label: 'Caption', widget: 'string', required: false }),
+  ],
+  pattern: selfClosing('ContextMeter'),
+  fromBlock: (m) => {
+    const read = parseAttrs(m[1]);
+    return { ...read, parts: listOf(read.parts) };
+  },
+  toBlock: (d: BlockData) =>
+    tag('ContextMeter', [
+      stringAttr('label', d.label),
+      jsonAttr(
+        'parts',
+        listOf(d.parts).map((p) => {
+          const item = (p ?? {}) as BlockData;
+          return { label: text(item.label).trim(), size: Number(item.size) || 1, kind: text(item.kind) || 'chat' };
+        }),
+      ),
+      stringAttr('caption', d.caption),
+    ]),
+  toPreview: preview((d) => contextMeterHtml(d)),
+};
+
+const compareCards: BlockEditorComponentOptions = {
+  id: 'CompareCards',
+  label: 'Compare two things',
+  fields: [
+    field({
+      name: 'cards',
+      label: 'Cards',
+      widget: 'list',
+      min: 2,
+      max: 2,
+      fields: [
+        field({ name: 'title', label: 'Title', widget: 'string' }),
+        field({ name: 'lead', label: 'Line under it', widget: 'string', required: false }),
+        field({ name: 'points', label: 'Points', widget: 'list', field: field({ name: 'point', label: 'Point', widget: 'string' }) }),
+      ],
+    }),
+    field({ name: 'caption', label: 'Caption', widget: 'string', required: false }),
+  ],
+  pattern: selfClosing('CompareCards'),
+  fromBlock: (m) => {
+    const read = parseAttrs(m[1]);
+    return { ...read, cards: listOf(read.cards) };
+  },
+  toBlock: (d: BlockData) =>
+    tag('CompareCards', [
+      jsonAttr(
+        'cards',
+        listOf(d.cards).map((c) => {
+          const item = (c ?? {}) as BlockData;
+          return { ...picked(item, ['title', 'lead']), points: listOf(item.points).map((p) => text(p).trim()).filter(Boolean) };
+        }),
+      ),
+      stringAttr('caption', d.caption),
+    ]),
+  toPreview: preview((d) => compareCardsHtml(d)),
+};
+
 // The "Image" block for the Markdown bodies (news, vlogs, projects, repos), which have no article components. It replaces
 // Decap's built-in image block (same id, registered after it), which let the alt text stay empty. Writes `![alt](src)` and,
 // when there is a caption, an italic line straight under it, which the site turns into a <figure> with a <figcaption>
@@ -545,4 +731,9 @@ export const blocks: BlockEditorComponentOptions[] = [
   agentCards,
   orbitDiagram,
   statDial,
+  promptCompare,
+  flow,
+  tokenStrip,
+  contextMeter,
+  compareCards,
 ];

@@ -1,0 +1,22 @@
+---
+// A weaker prompt and a better one, side by side (docs/ARTICLE_COMPONENTS.md). Made-up prompts are examples: the caption says so.
+// Markup in src/lib/learn-visuals.ts, shared with the editor's preview.
+import '../../styles/article.css';
+import { promptCompareHtml, promptCompareProblems } from '../../lib/learn-visuals';
+
+interface Props {
+  before: string;
+  after: string;
+  /** Default "Before". */
+  beforeLabel?: string;
+  /** Default "Better". */
+  afterLabel?: string;
+  caption: string;
+}
+
+const { before, after, beforeLabel, afterLabel, caption } = Astro.props;
+const problems = promptCompareProblems(before, after, caption);
+if (problems.length) throw new Error(`PromptCompare: ${problems.join(' ')}`);
+---
+
+<Fragment set:html={promptCompareHtml({ before, after, beforeLabel, afterLabel, caption })} />

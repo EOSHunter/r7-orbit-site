@@ -98,7 +98,7 @@ without anyone touching the entry.
 ## Writing it
 
 - **Who drafts.** Vega, the Orbit Learning Agent (`author: vega`; added 2026-12-08, the author's choice of name; guide in
-  `.claude/skills/add-content/agents/vega.md`). Its bio waits for the author's word-for-word approval, and it uses the R7
+  `.claude/skills/add-content/agents/vega.md`). Its bio was approved word for word on 2026-12-08; it uses the R7
   mark until the author picks its picture.
 - **Fact-check.** Parallax checks every entry the way it checks news: every claim matches a source, every tutorial step was
   run on the version in `checkedWith`.
@@ -107,8 +107,20 @@ without anyone touching the entry.
   so an entry is never presented as the author's own writing.
 - **Voice.** `docs/VOICE_AND_COPY.md` and the `hunter-voice` skill: plain, specific, no hype words. Tutorials are written
   after the steps are run, not from memory.
-- **Pictures.** Tips have no picture; their card is the text. Basics, tutorials and tool guides may have a cover made for
-  that entry (docs/IMAGES.md: its own picture, never reused). No tool logos or screenshots of other companies' marketing.
+- **Visuals (decided 2026-12-08: "less text heavy").** Two kinds, together:
+  - **A picture per entry** for basics, tutorials and tool guides, made for that entry by Pictor in R7 Orbit Studio, with
+    the orbit line and dot, approved by the author one by one. It is the entry's `featuredImage` (as on a blog post: behind
+    the headline, beside the contents, on the card, "Image by Pictor", the hover clip), in `src/assets/learn/`. Its own
+    picture, never reused (docs/IMAGES.md). No tool logos, brand marks or screenshots of other companies' marketing.
+    **Tips have no picture**: their card is the tip, and the schema refuses a `featuredImage` on a tip.
+    Files: the still at `src/assets/learn/<slug>-studio.jpg` (1920×1080), the hover clip at
+    `public/media/motion/learn/<slug>/hover.mp4` with its `hover.webm`. The first 13 were approved on 2026-12-08: one
+    shared camera (front left), lamp light and floor ring whose dots carry the entry's meaning, defined in the studio's
+    `authored/learn-hub/family.py` (studio branch `content/learn-images`). A new entry's picture uses the same family.
+  - **Drawn visuals in the body**, from the design system, no picture files: `PromptCompare` (every tip), `Flow` (steps
+    or a loop), `TokenStrip`, `ContextMeter`, `CompareCards` (docs/ARTICLE_COMPONENTS.md; markup in
+    `src/lib/learn-visuals.ts`). One or two an entry, replacing the prose they draw. Entries are `.mdx` for this, and the
+    admin offers the same blocks.
 
 ## How it connects to the rest of the site
 

@@ -1,0 +1,19 @@
+---
+// The context window as one bar and what fills it (docs/ARTICLE_COMPONENTS.md). Sizes are rough shares; the legend says every
+// part in words. Markup in src/lib/learn-visuals.ts, shared with the editor's preview.
+import '../../styles/article.css';
+import { contextMeterHtml, contextMeterProblems, type ContextPart } from '../../lib/learn-visuals';
+
+interface Props {
+  parts: ContextPart[];
+  /** Above the bar: "One context window". */
+  label?: string;
+  caption?: string;
+}
+
+const { parts, label, caption } = Astro.props;
+const problems = contextMeterProblems(parts);
+if (problems.length) throw new Error(`ContextMeter: ${problems.join(' ')}`);
+---
+
+<Fragment set:html={contextMeterHtml({ parts, label, caption })} />

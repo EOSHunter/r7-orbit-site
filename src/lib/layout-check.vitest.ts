@@ -108,7 +108,7 @@ describe('density', () => {
     expect(rules(checkLayout(post(FM, long), { kind: 'vlog' }))).not.toContain('no-picture');
   });
 
-  it('lets a Learning Hub entry go without a picture, and gives it its own contents list', () => {
+  it('wants a picture on a Learning Hub entry but a tip, never one in the body, and gives it its own contents list', () => {
     const long = ['## One', '## Two', '## Three']
       .map((h) => `${h}\n\n${'Some words in a sentence here. '.repeat(40)}\n\n- a list\n`)
       .join('\n');
@@ -116,8 +116,13 @@ describe('density', () => {
     expect(kindOf('src/content/learn/x.md')).toBe('learn');
     const found = rules(checkLayout(post(bare, long), { kind: 'learn' }));
     expect(found).not.toContain('no-picture');
-    expect(found).not.toContain('no-hero');
+    expect(found).toContain('no-hero');
     expect(found).not.toContain('no-contents');
+    expect(rules(checkLayout(post(`${bare}
+format: tip`, long), { kind: 'learn' }))).not.toContain('no-hero');
+    expect(rules(checkLayout(post(`${bare}
+featuredImage: ../../assets/learn/x.jpg
+featuredImageAlt: A lit ring`, long), { kind: 'learn' }))).not.toContain('no-hero');
     expect(rules(checkLayout(post(`${bare}\ntoc: false`, long), { kind: 'learn' }))).toContain('no-contents');
   });
 

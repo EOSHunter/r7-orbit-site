@@ -1,0 +1,17 @@
+---
+// Two things side by side: a title, a line, and the points that tell them apart (docs/ARTICLE_COMPONENTS.md). Markup in
+// src/lib/learn-visuals.ts, shared with the editor's preview.
+import '../../styles/article.css';
+import { compareCardsHtml, compareCardsProblems, type CompareCard } from '../../lib/learn-visuals';
+
+interface Props {
+  cards: CompareCard[];
+  caption?: string;
+}
+
+const { cards, caption } = Astro.props;
+const problems = compareCardsProblems(cards);
+if (problems.length) throw new Error(`CompareCards: ${problems.join(' ')}`);
+---
+
+<Fragment set:html={compareCardsHtml({ cards, caption })} />

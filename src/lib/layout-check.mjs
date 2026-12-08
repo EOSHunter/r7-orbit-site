@@ -368,6 +368,11 @@ const VISUAL_COMPONENTS = new Set([
   'AgentCards',
   'OrbitDiagram',
   'StatDial',
+  'PromptCompare',
+  'Flow',
+  'TokenStrip',
+  'ContextMeter',
+  'CompareCards',
   'CodeBlock',
   'Quote',
   'Pullquote',
@@ -376,7 +381,7 @@ const VISUAL_COMPONENTS = new Set([
   'TwoColumn',
   'Toc',
 ]);
-const PICTURE_COMPONENTS = new Set(['Figure', 'ImageRow', 'ImageGallery', 'VideoEmbed', 'AgentCards', 'OrbitDiagram']);
+const PICTURE_COMPONENTS = new Set(['Figure', 'ImageRow', 'ImageGallery', 'VideoEmbed', 'AgentCards', 'OrbitDiagram', 'Flow', 'TokenStrip', 'ContextMeter']);
 
 /**
  * A Markdown or MDX body as items, in order. `line` is the file line the body (or the text box) starts on.
@@ -829,8 +834,10 @@ export function checkLayout(text, options = {}) {
       ? data.featuredImage || data.cover
       : kind === 'vlog'
         ? data.youtubeId || data.poster || data.cover
-        : kind === 'page' || kind === 'learn'
+        : kind === 'page' || (kind === 'learn' && data.format === 'tip')
           ? true
+          : kind === 'learn'
+            ? data.featuredImage // basics, tutorials and tool guides: the picture made for the entry (docs/LEARNING_HUB.md)
           : kind === 'news'
             ? data.cover || data.topic // a topic draws the item's picture (NewsSignal.astro)
             : data.cover;
@@ -842,6 +849,8 @@ export function checkLayout(text, options = {}) {
         1,
         kind === 'blog'
           ? 'no featuredImage and no cover'
+          : kind === 'learn'
+            ? 'no featuredImage (the picture behind the headline and on the card; a tip needs none)'
           : `no cover (the ${kind}'s picture on its page, its card and when shared)`,
       );
   }

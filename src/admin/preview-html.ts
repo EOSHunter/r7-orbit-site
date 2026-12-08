@@ -152,6 +152,7 @@ export function pullquoteHtml(d: Record<string, unknown>): string {
 
 // The brand pieces (agent cards, orbit diagram, stat dial) are drawn by the same functions as their components, not copied.
 export { agentCardsHtml, orbitDiagramHtml, statDialHtml };
+export { compareCardsHtml, contextMeterHtml, flowHtml, promptCompareHtml, tokenStripHtml } from '../lib/learn-visuals';
 
 // ---- Headings, for the contents list ------------------------------------------------------------------------------
 

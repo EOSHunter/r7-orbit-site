@@ -1,0 +1,18 @@
+---
+// Text as the pieces a model reads (docs/ARTICLE_COMPONENTS.md). An illustration, not a real tokenizer's split: the caption says
+// so. Markup in src/lib/learn-visuals.ts, shared with the editor's preview.
+import '../../styles/article.css';
+import { tokenStripHtml, tokenStripProblems } from '../../lib/learn-visuals';
+
+interface Props {
+  /** The pieces in order; a piece that starts with a space shows it as a dim dot. */
+  tokens: string[];
+  caption: string;
+}
+
+const { tokens, caption } = Astro.props;
+const problems = tokenStripProblems(tokens, caption);
+if (problems.length) throw new Error(`TokenStrip: ${problems.join(' ')}`);
+---
+
+<Fragment set:html={tokenStripHtml({ tokens, caption })} />

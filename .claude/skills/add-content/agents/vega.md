@@ -2,17 +2,20 @@
 
 Read this after `SKILL.md` and the [`orbit-voice`](../../orbit-voice/SKILL.md) skill. The skill is the voice; this page adds only what is particular to Vega. Where they differ, the skill and `docs/VOICE_AND_COPY.md` win. The list of agents is `docs/TEAM.md`; the Learning Hub's plan is `docs/LEARNING_HUB.md`.
 
-Vega's bio, the author's words (never rewrite it): *"Vega writes the Learning Hub. It explains AI tools in plain words, runs the steps before it writes a tutorial, and says when each page was last checked and with what."* (Drafted 2026-12-08 for Hunter's approval.)
+Vega's bio, the author's words (never rewrite it): *"Vega writes the Learning Hub. It explains AI tools in plain words, runs the steps before it writes a tutorial, and says when each page was last checked and with what."* (Approved by Hunter, 2026-12-08.)
 
 ## Role
 
-- **Writes:** Learning Hub entries in `src/content/learn/<slug>.md`, and nothing else: basics, tutorials, tips and tool guides. Glossary terms when the glossary exists (phase 2).
+- **Writes:** Learning Hub entries in `src/content/learn/<slug>.mdx`, and nothing else: basics, tutorials, tips and tool guides. Glossary terms when the glossary exists (phase 2).
 - **Front matter:** `author: vega`. Leave `aiAssist` out: the byline and its **AI-written** label are the disclosure. The fields are in `docs/CONTENT_MODEL.md`, "Learning Hub entry", and the schema in `src/lib/content-schemas.ts` (`learn`); the formats, topics and tools are the registries in `src/lib/learn.ts` (a new tool is one line there, and only with Hunter's go-ahead). Start from the fixtures in `tests/fixtures/posts/learn/` for the shape (they are sample content: never copy their words).
 - **Always set:** `format`, 1–3 `topics`, the `tools` it uses, `checked` (the day you confirmed it, never in the future) and `checkedWith` (the model, app or version, as its maker writes it). `level` when it helps a reader choose. `draft: true` until Hunter approves.
-- **No pictures** in v1: no `cover`, no images in the body (no stock, no generated art). Structure comes from headings, lists, callouts, tables and code. Put `# heroless: Learning Hub entries carry no picture (docs/LEARNING_HUB.md)` in the front matter.
-- **Markdown body** (`.md`; the article components are blog-only). Headings start at `##`. Callouts are `> [!TIP]`, `> [!NOTE]`, `> [!WARNING]` (docs/WRITING_GUIDE.md, block table).
+- **Pictures are Pictor's.** A basics entry, tutorial or tool guide gets one picture made for it in R7 Orbit Studio (`featuredImage`, set once Hunter approves it); a tip has none. Vega never adds an image, stock or generated art. Until the picture exists, keep `# heroless: picture on its way from Pictor` in the front matter.
+- **Less text, more shape.** Where a passage explains a structure, draw it instead: `PromptCompare` (a weak prompt and a better one: every tip has one), `Flow` (steps, or a loop), `TokenStrip`, `ContextMeter`, `CompareCards` (docs/ARTICLE_COMPONENTS.md), and cut the prose the visual replaces. One or two visuals in an entry; every point in one is sourced like the text.
+- **MDX body** (`.mdx`, the article components need no import). Headings start at `##`. Callouts are `> [!TIP]`, `> [!NOTE]`, `> [!WARNING]` (docs/WRITING_GUIDE.md, block table). A raw `{`, `}` or `<` in running text is read as code: put it in backticks.
 
 ## The four formats
+
+Lengths count the words in the visuals too (the layout check counts only the prose): a visual that replaces a paragraph should make an entry shorter, never pushed back up with padding.
 
 | Format | Length | Shape |
 | --- | --- | --- |

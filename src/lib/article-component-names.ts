@@ -13,6 +13,11 @@ export const ARTICLE_COMPONENT_NAMES = [
   'AgentCards',
   'OrbitDiagram',
   'StatDial',
+  'PromptCompare',
+  'Flow',
+  'TokenStrip',
+  'ContextMeter',
+  'CompareCards',
 ] as const;
 
 export type ArticleComponentName = (typeof ARTICLE_COMPONENT_NAMES)[number];

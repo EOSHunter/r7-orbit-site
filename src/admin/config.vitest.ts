@@ -147,9 +147,11 @@ describe('admin config', () => {
   });
 
   it('offers the Image block (Figure) and not the built-in image block in the blog body; the Markdown bodies keep image', () => {
-    expect(fieldsOf('blog').body.editor_components).not.toContain('image');
-    expect(fieldsOf('blog').body.editor_components).toContain('Figure');
-    for (const name of ['news', 'vlogs', 'projects', 'repos', 'learn']) {
+    for (const name of ['blog', 'learn']) {
+      expect(fieldsOf(name).body.editor_components, name).not.toContain('image');
+      expect(fieldsOf(name).body.editor_components, name).toContain('Figure');
+    }
+    for (const name of ['news', 'vlogs', 'projects', 'repos']) {
       expect(fieldsOf(name).body.editor_components, name).toContain('image');
     }
   });
@@ -210,12 +212,13 @@ describe('every collection mirrors its schema in src/content.config.ts', () => {
     // The editor lists them first and then the block-built pages (src/admin/pages.ts).
     expect(buildConfig({ ...env, local: true }).collections.slice(0, collections.length)).toEqual(collections);
     for (const c of collections) expect(c).toMatchObject({ folder: `src/content/${c.name}`, create: true });
-    for (const c of posts.filter((x) => x.name !== 'blog')) expect(c.extension, c.name).toBe('md');
+    // Blog posts and Learning Hub entries are MDX (they hold the article blocks); the rest are Markdown.
+    for (const c of posts) expect(c.extension, c.name).toBe(['blog', 'learn'].includes(c.name) ? 'mdx' : 'md');
   });
 
   // A blog post has no cover field in the editor (its featured image is the card picture), but the schema still reads one, so an
   // older file or an unpublished edit that has it still builds; the site ignores it while there is a featured image.
-  const NOT_IN_EDITOR: Record<string, string[]> = { blog: ['cover', 'coverAlt'] };
+  const NOT_IN_EDITOR: Record<string, string[]> = { blog: ['cover', 'coverAlt'], learn: ['cover', 'coverAlt'] };
   const editable = (name: string, shape: Record<string, unknown>) =>
     Object.keys(shape).filter((key) => !(NOT_IN_EDITOR[name] ?? []).includes(key));
 
@@ -402,14 +405,14 @@ describe('every collection mirrors its schema in src/content.config.ts', () => {
     expect(String(vlogs.videoUrl.hint)).toMatch(/not on YouTube/);
   });
 
-  it('turns the live preview on for every kind of post, and only blog bodies get the article blocks', () => {
+  it('turns the live preview on for every kind of post, and only blog and Learning Hub bodies get the article blocks', () => {
     for (const c of posts) {
       expect((c as { editor?: { preview?: boolean } }).editor?.preview ?? false, c.name).toBe(true);
       const components = (byName(c.fields).body.editor_components ?? []) as string[];
       expect(
         ARTICLE_COMPONENT_NAMES.every((b) => components.includes(b)),
         c.name,
-      ).toBe(c.name === 'blog');
+      ).toBe(c.name === 'blog' || c.name === 'learn');
     }
   });
 

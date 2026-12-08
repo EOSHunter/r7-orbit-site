@@ -68,6 +68,9 @@ export const FEATURED_MEDIA_FOLDER = '/src/assets/blog';
 export const FEATURED_PUBLIC_FOLDER = '../../assets/blog';
 /** Pictures inside a blog body: stored in src/assets/blog, written as /src/assets/blog/x.jpg. */
 export const BLOG_BODY_MEDIA_FOLDER = '/src/assets/blog';
+/** A Learning Hub entry's picture, made in R7 Orbit Studio: optimised at build time like a blog post's. */
+export const LEARN_FEATURED_MEDIA_FOLDER = '/src/assets/learn';
+export const LEARN_FEATURED_PUBLIC_FOLDER = '../../assets/learn';
 export const BLOG_BODY_PUBLIC_FOLDER = '/src/assets/blog';
 
 /** The upload folder of a content kind (or page group): `/public/media/<name>`, written as `/media/<name>/x.jpg`. */
@@ -870,9 +873,36 @@ const learnFields: CmsField[] = [
     ],
   }),
   tags,
-  cover,
-  coverAlt,
+  // No cover: like a blog post, the picture is the featured image (behind the headline, beside the contents, on the card).
+  imageField(
+    'featuredImage',
+    'Picture',
+    `Basics, tutorials and tool guides: the picture made for this entry in R7 Orbit Studio, wide (16:9) and at least 1600px across. A tip has none. ${IMAGE_FORMATS_HINT}`,
+    { media_folder: LEARN_FEATURED_MEDIA_FOLDER, public_folder: LEARN_FEATURED_PUBLIC_FOLDER },
+  ),
+  imageAlt('featuredImageAlt', 'Picture alt text', 'featuredImage', 'picture'),
   coverMotion,
+  field({
+    name: 'featuredImageBy',
+    label: 'Picture made by',
+    widget: 'select',
+    options: [
+      { label: `Me (${site.author.name})`, value: 'me' },
+      { label: 'An agent', value: 'agent' },
+    ],
+    default: 'agent',
+    required: false,
+    hint: 'Shown under the headline as "Image by …". Usually Pictor, the imagery agent.',
+  }),
+  field({
+    name: 'featuredImageAgent',
+    label: 'Agent that made the picture',
+    widget: 'select',
+    options: agentNameOptions,
+    required: false,
+    default: 'Pictor',
+    hint: 'Only when an agent made the picture: shown as "Image by <name>".',
+  }),
   field({
     name: 'toc',
     label: 'Contents list',
@@ -888,7 +918,8 @@ const learnFields: CmsField[] = [
   author,
   canonicalUrl,
   aiAssist,
-  plainBody,
+  // MDX, like a blog post, so an entry can hold the article blocks (the Learning Hub's drawn visuals among them).
+  body(['code-block', ...ARTICLE_COMPONENT_NAMES]),
   postSections('learn'),
 ];
 
@@ -963,7 +994,8 @@ export const learnCollection = collection({
   label: 'Learning Hub',
   label_singular: 'Learning Hub entry',
   folder: 'src/content/learn',
-  extension: 'md',
+  // `.mdx` so an entry can hold the article blocks; the starter entries are .mdx.
+  extension: 'mdx',
   ...mediaFolders('learn'),
   summary: '{{title}} · {{format}}',
   // A simpler preview than the blog's (src/admin/post-preview.ts): the page head and the body, as sections or as Markdown.

@@ -1,0 +1,20 @@
+---
+// Numbered steps joined by a hairline, or a loop that comes back to step 1 (docs/ARTICLE_COMPONENTS.md). Markup in
+// src/lib/learn-visuals.ts, shared with the editor's preview.
+import '../../styles/article.css';
+import { flowHtml, flowProblems, type FlowStep } from '../../lib/learn-visuals';
+
+interface Props {
+  steps: FlowStep[];
+  loop?: boolean;
+  /** When the loop stops: "until the check passes". */
+  loopLabel?: string;
+  caption?: string;
+}
+
+const { steps, loop, loopLabel, caption } = Astro.props;
+const problems = flowProblems(steps);
+if (problems.length) throw new Error(`Flow: ${problems.join(' ')}`);
+---
+
+<Fragment set:html={flowHtml({ steps, loop, loopLabel, caption })} />

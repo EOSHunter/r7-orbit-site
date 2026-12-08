@@ -209,6 +209,7 @@ registries in `src/lib/learn.ts`; a value not in them fails the build.
 | `tool` | tool id | Tool guides only, and required there; one guide per tool |
 | `sources` | list of `{ title, url }` | At least one on basics and tool guides; shown under the body |
 | `toc` | boolean | As on a blog post |
+| `featuredImage`, `featuredImageAlt`, `featuredImageBy`, `featuredImageAgent`, `coverMotion` | as on a blog post | The picture made for the entry (basics, tutorials, tool guides; never a tip), in `src/assets/learn/`; alt text required with it. No `cover`: the featured image is the card picture |
 
 A slug the hub keeps for its own pages (`basics`, `tutorials`, `tips`, `tools`, `topics`, `glossary`, `page`) fails the build.
 

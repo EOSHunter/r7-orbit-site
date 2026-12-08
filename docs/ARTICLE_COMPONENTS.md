@@ -33,9 +33,16 @@ When to use which, with recipes per kind and density rules: [`WRITING_GUIDE.md`]
 | `AgentCards` | `cards` (1-3 of `{task, agent, tool?, model?, effort?, state?, note?, report?}`), `caption` | The card from the R7 Orbit canvas. `state`: finished (default), working, needs, interrupted; the rail and status mark follow it. `` `code` `` in a report shows as code. **Copy what the app showed; never write a report for an agent.** |
 | `OrbitDiagram` | `hub`, `meta`, `agents` (1-8 of `{agent, task, tool?, state?}`), `caption` | The canvas as a figure: the project in the middle with the R7 mark, the agents round it on hairlines; a list on a rail when the column is under 560px. Real agents and tasks only. |
 | `StatDial` | `value`, `unit`, `caption` (required), `source` | One number inside the brand ring. The dial is `aria-hidden`: the caption must say the number in words. At most one a section. |
+| `PromptCompare` | `before`, `after` (required; line breaks kept), `beforeLabel` (default "Before"), `afterLabel` (default "Better"), `caption` (required) | A weaker prompt and a better one, side by side from 600px. The better one sits on a brass rule. Made-up prompts are examples: the caption says so ("Example prompts, written for this page"). |
+| `Flow` | `steps` (2-6 of `{title, text?}`), `loop`, `loopLabel`, `caption` | Numbered steps on a hairline: down a rail in a narrow column, across from 560px of column. `loop`: the last step leads back to step 1 ("Back to step 1: until the check passes"). `` `code` `` in a step shows as code. |
+| `TokenStrip` | `tokens` (the pieces in order; a leading space is kept and shown as a dim dot), `caption` (required) | The text, then the same text as chips, with the count. An illustration, not a real tokenizer's split: the caption must say so. |
+| `ContextMeter` | `parts` (2+ of `{label, size, kind?}`), `label`, `caption` | One bar split into what fills a context window; `size` is a rough share (the bar scales them). `kind`: fixed, chat (default), tools, reply, free, dropped (tones of surface and brass, never another hue). The bar is `aria-hidden`; the legend says every part in words. |
+| `CompareCards` | `cards` (exactly 2 of `{title, lead?, points}`), `caption` | Two things side by side from 600px (stacked below): a display-type title, a line, and the points that tell them apart. |
 | `Toc` | `headings`, `variant` block/inline/aside, `title`, `maxDepth` | inline/aside reuse `TableOfContents`. MDX body: `<Toc headings={props.headings} />` when rendered with a `headings` prop. |
 
 ## Rules
+
+**One line a tag.** Write a component as one line with JSON props (`steps={[{"title":"…"}]}`, `caption="…"`), as the editor's blocks write it: a tag split over lines is not read back as a block in /admin. `src/admin/blocks.vitest.ts` checks every Learning Hub entry's visuals for this.
 
 **Pictures open larger.** On every post page (blog, news, vlog, project, repo) a picture with alt text, the cover and the pictures in the body, is turned by `src/scripts/image-zoom.js` into a button ("Enlarge: <alt>") that opens it in a dialog (`ImageZoom.astro`, the project gallery's lightbox), with Previous and Next across the post's pictures. Decorative pictures, pictures inside a link or a button, the project gallery, the Play poster and the hero behind a headline are left alone. Without JavaScript nothing changes.
 

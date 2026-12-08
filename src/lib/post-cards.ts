@@ -152,7 +152,7 @@ async function cardOf(post: SitePost, options: CardOptions): Promise<CardData> {
     case 'learn': {
       const learn = data as unknown as { format: LearnFormat; tools: LearnTool[]; tool?: LearnTool; time?: string };
       const tools = [...new Set([...(learn.tool ? [learn.tool] : []), ...learn.tools])].map((id) => LEARN_TOOLS[id].name);
-      return { ...base, kind: 'learn', format: learn.format, readTime: readTime(post), time: learn.time, tools, cover };
+      return { ...base, kind: 'learn', format: learn.format, readTime: readTime(post), time: learn.time, tools, cover: (await featuredCover(data)) ?? cover };
     }
   }
 }

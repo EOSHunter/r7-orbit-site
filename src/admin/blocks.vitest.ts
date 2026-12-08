@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ARTICLE_COMPONENT_NAMES } from '../lib/article-component-names';
 import { blocks, jsonAttr, markdownImage, parseAttrs, stringAttr, youtubeIdFrom, type BlockData } from './blocks';
@@ -235,5 +235,42 @@ describe('attribute helpers', () => {
     ]) {
       expect(youtubeIdFrom(url)).toBe('dQw4w9WgXcQ');
     }
+  });
+});
+
+describe('the Learning Hub visuals', () => {
+  it('round-trip: each block writes what it reads', () => {
+    const cases: [string, BlockData][] = [
+      ['PromptCompare', { before: 'fix it', after: 'Fix the bug in list.js.\nKeep the change small.', afterLabel: 'Clearer', caption: 'Example prompts, written for this page.' }],
+      ['Flow', { steps: [{ title: 'Gather context' }, { title: 'Take action', text: 'Edit `list.js`' }], loop: true, loopLabel: 'until the check passes' }],
+      ['ContextMeter', { label: 'One window', parts: [{ label: 'Rules', size: 1, kind: 'fixed' }, { label: 'Chat', size: 3, kind: 'chat' }] }],
+      ['CompareCards', { cards: [{ title: 'Open', points: ['You run it'] }, { title: 'Closed', lead: 'Through an API', points: ['They run it'] }] }],
+    ];
+    for (const [id, data] of cases) {
+      const { written, match, read } = roundTrip(id, data);
+      expect(match, id).not.toBeNull();
+      expect(byId(id).toBlock(read as BlockData), id).toBe(written);
+    }
+    const tokens = roundTrip('TokenStrip', { pieces: 'Token|izers| split', caption: 'An illustration.' });
+    expect(tokens.written).toBe('<TokenStrip tokens={["Token","izers"," split"]} caption="An illustration." />');
+    expect(tokens.read).toMatchObject({ pieces: 'Token|izers| split' });
+  });
+
+  it('reads back every visual in the Learning Hub entries as its block, unchanged, so the editor never mangles one', () => {
+    const dir = 'src/content/learn';
+    const files = readdirSync(dir).filter((f) => f.endsWith('.mdx'));
+    let seen = 0;
+    for (const f of files) {
+      const text = readFileSync(`${dir}/${f}`, 'utf8');
+      for (const [tag] of text.matchAll(/<(?:PromptCompare|Flow|TokenStrip|ContextMeter|CompareCards)\b[^\n]*/g)) {
+        const id = /^<(\w+)/.exec(tag)![1];
+        const block = byId(id);
+        const match = block.pattern.exec(`${tag}\n\nText after.`);
+        expect(match, `${f}: ${tag.slice(0, 60)}`).not.toBeNull();
+        expect(block.toBlock(block.fromBlock(match!) as BlockData), `${f}: ${id}`).toBe(tag.trimEnd());
+        seen++;
+      }
+    }
+    expect(seen).toBeGreaterThan(0);
   });
 });
