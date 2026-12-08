@@ -97,7 +97,7 @@ export interface SitePage {
    *  author's text: it is the site's navigation, edited with it). Empty for the home page. */
   label: string;
   /** The icon beside the label in the eyebrow, if any. */
-  icon?: 'news' | 'blog' | 'vlog' | 'project' | 'repo' | 'play';
+  icon?: 'news' | 'blog' | 'vlog' | 'project' | 'repo' | 'play' | 'learn';
   /** The name of the page in the editor's list, and the file's name there (src/admin/site-pages.ts). A file's preview template
    *  is named after it, so it must not be the name of another collection's template (`blog` is the blog post preview). */
   admin: { name: string; label: string };
@@ -113,6 +113,8 @@ export const SITE_PAGES: SitePage[] = [
   { id: 'projects', path: '/projects/', shape: 'listing', label: 'Projects', icon: 'project', admin: { name: 'projects-archive', label: 'Projects archive' } },
   { id: 'repos', path: '/repos/', shape: 'listing', label: 'Repos', icon: 'repo', admin: { name: 'repos-archive', label: 'Repos archive' } },
   { id: 'apps', path: '/apps/', shape: 'apps', label: 'Apps', icon: 'play', admin: { name: 'apps', label: 'Apps page' } },
+  // The Learning Hub (docs/LEARNING_HUB.md): a listing's words (heading, lead, empty state, blocks above and below); its groups are code.
+  { id: 'learn', path: '/learn/', shape: 'listing', label: 'Learn', icon: 'learn', admin: { name: 'learn-hub', label: 'Learning Hub page' } },
   { id: 'tags', path: '/tags/', shape: 'listing', label: 'Tags', admin: { name: 'tags', label: 'Tags page' } },
 ];
 

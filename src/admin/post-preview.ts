@@ -24,6 +24,7 @@ export const POST_PREVIEW_KINDS = {
   vlogs: { label: 'Vlogs', one: 'Vlog', icon: 'vlog', path: '/vlogs/', body: 'the notes under the video' },
   projects: { label: 'Projects', one: 'Project', icon: 'project', path: '/projects/', body: 'the write-up' },
   repos: { label: 'Repos', one: 'Repo', icon: 'repo', path: '/repos/', body: 'the notes' },
+  learn: { label: 'Learn', one: 'Learning Hub entry', icon: 'learn', path: '/learn/', body: 'the entry' },
 } as const;
 export type PreviewKind = keyof typeof POST_PREVIEW_KINDS;
 
@@ -33,6 +34,7 @@ export const NOT_DRAWN: Record<PreviewKind, string> = {
   vlogs: 'The player is the stand-in shown before play (nothing is requested from YouTube). The facts column, related videos and next/previous links are not shown.',
   projects: 'The play section, screenshots, changelog and the facts column come from the fields above and are not drawn here.',
   repos: 'The README and the numbers from GitHub are fetched when the site is built and are not drawn here, nor is the facts column.',
+  learn: 'The format, "Last checked" line, "What you need" box, sources and "More on this topic" come from the fields above and are not drawn here.',
 };
 
 export interface PostPreviewOptions {

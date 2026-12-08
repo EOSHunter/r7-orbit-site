@@ -1,0 +1,16 @@
+---
+// Fixture for tests/learn.spec.js: each of the tests' Learning Hub entries (tests/fixtures/posts/learn/) drawn by the real entry page.
+// Alone, like /styleguide/posts/<kind>/, so "Keep learning" and previous/next never link to a /learn/ page that does not exist.
+// Sample content, not part of the site: noindex, linked only from /styleguide/learn/.
+import ArticlePage from '../../../components/ArticlePage.astro';
+import { getFixturePosts } from '../../../lib/content-queries';
+
+export async function getStaticPaths() {
+  const posts = await getFixturePosts('learn');
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+---
+
+<ArticlePage post={post} sameKind={[post]} everything={[post]} noindex />

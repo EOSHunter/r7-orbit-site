@@ -33,15 +33,16 @@ if (latest[0]) latest[0] = { ...latest[0], fresh: true };
 const kindOrder: Kind[] = ['news', 'blog', 'vlog', 'project', 'repo'];
 const kinds = kindOrder.filter((kind) => latest.some((card) => card.kind === kind));
 // Links to the archives of every kind that has something, not only the kinds among the latest posts.
-const KIND_COLLECTION: Record<Kind, string> = { news: 'news', blog: 'blog', vlog: 'vlogs', project: 'projects', repo: 'repos' };
+const KIND_COLLECTION: Record<Kind, string> = { news: 'news', blog: 'blog', vlog: 'vlogs', project: 'projects', repo: 'repos', learn: 'learn' };
 const browseKinds = block.browseLabel ? kindOrder.filter((kind) => posts.some((post) => post.collection === KIND_COLLECTION[kind])) : [];
-const KIND_PLURAL: Record<Kind, string> = { news: 'News', blog: 'Blogs', vlog: 'Vlogs', project: 'Projects', repo: 'Repos' };
+const KIND_PLURAL: Record<Kind, string> = { news: 'News', blog: 'Blogs', vlog: 'Vlogs', project: 'Projects', repo: 'Repos', learn: 'Learn' };
 const KIND_HREF: Record<Kind, string> = {
   news: '/news/',
   blog: '/blog/',
   vlog: '/vlogs/',
   project: '/projects/',
   repo: '/repos/',
+  learn: '/learn/',
 };
 ---
 

@@ -1,0 +1,40 @@
+---
+// Fixture for tests/learn.spec.js: the Learning Hub drawn with the real components over the tests' entries (tests/fixtures/posts/learn/,
+// one per format), so its groups are tested without published content. The cards link to /styleguide/learn/<slug>/, where each entry
+// is drawn by the real entry page. The words are the real hub's (src/content/pages/learn.md).
+// Sample content, not part of the site. Not linked from anywhere and kept out of search engines, like the rest of the styleguide.
+import Icon from '../../../components/Icon.astro';
+import LearnHub from '../../../components/LearnHub.astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import type { LearnCardData } from '../../../lib/cards';
+import { getFixturePosts, type SitePost } from '../../../lib/content-queries';
+import { hubGroups, LEARN_LABEL, type LearnPost } from '../../../lib/learn';
+import { toCard } from '../../../lib/post-cards';
+import { loadSitePage } from '../../../lib/site-pages-queries';
+import { titleParts } from '../../../lib/text';
+
+const posts = (await getFixturePosts('learn')) as (SitePost<'learn'> & LearnPost)[];
+const entry = await loadSitePage('learn');
+const groups = await Promise.all(
+  hubGroups(posts).map(async ({ format, posts: some, total }) => ({
+    format,
+    total,
+    cards: (await Promise.all(some.map(async (post) => ({ ...(await toCard(post)), href: `/styleguide/learn/${post.id}/` })))) as LearnCardData[],
+  })),
+);
+---
+
+<BaseLayout title="Learning Hub fixture" description="Fixture for the tests: the Learning Hub with one entry of each format." noindex>
+  <div class="container wide">
+    <header class="page-head">
+      <p class="eyebrow brass">
+        <Icon name="learn" />
+        {LEARN_LABEL}
+      </p>
+      <h1>{titleParts(entry.data.title).map((part) => (part.em ? <em>{part.text}</em> : part.text))}</h1>
+      <p class="t-lead">{entry.text('lead')}</p>
+    </header>
+  </div>
+  <LearnHub {groups} emptyHeading={entry.text('emptyHeading')} emptyText={entry.text('emptyText')} />
+  <div class="archive-end"></div>
+</BaseLayout>

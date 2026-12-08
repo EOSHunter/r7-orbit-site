@@ -3,7 +3,7 @@
 import type { Section } from './sections';
 import { hasSections, sectionsToText } from './sections-to-content';
 
-export type CollectionName = 'news' | 'blog' | 'vlogs' | 'projects' | 'repos';
+export type CollectionName = 'news' | 'blog' | 'vlogs' | 'projects' | 'repos' | 'learn';
 
 /** The fields the helpers read. Every collection's `data` satisfies this. */
 export interface PostData {

@@ -104,7 +104,7 @@ describe('admin config', () => {
   });
 
   it('gives each collection its own upload folder, absolute from the repository root (a relative one is read from the post file)', () => {
-    for (const name of ['news', 'vlogs', 'projects', 'repos']) {
+    for (const name of ['news', 'vlogs', 'projects', 'repos', 'learn']) {
       const c = collections.find((x) => x.name === name) as unknown as Record<string, string>;
       expect(c.media_folder, name).toBe(`/public/media/${name}`);
       expect(c.public_folder, name).toBe(`/media/${name}`);
@@ -149,7 +149,7 @@ describe('admin config', () => {
   it('offers the Image block (Figure) and not the built-in image block in the blog body; the Markdown bodies keep image', () => {
     expect(fieldsOf('blog').body.editor_components).not.toContain('image');
     expect(fieldsOf('blog').body.editor_components).toContain('Figure');
-    for (const name of ['news', 'vlogs', 'projects', 'repos']) {
+    for (const name of ['news', 'vlogs', 'projects', 'repos', 'learn']) {
       expect(fieldsOf(name).body.editor_components, name).toContain('image');
     }
   });
@@ -206,7 +206,7 @@ describe('admin config', () => {
 
 describe('every collection mirrors its schema in src/content.config.ts', () => {
   it('has one collection per content kind, each writing into its own folder', () => {
-    expect(posts.map((c) => c.name)).toEqual(['blog', 'news', 'vlogs', 'projects', 'repos']);
+    expect(posts.map((c) => c.name)).toEqual(['blog', 'news', 'vlogs', 'projects', 'repos', 'learn']);
     // The editor lists them first and then the block-built pages (src/admin/pages.ts).
     expect(buildConfig({ ...env, local: true }).collections.slice(0, collections.length)).toEqual(collections);
     for (const c of collections) expect(c).toMatchObject({ folder: `src/content/${c.name}`, create: true });

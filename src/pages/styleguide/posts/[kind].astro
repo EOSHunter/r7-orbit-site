@@ -12,7 +12,7 @@ import type { CollectionName } from '../../../lib/content';
 import { getFixturePosts, type SitePost } from '../../../lib/content-queries';
 
 export function getStaticPaths() {
-  const kinds: CollectionName[] = ['news', 'blog', 'vlogs', 'projects', 'repos'];
+  const kinds: CollectionName[] = ['news', 'blog', 'vlogs', 'projects', 'repos', 'learn'];
   return kinds.map((kind) => ({ params: { kind } }));
 }
 
@@ -23,7 +23,7 @@ if (!post) throw new Error(`tests/fixtures/posts/${kind}/ has no published post:
 const alone = [post] as SitePost[];
 ---
 
-{kind === 'blog' || kind === 'news' ? (
+{kind === 'blog' || kind === 'news' || kind === 'learn' ? (
   <ArticlePage post={post as SitePost<'blog'>} sameKind={alone as SitePost<'blog'>[]} everything={alone} noindex />
 ) : kind === 'vlogs' ? (
   <VlogPage post={post as SitePost<'vlogs'>} vlogs={alone as SitePost<'vlogs'>[]} noindex />

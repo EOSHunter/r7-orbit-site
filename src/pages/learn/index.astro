@@ -1,0 +1,46 @@
+---
+// The Learning Hub (docs/LEARNING_HUB.md): basics, tutorials, tips and tool guides, one group per format. Its words are
+// src/content/pages/learn.md (edited in /admin, "Pages" > Learning Hub page): the heading, lead, browser title and description, the
+// empty state, and blocks above and below the groups. The groups are code (LearnHub.astro). Kept out of search engines while it is
+// empty, like /apps/; it joins the nav when it launches (phase 4).
+import Icon from '../../components/Icon.astro';
+import LearnHub from '../../components/LearnHub.astro';
+import Sections from '../../components/Sections.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import type { LearnCardData } from '../../lib/cards';
+import { getLearn, type SitePost } from '../../lib/content-queries';
+import { hubGroups, LEARN_LABEL, LEARN_PATH, type LearnPost } from '../../lib/learn';
+import { toCard } from '../../lib/post-cards';
+import { headTitleFor } from '../../lib/seo';
+import { loadSitePage } from '../../lib/site-pages-queries';
+import { titleParts } from '../../lib/text';
+
+// The schema's inferred types lose the `learn` fields (content.config.ts builds each schema from a loose shape): they are LearnFields.
+const posts = (await getLearn()) as (SitePost<'learn'> & LearnPost)[];
+const entry = await loadSitePage('learn');
+const { title, seoTitle, description, introSections, outroSections } = entry.data;
+const groups = await Promise.all(
+  hubGroups(posts).map(async ({ format, posts: some, total }) => ({
+    format,
+    total,
+    cards: (await Promise.all(some.map((post) => toCard(post)))) as LearnCardData[],
+  })),
+);
+---
+
+<BaseLayout title={headTitleFor(title, seoTitle)} {description} current={LEARN_PATH} noindex={posts.length === 0}>
+  <div class="container wide">
+    <header class="page-head">
+      <p class="eyebrow brass">
+        <Icon name="learn" />
+        {LEARN_LABEL}
+      </p>
+      <h1>{titleParts(title).map((part) => (part.em ? <em>{part.text}</em> : part.text))}</h1>
+      <p class="t-lead">{entry.text('lead')}</p>
+    </header>
+  </div>
+  {introSections.length > 0 && <Sections sections={introSections} source="learn.md (introSections)" />}
+  <LearnHub {groups} emptyHeading={entry.text('emptyHeading')} emptyText={entry.text('emptyText')} />
+  {outroSections.length > 0 && <Sections sections={outroSections} source="learn.md (outroSections)" />}
+  <div class="archive-end"></div>
+</BaseLayout>

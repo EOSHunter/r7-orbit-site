@@ -1,0 +1,44 @@
+---
+// A Learning Hub entry's card (docs/LEARNING_HUB.md): its format (icon and label, never a colour), title, one line, and the tools it
+// is about. A picture only when the entry has a cover: a tip is its words, so a row of tips is a row of text cards. A tutorial
+// shows how long it takes; the others, the read time.
+import CardFoot from './CardFoot.astro';
+import CardMedia from './CardMedia.astro';
+import Icon from './Icon.astro';
+import PreviewBadge from './PreviewBadge.astro';
+import { cardAttrs } from './cardAttrs';
+import type { LearnCardData } from '../lib/cards';
+import { LEARN_FORMATS } from '../lib/learn';
+import { plainTitle } from '../lib/text';
+
+interface Props {
+  post: LearnCardData;
+}
+
+const { post } = Astro.props;
+const format = LEARN_FORMATS[post.format];
+// One class attribute: the card's own classes (cardAttrs) and the Learning Hub's.
+const base = cardAttrs(post);
+const attrs = { ...base, class: `${base.class} learn-card`, 'data-format': post.format };
+---
+
+<a {...attrs}>
+  {post.cover && <CardMedia cover={post.cover} />}
+  <div class="card-body">
+    <span class="kind">
+      <Icon name={format.icon} />
+      {format.label}
+    </span>
+    {post.preview && <PreviewBadge label={post.preview} />}
+    <h3 class="card-title serif">{plainTitle(post.title)}</h3>
+    <p class="card-text">{post.summary}</p>
+    <CardFoot date={post.date} label={post.time ? `Takes about ${post.time}` : undefined} minutes={post.time ? undefined : post.readTime}>
+      {post.tools.length > 0 && (
+        <>
+          <span aria-hidden="true">&middot;</span>
+          <span class="learn-card-tools">{post.tools.join(', ')}</span>
+        </>
+      )}
+    </CardFoot>
+  </div>
+</a>

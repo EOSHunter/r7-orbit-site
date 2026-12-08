@@ -1,0 +1,64 @@
+---
+// The Learning Hub's list (docs/LEARNING_HUB.md): one group per format that has entries (basics, tutorials, tips, tool guides, in the
+// order of LEARN_FORMATS), each its newest cards, with a row of links to the groups above them. Without entries, the empty state
+// in the page's own words (src/content/pages/learn.md). Drawn by /learn/ and by its fixture, /styleguide/learn/.
+import Icon from './Icon.astro';
+import PostCard from './PostCard.astro';
+import SectionBand from './sections/SectionBand.astro';
+import type { LearnCardData } from '../lib/cards';
+import { LEARN_FORMATS, type LearnFormat } from '../lib/learn';
+
+interface Props {
+  groups: { format: LearnFormat; cards: LearnCardData[]; total: number }[];
+  emptyHeading: string;
+  emptyText: string;
+}
+
+const { groups, emptyHeading, emptyText } = Astro.props;
+---
+
+{
+  groups.length === 0 ? (
+    <div class="container wide">
+      <div class="empty" data-learn-empty>
+        <h2>{emptyHeading}</h2>
+        <p>{emptyText}</p>
+      </div>
+    </div>
+  ) : (
+    <>
+      {groups.length > 1 && (
+        <div class="container wide">
+          <nav class="learn-jump" aria-label="Formats">
+            <ul class="cluster">
+              {groups.map(({ format, total }) => (
+                <li>
+                  <a class="chip link" href={`#${LEARN_FORMATS[format].path}-h`}>
+                    <Icon name={LEARN_FORMATS[format].icon} small />
+                    {LEARN_FORMATS[format].plural}{' '}
+                    <span class="learn-jump-count">{total}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+      )}
+      {groups.map(({ format, cards }, i) => (
+        <SectionBand
+          headingId={`${LEARN_FORMATS[format].path}-h`}
+          eyebrow={LEARN_FORMATS[format].plural}
+          heading={LEARN_FORMATS[format].heading}
+          ruled={i > 0}
+          data-learn-group={format}
+        >
+          <div class="grid-cards">
+            {cards.map((card) => (
+              <PostCard post={card} />
+            ))}
+          </div>
+        </SectionBand>
+      ))}
+    </>
+  )
+}

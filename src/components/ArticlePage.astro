@@ -1,5 +1,5 @@
 ---
-// The whole page for a blog post or a news item (docs/PAGES.md). The two routes only fetch and pass data, and so does the tests'
+// The whole page for a blog post, a news item or a Learning Hub entry (docs/PAGES.md, docs/LEARNING_HUB.md). The two routes only fetch and pass data, and so does the tests'
 // fixture page (/styleguide/posts/<kind>/). A post written as sections (docs/SECTIONS.md) has them drawn where the Markdown body goes;
 // its contents list and reading time come from the same projection (src/lib/sections-to-content.ts).
 import type { ImageMetadata } from 'astro';
@@ -30,6 +30,7 @@ import { motionOf } from '../lib/post-cards';
 import { hasSections, sectionsHeadings } from '../lib/sections-to-content';
 import { absoluteUrl, isoDate, longDate, plainTitle, titleParts } from '../lib/text';
 import { headTitleFor } from '../lib/seo';
+import { LEARN_FORMATS, LEARN_LABEL, LEARN_TOOLS, LEARN_TOPICS, LEVEL_LABEL, moreOnTopic, staleNote, type LearnFields, type LearnPost } from '../lib/learn';
 import { sourceForKind } from '../lib/waitlist';
 import { waitlist } from '../lib/waitlist-queries';
 import { getImage } from 'astro:assets';
@@ -39,9 +40,9 @@ import ImageZoom from './ImageZoom.astro';
 import '../styles/markdown.css';
 
 interface Props {
-  post: SitePost<'blog'> | SitePost<'news'>;
+  post: SitePost<'blog'> | SitePost<'news'> | SitePost<'learn'>;
   /** Published posts of the same kind, newest first. */
-  sameKind: SitePost<'blog'>[] | SitePost<'news'>[];
+  sameKind: SitePost<'blog'>[] | SitePost<'news'>[] | SitePost<'learn'>[];
   /** Published posts of every kind, for related posts. */
   everything: SitePost[];
   /** The tests' fixture page: kept out of search engines. */
@@ -49,7 +50,7 @@ interface Props {
 }
 
 const { post, sameKind, everything, noindex = false } = Astro.props;
-const kind = post.collection as 'blog' | 'news';
+const kind = post.collection as 'blog' | 'news' | 'learn';
 const { data } = post;
 // The body: the sections when the post has any (then the Markdown body is empty: getPosts checks), else the Markdown.
 const sections = hasSections(data) ? (data.sections ?? []) : undefined;
@@ -65,7 +66,7 @@ function headTitle(title: string): string {
   return plain.slice(0, room - 1).replace(/\s+\S*$/, '') + '…';
 }
 
-const label = kind === 'news' ? 'News' : 'Blog';
+const label = kind === 'news' ? 'News' : kind === 'learn' ? LEARN_LABEL : 'Blog';
 const minutes = readTime(post);
 const base = (Astro.site ?? new URL(site.url)).href;
 const url = absoluteUrl(Astro.url.pathname, base);
@@ -80,12 +81,21 @@ const featuredOg = featured ? await getImage({ src: featured, width: 1200, heigh
 const image = featuredOg ? new URL(featuredOg.src, base).href : cover ? new URL(cover.src, base).href : undefined;
 const imageAlt = featuredOg ? featuredAlt : cover ? cover.alt : undefined;
 
-const toc = kind === 'blog' && (data as { toc?: boolean }).toc !== false && (
+const toc = (kind === 'blog' || kind === 'learn') && (data as { toc?: boolean }).toc !== false && (
   (data as { toc?: boolean }).toc === true || headings.filter((h) => h.depth === 2).length >= 3
 );
 const series = kind === 'blog' ? seriesFor(post, sameKind as SitePost<'blog'>[]) : undefined;
 const { newer, older } = adjacentPosts(post, sameKind as SitePost[]);
-const related = relatedPosts(post, everything);
+// A Learning Hub entry (docs/LEARNING_HUB.md): its format in the eyebrow instead of the kind, when and with what it was last
+// checked, the tools and topics, a tutorial's "What you need", the sources under the body, and more entries on its first topic.
+const learn = kind === 'learn' ? (data as unknown as LearnFields) : undefined;
+const learnFormat = learn ? LEARN_FORMATS[learn.format] : undefined;
+const learnTools = learn ? [...new Set([...(learn.tool ? [learn.tool] : []), ...learn.tools])].map((id) => LEARN_TOOLS[id].name) : [];
+const learnStale = learn ? staleNote(learn.checked) : undefined;
+const learnTopic = learn ? LEARN_TOPICS[learn.topics[0]] : undefined;
+const related = learn
+  ? (moreOnTopic(post as unknown as LearnPost, sameKind as unknown as LearnPost[]) as unknown as SitePost[])
+  : relatedPosts(post, everything);
 const news = kind === 'news' ? (data as unknown as { sourceUrl: string; sourceName: string; take?: string; topic?: NewsTopic; symbol?: string; cover?: string }) : undefined;
 // A news item opens with the same picture as its card: its cover (an official image, a screenshot of the source document or a
 // Studio scene), credited and linked: to the agent's page when an agent made it (Pictor), otherwise to the source. Without a
@@ -167,7 +177,11 @@ const zoomLink = fullPicture && featured
 
     <header class="post-head">
       <p class="eyebrow">
-        <span class="kind"><Icon name={kind} />{label}</span>
+        {learnFormat ? (
+          <span class="kind"><Icon name={learnFormat.icon} />{learnFormat.label}</span>
+        ) : (
+          <span class="kind"><Icon name={kind as 'blog' | 'news'} />{label}</span>
+        )}
         <PreviewBadge post={post} />
         <span class="sep" aria-hidden="true">&middot;</span>
         <span>{minutes} min read</span>
@@ -187,6 +201,31 @@ const zoomLink = fullPicture && featured
           </div>
         )}
       </div>
+      {learn && (
+        <dl class="learn-facts">
+          <div>
+            <dt>Checked</dt>
+            <dd><time datetime={isoDate(learn.checked)}>{longDate(learn.checked)}</time> with {learn.checkedWith}</dd>
+          </div>
+          {learnTools.length > 0 && (
+            <div>
+              <dt>{learnTools.length === 1 ? 'Tool' : 'Tools'}</dt>
+              <dd>{learnTools.join(', ')}</dd>
+            </div>
+          )}
+          <div>
+            <dt>{learn.topics.length === 1 ? 'Topic' : 'Topics'}</dt>
+            <dd>{learn.topics.map((t) => LEARN_TOPICS[t].label).join(', ')}</dd>
+          </div>
+          {learn.level && (
+            <div>
+              <dt>Level</dt>
+              <dd>{LEVEL_LABEL[learn.level]}</dd>
+            </div>
+          )}
+        </dl>
+      )}
+      {learnStale && <p class="learn-stale" role="note"><Icon name="clock" />{learnStale}</p>}
       {assist && <p class="how-made"><strong>How this was made.</strong> {assist}</p>}
     </header>
   </ArticleHero>
@@ -234,6 +273,18 @@ const zoomLink = fullPicture && featured
           </aside>
         )}
 
+        {learn && (learn.needs?.length || learn.time) && (
+          <aside class="source-box learn-needs" aria-labelledby="needs-h">
+            <p class="eyebrow" id="needs-h">What you need</p>
+            {learn.needs && learn.needs.length > 0 && (
+              <ul>
+                {learn.needs.map((item) => <li>{item}</li>)}
+              </ul>
+            )}
+            {learn.time && <p class="learn-time"><Icon name="clock" />Takes about {learn.time}</p>}
+          </aside>
+        )}
+
         {
           sections ? (
             <article id="article">
@@ -247,6 +298,17 @@ const zoomLink = fullPicture && featured
             )
           )
         }
+
+        {learn && learn.sources.length > 0 && (
+          <section class="learn-sources" aria-labelledby="sources-h">
+            <h2 class="eyebrow" id="sources-h">Sources</h2>
+            <ol>
+              {learn.sources.map((source) => (
+                <li><a href={source.url} rel="noopener">{source.title}<Icon name="external" small /></a></li>
+              ))}
+            </ol>
+          </section>
+        )}
 
         {series && <SeriesNav series={series} />}
 
@@ -271,7 +333,11 @@ const zoomLink = fullPicture && featured
 
   {showWaitlist && <WaitlistForm variant="band" source={sourceForKind(kind)} />}
 
-  <RelatedPosts posts={related} />
+  {learnTopic ? (
+    <RelatedPosts posts={related} eyebrow={`More on ${learnTopic.label}`} heading="Keep learning" />
+  ) : (
+    <RelatedPosts posts={related} />
+  )}
 
   <div class="container post-nav-wrap">
     <PrevNext newer={newer} older={older} />

@@ -191,6 +191,27 @@ Body sections the template expects (as `##` headings): **Why I built it**, **How
 
 **Fetched at build time from GitHub** (never typed by hand, never fetched in the visitor's browser): `description`, `language`, `stars`, `forks`, `license`, `topics`, `pushedAt`, `latestRelease`. The build must tolerate GitHub being unreachable or rate-limited: fall back to the last good data (cache it in `.cache/github.json`, not in git) and never fail the build because of it.
 
+### Learning Hub entry (`src/content/learn/`)
+
+Basics, tutorials, tips and tool guides at `/learn/<slug>/` (`docs/LEARNING_HUB.md`). The formats, topics and tools are the
+registries in `src/lib/learn.ts`; a value not in them fails the build.
+
+| Field | Type | Notes |
+|---|---|---|
+| `format` | `basics` \| `tutorial` \| `tip` \| `tool` | Required. A tip's `summary` is the tip |
+| `topics` | list, 1–3 | Required. From the topic registry |
+| `tools` | list, 0–4 | From the tool registry |
+| `checked` | date | Required. When the steps or facts were last confirmed; not in the future. Over 180 days old, the page says so |
+| `checkedWith` | string, ≤ 80 | Required. The model, app or version it was checked with |
+| `level` | `beginner` \| `intermediate` \| `advanced` | Optional hint |
+| `needs` | list, ≤ 8 | Tutorials only: "What you need" |
+| `time` | string | Tutorials only: `20 min`, `1 h`, `10–15 min` |
+| `tool` | tool id | Tool guides only, and required there; one guide per tool |
+| `sources` | list of `{ title, url }` | At least one on basics and tool guides; shown under the body |
+| `toc` | boolean | As on a blog post |
+
+A slug the hub keeps for its own pages (`basics`, `tutorials`, `tips`, `tools`, `topics`, `glossary`, `page`) fails the build.
+
 ## Pages (`src/content/pages/`)
 
 A page that is not a post, made of **blocks** the author adds, removes and re-orders in /admin (**Pages**). The files are `about.md` (a page of blocks, drawn by `src/components/Sections.astro`), the home page and listing pages `home.md`, `latest.md`, `news.md`, `blog.md`, `vlogs.md`, `projects.md`, `repos.md`, `apps.md`, `tags.md` (see "The home page and the listing pages" below), and `privacy.md`, `404.md`, `search.md` (the words of a page that keeps its own frame; see "Pages with a fixed frame" below). All of them use the same schema. Each file is front matter only (no body).

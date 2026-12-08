@@ -138,7 +138,7 @@ const appsExtra: CmsField[] = [
 ];
 
 /** What each listing calls the thing it lists, for the hints. */
-const NOTHING: Record<string, string> = { tags: 'tags', apps: 'apps' };
+const NOTHING: Record<string, string> = { tags: 'tags', apps: 'apps', learn: 'basics, tutorials, tips and tool guides' };
 
 function fieldsOf(page: SitePage): CmsField[] {
   if (page.shape === 'home') return homeFields;

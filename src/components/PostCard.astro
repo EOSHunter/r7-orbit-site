@@ -1,5 +1,6 @@
 ---
 import BlogCard from './BlogCard.astro';
+import LearnCard from './LearnCard.astro';
 import NewsCard from './NewsCard.astro';
 import ProjectCard from './ProjectCard.astro';
 import RepoCard from './RepoCard.astro';
@@ -18,3 +19,4 @@ const { post } = Astro.props;
 {post.kind === 'vlog' && <VlogCard post={post} />}
 {post.kind === 'project' && <ProjectCard post={post} />}
 {post.kind === 'repo' && <RepoCard post={post} />}
+{post.kind === 'learn' && <LearnCard post={post} />}

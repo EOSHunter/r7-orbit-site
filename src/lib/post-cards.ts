@@ -9,6 +9,7 @@ import { authorSlugOf } from './authors';
 import { postUrl, previewLabel, readTime } from './content';
 import type { SitePost } from './content-queries';
 import { isPlayable } from './play';
+import { LEARN_TOOLS, type LearnFormat, type LearnTool } from './learn';
 
 /** Cover images are 16:9 by the content rules (docs/CONTENT_MODEL.md); the card crops to that anyway. */
 export function coverOf(data: { cover?: string; coverAlt?: string }): Cover | undefined {
@@ -147,6 +148,11 @@ async function cardOf(post: SitePost, options: CardOptions): Promise<CardData> {
     case 'repos': {
       const repo = (data as unknown as RepoFields).repo;
       return { ...base, kind: 'repo', repo, ...(await statsFor(repo)) };
+    }
+    case 'learn': {
+      const learn = data as unknown as { format: LearnFormat; tools: LearnTool[]; tool?: LearnTool; time?: string };
+      const tools = [...new Set([...(learn.tool ? [learn.tool] : []), ...learn.tools])].map((id) => LEARN_TOOLS[id].name);
+      return { ...base, kind: 'learn', format: learn.format, readTime: readTime(post), time: learn.time, tools, cover };
     }
   }
 }

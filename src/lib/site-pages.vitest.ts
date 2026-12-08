@@ -23,7 +23,7 @@ const pagesSchema = z
 const read = (id: string) => parseFrontmatter(readFileSync(`src/content/pages/${id}.md`, 'utf8')).frontmatter as Record<string, unknown>;
 
 describe('the site pages', () => {
-  it('are the home page, Latest, the five archives, Apps and Tags, each at its address', () => {
+  it('are the home page, Latest, the five archives, Apps, the Learning Hub and Tags, each at its address', () => {
     expect(SITE_PAGES.map((p) => [p.id, p.path])).toEqual([
       ['home', '/'],
       ['latest', '/latest/'],
@@ -33,6 +33,7 @@ describe('the site pages', () => {
       ['projects', '/projects/'],
       ['repos', '/repos/'],
       ['apps', '/apps/'],
+      ['learn', '/learn/'],
       ['tags', '/tags/'],
     ]);
     expect(() => sitePage('nowhere')).toThrow(/There is no site page "nowhere"/);

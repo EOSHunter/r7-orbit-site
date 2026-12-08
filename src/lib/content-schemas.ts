@@ -6,6 +6,7 @@ import { z } from 'astro/zod';
 import { NEWS_TOPIC_KEYS } from './news-signal';
 import site from '../data/site.json';
 import { APP_TYPE_IDS } from './app-types';
+import { LEARN_FORMAT_IDS, LEARN_LEVELS, LEARN_TOOL_IDS, LEARN_TOPIC_IDS } from './learn';
 import { sectionsSchema } from './sections';
 import { DEFAULT_AUTHOR } from './authors';
 import { missingAlt, normaliseFrontMatter } from './front-matter';
@@ -34,7 +35,7 @@ const seoTitle = z
   .max(seoTitleLimit, `seoTitle is too long: at most ${seoTitleLimit} characters, so "· ${site.name}" still fits in 60`)
   .optional();
 
-export const POST_KINDS = ['news', 'blog', 'vlogs', 'projects', 'repos'] as const;
+export const POST_KINDS = ['news', 'blog', 'vlogs', 'projects', 'repos', 'learn'] as const;
 export type PostKind = (typeof POST_KINDS)[number];
 
 /** The five kinds of post, built with the helpers of whoever reads them (the build, or the editor's stand-ins). */
@@ -246,6 +247,52 @@ export function postSchemas<R extends z.ZodType, I extends z.ZodType>({
       install: z.string().optional(),
       relatedProject: z.string().optional(),
     }),
+    // The Learning Hub (docs/LEARNING_HUB.md): basics, tutorials, tips and tool guides. The formats, topics and tools are the
+    // registries in src/lib/learn.ts. `checked` and `checkedWith` say when, and with what, the steps or facts were last confirmed.
+    learn: post(
+      {
+        format: z.enum(LEARN_FORMAT_IDS, { error: `use one of: ${LEARN_FORMAT_IDS.join(', ')}` }),
+        topics: z
+          .array(z.enum(LEARN_TOPIC_IDS, { error: `a topic is one of: ${LEARN_TOPIC_IDS.join(', ')}` }))
+          .min(1, 'give the entry at least one topic')
+          .max(3, 'three topics at most'),
+        tools: z
+          .array(z.enum(LEARN_TOOL_IDS, { error: `a tool is one of: ${LEARN_TOOL_IDS.join(', ')} (add a new one in src/lib/learn.ts)` }))
+          .max(4, 'four tools at most')
+          .default([]),
+        checked: isoDate,
+        checkedWith: z.string().min(1).max(80, 'checkedWith is at most 80 characters, e.g. "Claude Code, Windows 11"'),
+        level: z.enum(LEARN_LEVELS).optional(),
+        needs: z.array(z.string().min(1).max(120)).max(8, 'eight things at most in "What you need"').optional(),
+        time: z
+          .string()
+          .regex(/^\d+(–\d+)? (min|h)$/, 'use a number and min or h, e.g. "20 min", "1 h" or "10–15 min"')
+          .optional(),
+        tool: z.enum(LEARN_TOOL_IDS, { error: `a tool is one of: ${LEARN_TOOL_IDS.join(', ')}` }).optional(),
+        sources: z.array(z.object({ title: z.string().min(1).max(140), url: z.url() }).strict()).default([]),
+        toc: z.boolean().optional(),
+      },
+      (data, ctx) => {
+        const format = data.format as string;
+        for (const key of ['needs', 'time'] as const) {
+          if (data[key] !== undefined && format !== 'tutorial') {
+            ctx.addIssue({ code: 'custom', path: [key], message: `${key} is for a tutorial only ("What you need" and "Takes about")` });
+          }
+        }
+        if (format === 'tool' && !data.tool) {
+          ctx.addIssue({ code: 'custom', path: ['tool'], message: 'a tool guide names its tool in `tool`' });
+        }
+        if (format !== 'tool' && data.tool) {
+          ctx.addIssue({ code: 'custom', path: ['tool'], message: '`tool` is for a tool guide only: tag other entries with `tools`' });
+        }
+        if ((format === 'basics' || format === 'tool') && !(data.sources as unknown[]).length) {
+          ctx.addIssue({ code: 'custom', path: ['sources'], message: `a ${format === 'tool' ? 'tool guide' : 'basics entry'} needs at least one source` });
+        }
+        if (data.checked instanceof Date && data.checked.getTime() > Date.now()) {
+          ctx.addIssue({ code: 'custom', path: ['checked'], message: 'checked is a day that has passed: when the entry was last tried or confirmed' });
+        }
+      },
+    ),
   };
 }
 

@@ -30,6 +30,7 @@ const posts = {
   vlogs: post('vlogs'),
   projects: post('projects'),
   repos: post('repos'),
+  learn: post('learn'),
 };
 
 // The tests' fixtures: one post per kind written as sections, in tests/fixtures/posts/<kind>/, read through the same schema as the
@@ -43,5 +44,6 @@ export const collections = {
   fixtureVlogs: post('vlogs', './tests/fixtures/posts/vlogs'),
   fixtureProjects: post('projects', './tests/fixtures/posts/projects'),
   fixtureRepos: post('repos', './tests/fixtures/posts/repos'),
+  fixtureLearn: post('learn', './tests/fixtures/posts/learn'),
   pages,
 };

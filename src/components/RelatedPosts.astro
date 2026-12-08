@@ -7,9 +7,12 @@ import type { CardData } from '../lib/cards';
 
 interface Props {
   posts: SitePost[];
+  /** The small line and the heading over the cards; a Learning Hub entry says "More on <topic>" and "Keep learning". */
+  eyebrow?: string;
+  heading?: string;
 }
 
-const { posts } = Astro.props;
+const { posts, eyebrow = 'Related', heading = 'Keep reading' } = Astro.props;
 
 // The same card data as every listing (src/lib/post-cards.ts), so a related card shows what the archive's card shows: a news
 // item's own picture, a blog post's featured image. Reading time is left off: related cards are a pointer, not a preview.
@@ -21,8 +24,8 @@ const cards = (await Promise.all(posts.map((p) => toCard(p)))).map((card) => ({ 
     <div class="container">
       <div class="section-head">
         <div>
-          <p class="eyebrow">Related</p>
-          <h2 class="section-title" id="related-h">Keep reading</h2>
+          <p class="eyebrow">{eyebrow}</p>
+          <h2 class="section-title" id="related-h">{heading}</h2>
         </div>
       </div>
       <div class="grid-cards">

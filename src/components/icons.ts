@@ -23,6 +23,12 @@ export const ICON_NAMES = [
   'agent',
   'filter',
   'mail',
+  // The Learning Hub (src/lib/learn.ts): the hub, and its four formats.
+  'learn',
+  'basics',
+  'tutorial',
+  'tip',
+  'tool',
 ] as const;
 
 export type IconName = (typeof ICON_NAMES)[number];

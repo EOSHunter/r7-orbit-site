@@ -1,0 +1,155 @@
+# Learning Hub
+
+The plan for a part of the site where people come to learn AI: basics, tutorials, tips and guides to the LLMs and tools.
+Proposed on 2026-12-08 after the author's brief: "a place where people can learn, not be tested". It is a library, not a
+course. There are no lessons to finish, no quizzes and no accounts.
+
+**Status (2026-12-08):** the author approved the plan and the recommended answers to the open questions (below, "Decided").
+Phase 1, the frame, is built: the `learn` kind, its registries, the admin collection, the entry page and the hub. `/learn/` has
+no entries yet, so it shows its empty state, is `noindex` and is not in the nav. Phases 2 to 4 are not started.
+
+## The pitch
+
+You arrive at `/learn/` and find something useful in under a minute: a basic explained, a tutorial to follow, or a tip to
+try today. Everything is grouped by **topic** (what you want to get better at) and tagged by **tool** (the LLM or app it
+uses), so the hub answers both "I want to get better at prompting" and "show me everything on Claude Code".
+
+| | Proposal |
+|---|---|
+| Name | **Learning Hub**; nav label **Learn** |
+| Address | `/learn/` |
+| Formats (v1) | Basics · Tutorials · Tips · Tool guides · Glossary |
+| Later | How I use it · Prompt library · Tip of the week in the newsletter |
+| Writing | A Learning agent drafts, Parallax fact-checks, the author approves each entry before it is live |
+| Trust | Every entry says when it was last checked and with which model or version; old entries say so |
+| Engine | A sixth kind of post (`learn`) plus a small `glossary` collection. No new runtime dependency |
+
+## The formats
+
+Each format has an icon and a label, never a colour of its own (design rule 3).
+
+| Format | What it is | Length | Example |
+|---|---|---|---|
+| **Basics** | A plain explainer of one idea | 3–6 min | What a context window is · Why models make things up · Open vs closed models · How to pick a model |
+| **Tutorial** | Step by step, with a "What you need" box and a time estimate | 10–30 min | Set up Claude Code on Windows · Run a model on your own PC with Ollama · Build your first MCP server · Make a voiceover with ElevenLabs |
+| **Tip** | One idea you can use today; the card shows the whole tip | 30 sec | Ask for the plan before the code · Paste the error, not your guess · Show the model one example of the output you want |
+| **Tool guide** | One page per LLM or tool: what it is good at, how to start, its quirks, then every entry tagged with it | 5–8 min | Claude · ChatGPT · Gemini · Claude Code · Cursor · ElevenLabs |
+| **Glossary** | One-line definitions with a short "in practice" note, linked from every other entry | — | Token · Context window · RAG · MCP · Agent · Fine-tuning · Open weights |
+
+Not in v1, on purpose: "How I use it" (the author's real setups: the agent team, the news pipeline, Amberline Studio),
+a library of copy-ready prompts, comparison pages ("Claude vs ChatGPT for coding"; they go stale fastest).
+
+## Topics and tools
+
+Topics (fixed in v1; one line each in a registry file to add more):
+
+Getting started · Prompting · Coding with AI · Agents · Images & video · Voice & audio · Local models · Building with APIs
+
+Tools are a registry too (`src/lib/learn-tools.ts`, the same pattern as `src/lib/app-types.ts`): id, name, maker, and the
+tool guide's slug when there is one. An entry's `tools` must name ids from it, so a typo fails the build. No third-party
+logos: a tool is shown by its name.
+
+## Pages
+
+| Address | What is on it |
+|---|---|
+| `/learn/` | The hub. Head and lead (words from `src/content/pages/learn.md`, edited in /admin); a search box limited to the Learning Hub; **Start here** (basics picked by the author, or the newest); **Browse by topic** (8 cards); **Browse by tool** (chips to the tool guides); **Latest tips**; **New tutorials**; a glossary teaser |
+| `/learn/<slug>/` | One entry, any format. Same article layout and blocks as a blog post. Above the body: format, topics, tools, read time, "Checked Dec 2026 with Claude Opus 5.5". Tutorials add "What you need" and "Takes about 20 min". Below: Sources, then "More on <topic>" |
+| `/learn/<tool>/` | A tool guide: the guide itself, then everything tagged with the tool, grouped by format |
+| `/learn/topics/<topic>/` | Everything on one topic, grouped by format |
+| `/learn/tips/`, `/learn/tutorials/`, `/learn/basics/`, `/learn/tools/` | One format each, newest first, with real pagination links |
+| `/learn/glossary/` | Every term A–Z on one page; each term is an anchor (`/learn/glossary/#context-window`) so any page can link to it |
+
+The format and topic slugs above are reserved: an entry called `tips` fails the build.
+
+Filters on the hub (format, topic, tool) are links first, like the archive filters, and work with JavaScript off.
+
+## The content model
+
+`learn` joins `POST_KINDS` in `src/lib/content-schemas.ts`, so it gets everything a post already has: the common fields
+(title, summary, date, tags, cover, author, `aiAssist`, `sections` body, draft), the editor's checks on Save, the admin
+collection, author credit, search, the sitemap and the fixtures under `tests/fixtures/posts/learn/`. Its own fields:
+
+```yaml
+format: tutorial            # basics | tutorial | tip | tool
+topics: [coding-with-ai]    # 1–3, from the topic registry
+tools: [claude-code]        # 0–4, from the tool registry
+checked: 2026-12-08         # when the steps or facts were last tried or confirmed
+checkedWith: "Claude Code <version>, Windows 11"   # what they were checked with (example)
+level: beginner             # optional: beginner | intermediate | advanced; a hint, not a gate
+needs: ["A Claude Pro or Max plan", "Node 22 or newer"]   # tutorials only: the "What you need" box
+time: "20 min"              # tutorials only
+tool: claude-code           # tool guides only: which tool this guide is for
+sources:                    # required for basics and tool guides; shown under the body
+  - { title: "Claude Code docs: Quickstart", url: "https://…" }
+```
+
+Rules the build enforces: `needs` and `time` only on a tutorial; `tool` only (and always) on a tool guide, one guide per
+tool; at least one source on basics and tool guides; `checked` no later than the build date.
+
+**Freshness.** An entry whose `checked` date is more than 180 days old shows "Checked 7 months ago. Some details may have
+changed." The site already rebuilds every day (`.github/workflows/scheduled-deploy.yml`), so the note appears on time
+without anyone touching the entry.
+
+**Glossary.** A collection of its own, one small file per term in `src/content/glossary/`:
+`term`, `aliases` (other spellings), `short` (one sentence, ≤ 160 characters), `body` (a short paragraph, optional),
+`related` (other terms), `sources`. In the admin as "Glossary".
+
+## Writing it
+
+- **Who drafts.** A new agent author for the Learning Hub, alongside Pulsar (news) and Hubble (video). Name and avatar are
+  the author's choice; the team's names are stars and telescopes.
+- **Fact-check.** Parallax checks every entry the way it checks news: every claim matches a source, every tutorial step was
+  run on the version in `checkedWith`.
+- **Approval.** Entries go through the editor's pull requests like every post. Nothing is live until the author approves it.
+  Drafts carry `aiAssist: drafted` and are credited to the agent, so it is never presented as the author's own writing.
+- **Voice.** `docs/VOICE_AND_COPY.md` and the `hunter-voice` skill: plain, specific, no hype words. Tutorials are written
+  after the steps are run, not from memory.
+- **Pictures.** Tips have no picture; their card is the text. Basics, tutorials and tool guides may have a cover made for
+  that entry (docs/IMAGES.md: its own picture, never reused). No tool logos or screenshots of other companies' marketing.
+
+## How it connects to the rest of the site
+
+- **Nav:** "Learn" in `src/data/site.json`, added at launch (phase 4), not before.
+- **Search:** `pagefind.yml` gains `learn/*/index.html`; the result label is the format ("Tip", "Tutorial").
+- **Feeds:** `/learn/rss.xml` for the hub. Basics, tutorials and tool guides also go in the main feed and `/latest/`;
+  tips do not (they would flood both). *(Open question 4.)*
+- **Tags:** entries keep the site's `tags` field, so `/tags/<tag>/` shows them next to posts.
+- **Later:** news posts link a term's first mention to the glossary; the newsletter gets a "Tip of the week".
+
+## Phases
+
+Each phase is its own pull request, through the "Site builds" check.
+
+1. **The frame.** Schema, registries, admin collection, entry page, the hub with its empty state, fixtures and tests.
+   The hub is `noindex` and out of the nav while it is empty (as `/apps/` is). Done when a fixture entry of each format
+   renders at 320–1480 px with no console errors and passes axe.
+2. **The rest of the pages.** Topic, format and tool pages; the glossary collection and page; search, sitemap and feeds.
+3. **Starter content**, drafted, fact-checked and sent to the author for approval in small batches:
+   6 basics, 3 tutorials, 12 tips, 4 tool guides (Claude, ChatGPT, Gemini, Claude Code), 25 glossary terms.
+4. **Launch.** Nav link, hub out of `noindex`, a news-style announcement post if the author wants one.
+
+## Decided (2026-12-08, the author: "Yes, start phase 1" on the recommended answers)
+
+1. **Name and nav.** "Learning Hub" for the page, "Learn" in the nav, `/learn/` for the address.
+2. **The agent.** A new Learning agent writes the entries. Its name and look are still the author's to choose (before phase 3).
+3. **Starting tools.** The phase 3 tool guides: Claude, ChatGPT, Gemini, Claude Code.
+4. **Feeds.** Basics, tutorials and tool guides join the main feed and `/latest/` in phase 2; tips stay in the hub.
+5. **Level.** The optional beginner / intermediate / advanced hint stays. It describes, it never gates.
+
+## What phase 1 built
+
+| Piece | Where |
+|---|---|
+| Formats, topics, tools, levels, reserved slugs, the stale rule and the hub's grouping | `src/lib/learn.ts` (unit tests: `src/lib/learn.vitest.ts`) |
+| The `learn` schema (rules across fields as above) | `src/lib/content-schemas.ts`; collection in `src/content.config.ts`; entries go in `src/content/learn/` |
+| Build errors for a reserved slug and a second guide to one tool | `getLearn()` in `src/lib/content-queries.ts` |
+| The entry page | `src/pages/learn/[slug].astro` → `ArticlePage.astro` (format eyebrow, facts, stale note, "What you need", sources, "Keep learning" by topic); JSON-LD `TechArticle` |
+| The hub | `src/pages/learn/index.astro` + `LearnHub.astro` (a group per format, a row of links to the groups, the empty state); words in `src/content/pages/learn.md` (Pages > Learning Hub page) |
+| The card | `LearnCard.astro` (`kind: 'learn'` in `src/lib/cards.ts`): format icon and label, the tools, a tutorial's time; a picture only with a cover |
+| Icons | `learn`, `basics`, `tutorial`, `tip`, `tool` in `IconSprite.astro` |
+| The editor | "Learning Hub" collection in `src/admin/config.ts` (selects read the registries) and its preview (`src/admin/post-preview.ts`) |
+| Tests | fixtures `tests/fixtures/posts/learn/` (one per format), drawn at `/styleguide/learn/` and `/styleguide/learn/<slug>/` and `/styleguide/posts/learn/`; `tests/learn.spec.js`; `learn` in `tests/routes.js` and `tests/post-sections.spec.js` |
+
+Not yet, on purpose: `learn` is not in `getAllPosts()`, so entries are not in `/latest/`, the feeds, the sitemap, tags or search
+(`pagefind.yml`) until phase 2 adds them with tips left out of the feeds. The format, topic, tool and glossary pages are phase 2.

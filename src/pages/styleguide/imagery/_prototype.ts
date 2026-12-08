@@ -97,7 +97,7 @@ export const withoutCover = (s: Specimen): Specimen => ({ ...s, card: { ...s.car
 export const host = new URL(site.url).host;
 
 // ------------------------------------------------------------------------------------------------------------------ Markup
-export const KIND_LABEL: Record<Kind, string> = { news: 'News', blog: 'Blog', vlog: 'Vlog', project: 'Project', repo: 'Repo' };
+export const KIND_LABEL: Record<Kind, string> = { news: 'News', blog: 'Blog', vlog: 'Vlog', project: 'Project', repo: 'Repo', learn: 'Learn' };
 const STATUS_LABEL: Record<string, string> = { idea: 'Idea', building: 'Building', shipped: 'Shipped', paused: 'Paused', archived: 'Archived' };
 
 export function esc(text: string): string {
@@ -229,7 +229,7 @@ export const hero = (id: DirectionId, s: Specimen) =>
 // ------------------------------------------------------------------------------------------------------------------ Round 2
 // "Auto": each kind has a default style, and the corner the brand shape sits in comes from the post's address, so a post looks
 // the same on its card, its hero and its share image. In a list, a card never repeats its neighbour's style and corner.
-export const KIND_STYLE: Record<Kind, DirectionId> = { blog: 'transit', news: 'transit', vlog: 'eclipse', project: 'dial', repo: 'dial' };
+export const KIND_STYLE: Record<Kind, DirectionId> = { blog: 'transit', news: 'transit', vlog: 'eclipse', project: 'dial', repo: 'dial', learn: 'transit' };
 export const FLIPS = ['', 'x', 'y', 'x y'] as const;
 export type Flip = (typeof FLIPS)[number];
 export const FLIP_LABEL: Record<Flip, string> = { '': 'bottom right', x: 'bottom left', y: 'top right', 'x y': 'top left' };

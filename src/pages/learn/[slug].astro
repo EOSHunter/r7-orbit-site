@@ -1,0 +1,14 @@
+---
+// A Learning Hub entry (docs/LEARNING_HUB.md): basics, a tutorial, a tip or a tool guide, drawn by the article page.
+import ArticlePage from '../../components/ArticlePage.astro';
+import { getLearn } from '../../lib/content-queries';
+
+export async function getStaticPaths() {
+  const posts = await getLearn();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post, sameKind: posts } }));
+}
+
+const { post, sameKind } = Astro.props;
+---
+
+<ArticlePage post={post} sameKind={sameKind} everything={sameKind} />

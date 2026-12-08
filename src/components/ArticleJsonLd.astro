@@ -1,5 +1,5 @@
 ---
-// BlogPosting (blog) or NewsArticle (news) plus a BreadcrumbList. The author is a Person, or an Organization for an agent (lib/authors.ts);
+// BlogPosting (blog), NewsArticle (news) or TechArticle (a Learning Hub entry) plus a BreadcrumbList. The author is a Person, or an Organization for an agent (lib/authors.ts);
 // profile URLs come from site.json, and empty ones are left out, and so is anything else that is empty.
 import { site } from '../data/site';
 import { authorLd, type Author } from '../lib/authors';
@@ -7,7 +7,7 @@ import { profileUrls, prune } from '../lib/seo';
 import { isoDate, plainTitle } from '../lib/text';
 
 interface Props {
-  kind: 'blog' | 'news';
+  kind: 'blog' | 'news' | 'learn';
   title: string;
   description: string;
   url: string;
@@ -29,7 +29,7 @@ const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
     {
-      '@type': kind === 'news' ? 'NewsArticle' : 'BlogPosting',
+      '@type': kind === 'news' ? 'NewsArticle' : kind === 'learn' ? 'TechArticle' : 'BlogPosting',
       headline: plainTitle(title),
       description,
       datePublished: isoDate(published),
@@ -46,7 +46,7 @@ const jsonLd = {
       '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', base).href },
-        { '@type': 'ListItem', position: 2, name: kind === 'news' ? 'News' : 'Blog', item: new URL(`/${kind}/`, base).href },
+        { '@type': 'ListItem', position: 2, name: kind === 'news' ? 'News' : kind === 'learn' ? 'Learn' : 'Blog', item: new URL(`/${kind}/`, base).href },
         { '@type': 'ListItem', position: 3, name: plainTitle(title), item: url },
       ],
     },

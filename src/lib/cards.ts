@@ -1,8 +1,9 @@
 import type { AppType } from './app-types';
+import type { LearnFormat } from './learn';
 import type { NewsTopic } from './news-signal';
 
 /** What a card needs. Phase 3 maps content-collection entries onto these shapes. */
-export type Kind = 'news' | 'blog' | 'vlog' | 'project' | 'repo';
+export type Kind = 'news' | 'blog' | 'vlog' | 'project' | 'repo' | 'learn';
 
 /** A hover clip: played over the still while the card is pointed at or focused (src/scripts/card-motion.js). */
 export interface CoverMotion {
@@ -91,7 +92,20 @@ export interface RepoCardData extends CardBase {
   updated?: Date | string;
 }
 
-export type CardData = NewsCardData | BlogCardData | VlogCardData | ProjectCardData | RepoCardData;
+/** A Learning Hub entry (docs/LEARNING_HUB.md): its format instead of a kind, and the tools it is about. */
+export interface LearnCardData extends CardBase {
+  kind: 'learn';
+  format: LearnFormat;
+  readTime?: number;
+  /** A tutorial's "Takes about", e.g. "20 min": shown instead of the read time. */
+  time?: string;
+  /** The tools' names, in the entry's order. */
+  tools: string[];
+  /** Drawn only when the entry has one: tips and most entries are text cards. */
+  cover?: Cover;
+}
+
+export type CardData = NewsCardData | BlogCardData | VlogCardData | ProjectCardData | RepoCardData | LearnCardData;
 
 export const KIND_LABEL: Record<Kind, string> = {
   news: 'News',
@@ -99,6 +113,7 @@ export const KIND_LABEL: Record<Kind, string> = {
   vlog: 'Vlog',
   project: 'Project',
   repo: 'Repo',
+  learn: 'Learn',
 };
 
 export const STATUS_LABEL: Record<ProjectStatus, string> = {

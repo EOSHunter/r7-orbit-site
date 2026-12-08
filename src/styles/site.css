@@ -651,6 +651,34 @@ figure > .zoom-btn > img, figure > .zoom-btn > picture > img { width: 100%; }
 .source-take { font: var(--fw-regular) var(--fs-xl)/var(--lh-snug) var(--font-display); font-style: italic; color: var(--text); }
 .source-take span { font: var(--fs-2xs) var(--font-ui); font-style: normal; letter-spacing: var(--tracking-wider); text-transform: uppercase; color: var(--brass-bright); margin-right: var(--s-2); }
 
+/* Learning Hub (docs/LEARNING_HUB.md): an entry's facts under its byline, the note on an old entry, a tutorial's "What you need",
+   the sources under the body; on the hub, the row of links to the format groups; on a card, the tools. */
+.learn-facts { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-6); margin: 0; }
+.learn-facts div { display: grid; gap: var(--s-1); }
+.learn-facts dt { font: var(--fs-2xs) var(--font-ui); letter-spacing: var(--tracking-wider); text-transform: uppercase; color: var(--text-3); }
+.learn-facts dd { margin: 0; font-size: var(--fs-sm); color: var(--text-2); }
+.learn-stale { display: flex; align-items: flex-start; gap: var(--s-2); margin: 0; padding: var(--s-3) var(--s-4); font-size: var(--fs-sm); color: var(--text); background: var(--surface-1); border: var(--bw) solid var(--line-brass); border-radius: var(--r-md); }
+.learn-stale .ico { flex: none; margin-top: 3px; color: var(--brass); }
+.learn-needs { margin-bottom: var(--s-6); }
+.learn-needs ul { margin: 0; padding-left: var(--s-5); color: var(--text-2); }
+.learn-needs li + li { margin-top: var(--s-1); }
+.learn-time { display: inline-flex; align-items: center; gap: var(--s-2); margin: 0; font: var(--fs-xs) var(--font-mono); color: var(--text-3); }
+.learn-sources { margin-top: var(--s-7); padding-top: var(--s-5); border-top: var(--bw) solid var(--line); }
+.learn-sources h2 { margin: 0 0 var(--s-3); }
+.learn-sources ol { display: grid; gap: var(--s-2); margin: 0; padding-left: var(--s-5); font-size: var(--fs-sm); color: var(--text-3); }
+.learn-sources a { display: inline-flex; align-items: center; gap: var(--s-2); overflow-wrap: anywhere; }
+.learn-jump { padding-bottom: var(--s-6); }
+.learn-jump ul { margin: 0; padding: 0; list-style: none; }
+.learn-jump .chip { display: inline-flex; align-items: center; gap: var(--s-2); }
+.learn-jump-count { font-family: var(--font-mono); color: var(--text-3); }
+.learn-card-tools { overflow-wrap: anywhere; }
+/* A Learning Hub card without a picture (every tip) is its words: a hairline above it stands in for the picture's edge, and on a phone
+   its summary stays (other cards drop theirs there), because a tip's summary is the tip. */
+.grid-cards > .learn-card:not(:has(> .card-media)) { border-top: var(--bw) solid var(--line); }
+@media (max-width: 639px) {
+  .grid-cards > a.learn-card .card-text { display: -webkit-box; -webkit-line-clamp: 3; }
+}
+
 .series { display: grid; gap: var(--s-3); padding: var(--s-5); background: var(--surface-1); border: var(--bw) solid var(--line); border-radius: var(--r-md); }
 .series p { margin: 0; }
 .series-name { font: var(--fw-medium) var(--fs-xl)/var(--lh-snug) var(--font-display); }

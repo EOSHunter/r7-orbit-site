@@ -18,7 +18,8 @@ import { fileURLToPath } from 'node:url';
 // everything), so the post and tag pages are found in dist/ after the build. The archives, /latest/ and /tags/ always exist,
 // with their empty states when there is nothing to list.
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
-const KINDS = ['news', 'blog', 'vlogs', 'projects', 'repos'];
+// `learn` is the Learning Hub (docs/LEARNING_HUB.md): /learn/ is noindex while it is empty, like an archive's empty state.
+const KINDS = ['news', 'blog', 'vlogs', 'projects', 'repos', 'learn'];
 const PER_GROUP = 2; // pages checked per kind (and per tag group), newest slugs first
 
 /** Directory names under dist/<dir>/ that hold an index.html (a post or tag page; `page/` only holds numbered pages). */
@@ -99,6 +100,9 @@ const routes = [
   { path: '/styleguide/ascent/', noindex: true }, // prototype for tests/ascent.spec.js: R7: Ascent with a debug readout, mounted on Play (docs/ASCENT.md)
   // fixtures for tests/post-sections.spec.js: one post per kind written as sections (tests/fixtures/posts/), drawn by the real post pages
   ...KINDS.map((kind) => ({ path: `/styleguide/posts/${kind}/`, noindex: true })),
+  // fixtures for tests/learn.spec.js: the Learning Hub over the tests' entries (one per format), and each entry's page
+  { path: '/styleguide/learn/', noindex: true },
+  ...pagesIn('styleguide/learn').map((slug) => ({ path: `/styleguide/learn/${slug}/`, noindex: true })),
 ];
 
 const extra = (process.env.EXTRA_ROUTES ?? '')

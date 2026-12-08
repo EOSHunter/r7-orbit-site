@@ -12,6 +12,7 @@ import {
 import { getAuthors } from './authors-queries';
 import { unknownAuthorErrors } from './authors';
 import { selectApps } from './apps';
+import { duplicateGuideErrors, reservedSlugErrors, type LearnPost } from './learn';
 
 type Entry<C extends CollectionName> = CollectionEntry<C>;
 /** A collection entry in the shape the pure helpers take; `entry` is what `render()` needs. */
@@ -19,6 +20,8 @@ export type SitePost<C extends CollectionName = CollectionName> = Post<Entry<C>[
   entry: Entry<C>;
 };
 
+// `learn` is not here yet: the Learning Hub's entries join /latest/, the main feed and the sitemap in its phase 2 (docs/LEARNING_HUB.md),
+// tips left out. Until then they are read by getLearn() alone.
 const NAMES: CollectionName[] = ['news', 'blog', 'vlogs', 'projects', 'repos'];
 let warned = false;
 
@@ -51,6 +54,7 @@ const FIXTURES = {
   vlogs: 'fixtureVlogs',
   projects: 'fixtureProjects',
   repos: 'fixtureRepos',
+  learn: 'fixtureLearn',
 } as const satisfies Record<CollectionName, string>;
 
 /**
@@ -79,4 +83,13 @@ export async function getAllPosts(): Promise<SitePost[]> {
 /** Published apps (projects with a playUrl) in hub order: `order`, then newest. Goes through the same draft / scheduled rules as every list. */
 export async function getApps(): Promise<SitePost<'projects'>[]> {
   return selectApps(await getPosts('projects'), { includeUnpublished: import.meta.env.DEV });
+}
+
+/** Published Learning Hub entries, newest first (docs/LEARNING_HUB.md). Stops the build on a slug the hub keeps for its own pages
+ *  and on a second guide to the same tool; drafts count for both, so the problem shows before the entry goes live. */
+export async function getLearn(): Promise<SitePost<'learn'>[]> {
+  const everyEntry = ((await getCollection('learn')) as Entry<'learn'>[]).map((entry) => toPost('learn', entry));
+  const problems = [...reservedSlugErrors(everyEntry), ...duplicateGuideErrors(everyEntry as unknown as LearnPost[])];
+  if (problems.length) throw new Error(problems.join('\n'));
+  return getPosts('learn');
 }

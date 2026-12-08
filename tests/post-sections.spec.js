@@ -40,6 +40,11 @@ const FIXTURES = {
     jsonLd: 'SoftwareSourceCode',
     chrome: ['nav.breadcrumb', 'header.repo-head', 'aside.sticky .facts'],
   },
+  learn: {
+    word: 'auroraquill',
+    jsonLd: 'TechArticle',
+    chrome: ['nav.breadcrumb', 'header.post-head .byline', 'header.post-head .learn-facts', 'aside.learn-needs', '.learn-sources', '.share'],
+  },
 };
 const KINDS = Object.keys(FIXTURES);
 const pathOf = (kind) => `/styleguide/posts/${kind}/`;

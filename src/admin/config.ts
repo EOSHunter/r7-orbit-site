@@ -1,4 +1,4 @@
-// The Decap CMS configuration for /admin: one collection per content kind (blog, news, vlogs, projects, repos). Each one
+// The Decap CMS configuration for /admin: one collection per content kind (blog, news, vlogs, projects, repos, learn). Each one
 // mirrors its schema in src/content.config.ts, which is strict: a field written here that the schema does not know fails
 // the build, and a required schema field that is missing here makes every new post fail. Field names are the schema's
 // own, and config.vitest.ts reads the real schema to keep the two in step, so change them together.
@@ -6,6 +6,16 @@ import type { CmsCollection, CmsConfig, CmsField } from 'decap-cms-core';
 import { NEWS_TOPICS } from '../lib/news-signal';
 import site from '../data/site.json';
 import { APP_TYPES, APP_TYPE_IDS, DEFAULT_APP_TYPE } from '../lib/app-types';
+import {
+  LEARN_FORMAT_IDS,
+  LEARN_FORMATS,
+  LEARN_LEVELS,
+  LEARN_TOOL_IDS,
+  LEARN_TOOLS,
+  LEARN_TOPIC_IDS,
+  LEARN_TOPICS,
+  LEVEL_LABEL,
+} from '../lib/learn';
 import { ARTICLE_COMPONENT_NAMES } from '../lib/article-component-names';
 import { IMAGE_LIBRARY } from '../lib/media-rules.mjs';
 import { seoTitleMax } from '../lib/seo';
@@ -763,6 +773,125 @@ const repoFields: CmsField[] = [
   postSections('repos'),
 ];
 
+// ---- Learning Hub (docs/LEARNING_HUB.md) ---------------------------------------------------------------------------
+// The formats, topics and tools are the registries in src/lib/learn.ts: a new topic or tool is one line there, and these selects
+// follow. Rules across fields (a tutorial's "What you need" and time, a tool guide's tool, sources on basics and tool guides) are
+// the schema's: the editor runs it on Save (content-check.ts) and says which field to fix.
+
+const learnFields: CmsField[] = [
+  title,
+  seoTitle,
+  date,
+  summary,
+  field({
+    name: 'format',
+    label: 'Format',
+    widget: 'select',
+    options: LEARN_FORMAT_IDS.map((value) => ({ label: LEARN_FORMATS[value].label, value })),
+    default: 'basics',
+    hint: 'Basics: one idea explained. Tutorial: steps to follow. Tip: one thing to try today; the summary is the tip. Tool guide: one LLM or tool, how to start and its quirks.',
+  }),
+  field({
+    name: 'topics',
+    label: 'Topics',
+    widget: 'select',
+    multiple: true,
+    min: 1,
+    max: 3,
+    options: LEARN_TOPIC_IDS.map((value) => ({ label: LEARN_TOPICS[value].label, value })),
+    hint: 'One to three: what the reader gets better at.',
+  }),
+  field({
+    name: 'tools',
+    label: 'Tools',
+    widget: 'select',
+    multiple: true,
+    required: false,
+    max: 4,
+    default: [],
+    options: LEARN_TOOL_IDS.map((value) => ({ label: LEARN_TOOLS[value].name, value })),
+    hint: 'Up to four: the LLMs or apps the entry uses. Leave empty for an entry about no tool in particular.',
+  }),
+  field({
+    name: 'tool',
+    label: 'Tool this guide is for',
+    widget: 'select',
+    required: false,
+    options: LEARN_TOOL_IDS.map((value) => ({ label: LEARN_TOOLS[value].name, value })),
+    hint: 'Tool guides only, and required for them: each tool has one guide.',
+  }),
+  dateField('checked', 'Last checked', {
+    default: '{{now}}',
+    hint: 'When the steps were last run, or the facts last confirmed. After 180 days the page says it may be out of date.',
+  }),
+  field({
+    name: 'checkedWith',
+    label: 'Checked with',
+    widget: 'string',
+    pattern: ['^.{1,80}$', 'Required, 80 characters at most'],
+    hint: 'The model, app or version it was checked with, e.g. the model name and the operating system.',
+  }),
+  field({
+    name: 'level',
+    label: 'Level',
+    widget: 'select',
+    required: false,
+    options: LEARN_LEVELS.map((value) => ({ label: LEVEL_LABEL[value], value })),
+    hint: 'Optional. A hint for the reader, not a gate.',
+  }),
+  field({
+    name: 'time',
+    label: 'Takes about',
+    widget: 'string',
+    required: false,
+    pattern: ['^\\d+(–\\d+)? (min|h)$', 'A number and min or h, e.g. 20 min, 1 h or 10–15 min'],
+    hint: 'Tutorials only: how long the steps take.',
+  }),
+  field({
+    name: 'needs',
+    label: 'What you need',
+    widget: 'list',
+    required: false,
+    max: 8,
+    hint: 'Tutorials only: an account, an app, a version. One per line.',
+    field: { name: 'item', label: 'Item', widget: 'string' },
+  }),
+  field({
+    name: 'sources',
+    label: 'Sources',
+    widget: 'list',
+    required: false,
+    default: [],
+    summary: '{{fields.title}}',
+    hint: 'Where the facts come from: official docs first. At least one for basics and tool guides. Shown under the entry.',
+    fields: [
+      field({ name: 'title', label: 'Title', widget: 'string', hint: 'e.g. the page title of the docs page.' }),
+      field({ name: 'url', label: 'Address', widget: 'string', pattern: URL_PATTERN }),
+    ],
+  }),
+  tags,
+  cover,
+  coverAlt,
+  coverMotion,
+  field({
+    name: 'toc',
+    label: 'Contents list',
+    widget: 'boolean',
+    required: false,
+    hint: 'On or off. Leave it untouched to show a contents list only when there are three or more H2 headings.',
+  }),
+  featured,
+  draft,
+  waitlist,
+  updated,
+  readTime,
+  author,
+  canonicalUrl,
+  aiAssist,
+  plainBody,
+  postSections('learn'),
+];
+
 // ---- Collections --------------------------------------------------------------------------------------------------
 
 const collection = (c: Record<string, unknown>) =>
@@ -827,6 +956,19 @@ export const projectsCollection = collection({
   // A simpler preview than the blog's (src/admin/post-preview.ts): the page head and the body, as sections or as Markdown.
   editor: { preview: true },
   fields: projectFields,
+});
+
+export const learnCollection = collection({
+  name: 'learn',
+  label: 'Learning Hub',
+  label_singular: 'Learning Hub entry',
+  folder: 'src/content/learn',
+  extension: 'md',
+  ...mediaFolders('learn'),
+  summary: '{{title}} · {{format}}',
+  // A simpler preview than the blog's (src/admin/post-preview.ts): the page head and the body, as sections or as Markdown.
+  editor: { preview: true },
+  fields: learnFields,
 });
 
 export const reposCollection = collection({
@@ -924,6 +1066,7 @@ export const collections: CmsCollection[] = [
   vlogsCollection,
   projectsCollection,
   reposCollection,
+  learnCollection,
   authorsCollection,
 ];
 

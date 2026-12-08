@@ -26,7 +26,7 @@ const problems = latestProblems(block, await loadKnown());
 if (problems.length) throw new Error(`${ctx.where}: ${problems.join(' ')}`);
 
 // The kind a card shows for each collection.
-const KIND_OF = { news: 'news', blog: 'blog', vlogs: 'vlog', projects: 'project', repos: 'repo' } as const;
+const KIND_OF = { news: 'news', blog: 'blog', vlogs: 'vlog', projects: 'project', repos: 'repo', learn: 'learn' } as const;
 const posts = (await getAllPosts())
   .filter((post) => !block.kinds.length || (block.kinds as readonly string[]).includes(KIND_OF[post.collection]))
   .filter((post) => !block.tag || post.data.tags.includes(block.tag))

@@ -12,6 +12,7 @@ const KINDS = {
   vlogs: { label: 'Vlog', icon: 'vlog' },
   projects: { label: 'Project', icon: 'project' },
   repos: { label: 'Repo', icon: 'repo' },
+  learn: { label: 'Learn', icon: 'learn' },
 };
 // A playable project page sets its type as meta kind and kindIcon (data-pagefind-meta on its header, from src/lib/app-types.ts),
 // so its result reads as a game or an app rather than a project.
