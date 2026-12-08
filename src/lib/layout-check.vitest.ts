@@ -108,6 +108,19 @@ describe('density', () => {
     expect(rules(checkLayout(post(FM, long), { kind: 'vlog' }))).not.toContain('no-picture');
   });
 
+  it('lets a Learning Hub entry go without a picture, and gives it its own contents list', () => {
+    const long = ['## One', '## Two', '## Three']
+      .map((h) => `${h}\n\n${'Some words in a sentence here. '.repeat(40)}\n\n- a list\n`)
+      .join('\n');
+    const bare = 'title: A plain title\ndate: 2026-01-01\nsummary: A short summary that says what the reader gets.';
+    expect(kindOf('src/content/learn/x.md')).toBe('learn');
+    const found = rules(checkLayout(post(bare, long), { kind: 'learn' }));
+    expect(found).not.toContain('no-picture');
+    expect(found).not.toContain('no-hero');
+    expect(found).not.toContain('no-contents');
+    expect(rules(checkLayout(post(`${bare}\ntoc: false`, long), { kind: 'learn' }))).toContain('no-contents');
+  });
+
   it('rations callouts and pull quotes, and a pull quote must repeat the text', () => {
     const body =
       'A line worth repeating here.\n\n<Pullquote>A line worth repeating</Pullquote>\n\n<Callout>One.</Callout>\n\n<Callout type="tip">Two.</Callout>\n';

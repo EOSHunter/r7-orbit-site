@@ -41,6 +41,7 @@ sections:
           - author: orion
           - author: kepler
           - author: hubble
+          - author: vega
         note: One writer drafts it from the sources and my notes.
       - label: Picture
         people:
@@ -73,6 +74,9 @@ sections:
         group: Writers
       - author: hubble
         title: Video writer
+        group: Writers
+      - author: vega
+        title: Learning writer
         group: Writers
       - author: mercury
         title: Newsletter writer

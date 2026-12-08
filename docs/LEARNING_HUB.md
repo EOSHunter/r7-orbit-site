@@ -97,12 +97,14 @@ without anyone touching the entry.
 
 ## Writing it
 
-- **Who drafts.** A new agent author for the Learning Hub, alongside Pulsar (news) and Hubble (video). Name and avatar are
-  the author's choice; the team's names are stars and telescopes.
+- **Who drafts.** Vega, the Orbit Learning Agent (`author: vega`; added 2026-12-08, the author's choice of name; guide in
+  `.claude/skills/add-content/agents/vega.md`). Its bio waits for the author's word-for-word approval, and it uses the R7
+  mark until the author picks its picture.
 - **Fact-check.** Parallax checks every entry the way it checks news: every claim matches a source, every tutorial step was
   run on the version in `checkedWith`.
 - **Approval.** Entries go through the editor's pull requests like every post. Nothing is live until the author approves it.
-  Drafts carry `aiAssist: drafted` and are credited to the agent, so it is never presented as the author's own writing.
+  Entries are credited to Vega, whose byline carries the **AI-written** label (no `aiAssist` field, as for every agent),
+  so an entry is never presented as the author's own writing.
 - **Voice.** `docs/VOICE_AND_COPY.md` and the `hunter-voice` skill: plain, specific, no hype words. Tutorials are written
   after the steps are run, not from memory.
 - **Pictures.** Tips have no picture; their card is the text. Basics, tutorials and tool guides may have a cover made for
@@ -125,14 +127,16 @@ Each phase is its own pull request, through the "Site builds" check.
    The hub is `noindex` and out of the nav while it is empty (as `/apps/` is). Done when a fixture entry of each format
    renders at 320–1480 px with no console errors and passes axe.
 2. **The rest of the pages.** Topic, format and tool pages; the glossary collection and page; search, sitemap and feeds.
-3. **Starter content**, drafted, fact-checked and sent to the author for approval in small batches:
-   6 basics, 3 tutorials, 12 tips, 4 tool guides (Claude, ChatGPT, Gemini, Claude Code), 25 glossary terms.
+3. **Starter content**, drafted, fact-checked and sent to the author for approval:
+   6 basics, 3 tutorials (all Claude Code: install on Windows, CLAUDE.md, `claude -p`), 6 tips, 4 tool guides (Claude,
+   ChatGPT, Gemini, Claude Code). The author chose this first set of about 18 on 2026-12-08, before the hub goes live;
+   more tips and the glossary terms follow. A local-models tutorial waits until it can be run here.
 4. **Launch.** Nav link, hub out of `noindex`, a news-style announcement post if the author wants one.
 
 ## Decided (2026-12-08, the author: "Yes, start phase 1" on the recommended answers)
 
 1. **Name and nav.** "Learning Hub" for the page, "Learn" in the nav, `/learn/` for the address.
-2. **The agent.** A new Learning agent writes the entries. Its name and look are still the author's to choose (before phase 3).
+2. **The agent.** A new Learning agent writes the entries: Vega (chosen 2026-12-08). Its picture is still the author's to choose.
 3. **Starting tools.** The phase 3 tool guides: Claude, ChatGPT, Gemini, Claude Code.
 4. **Feeds.** Basics, tutorials and tool guides join the main feed and `/latest/` in phase 2; tips stay in the hub.
 5. **Level.** The optional beginner / intermediate / advanced hint stays. It describes, it never gates.

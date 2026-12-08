@@ -462,6 +462,7 @@ describe('authors in the admin', () => {
         { label: 'Parallax · Orbit Fact-Check Agent', value: 'parallax' },
         { label: 'Pictor · Orbit Imagery Agent', value: 'pictor' },
         { label: 'Pulsar · Orbit News Agent', value: 'pulsar' },
+        { label: 'Vega · Orbit Learning Agent', value: 'vega' },
       ]);
       expect(shapes[c.name].author.safeParse(undefined).success, c.name).toBe(true);
       expect(shapes[c.name].author.safeParse('r7').success, c.name).toBe(true);

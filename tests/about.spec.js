@@ -122,7 +122,7 @@ test('About leads with Hunter Newton, then the agents: R7, Pulsar, Orion, Kepler
   await expect(lead.locator('img')).toHaveAttribute('src', /hunter-newton/);
   await expect(page.getByRole('heading', { level: 2, name: 'The agents' })).toBeVisible();
   const slugs = await page.locator('[data-team] [data-team-member]').evaluateAll((els) => els.map((e) => e.dataset.teamMember));
-  expect(slugs).toEqual(['r7', 'pulsar', 'orion', 'kepler', 'hubble', 'mercury', 'pictor', 'parallax']);
+  expect(slugs).toEqual(['r7', 'pulsar', 'orion', 'kepler', 'hubble', 'vega', 'mercury', 'pictor', 'parallax']);
 });
 
 for (const width of [320, 375, 1280]) {

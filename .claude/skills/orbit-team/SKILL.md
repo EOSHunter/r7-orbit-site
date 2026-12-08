@@ -19,6 +19,7 @@ The steps of making a page (inputs, front matter, files, verify, report) stay in
 | A blog post about a game (playing it, a review, a launch post)                                 | `orion`                 | `src/content/blog/<slug>.mdx`                                       |
 | A project, app or game **page**, a repo page, a build log entry                                | `kepler`                | `src/content/projects/` or `src/content/repos/`                     |
 | A vlog page, or a script for a video                                                           | `hubble`                | `src/content/vlogs/<slug>.md`; a script is a draft file, not a page |
+| A Learning Hub entry (basics, tutorial, tip, tool guide)                                       | `vega`                  | `src/content/learn/<slug>.md`                                       |
 | The weekly newsletter issue                                                                    | `mercury`               | `newsletter/issues/<send date>.md`                                  |
 | An essay, a how-to, notes, anything with no agent of its own; or editing another agent's draft | `r7`                    | The kind's own folder                                               |
 | The featured image and hover clip for a post                                                   | `pictor`                | Files in R7 Orbit Studio, for Hunter to approve                     |

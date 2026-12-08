@@ -123,7 +123,7 @@ export function parseHypeList(voiceDoc) {
   return words.length ? words : DEFAULT_HYPE;
 }
 
-const POST_KINDS = { news: 'news', blog: 'blog', vlogs: 'vlog', projects: 'project', repos: 'repo', pages: 'page' };
+const POST_KINDS = { news: 'news', blog: 'blog', vlogs: 'vlog', projects: 'project', repos: 'repo', learn: 'learn', pages: 'page' };
 
 /** The kind of a file, from its folder (src/content/<kind>/ or tests/fixtures/posts/<kind>/), else from its fields. */
 export function kindOf(path, data = {}) {
@@ -760,7 +760,9 @@ export function checkLayout(text, options = {}) {
   const hasPicture =
     items.some((item) => item.picture) ||
     (kind === 'project' && Array.isArray(data.gallery) && data.gallery.length > 0) ||
-    kind === 'vlog';
+    kind === 'vlog' ||
+    // A Learning Hub entry carries no picture in v1 (docs/LEARNING_HUB.md): headings, lists, callouts and code carry it.
+    kind === 'learn';
   if (words > LIMITS.pictureWords && !hasPicture)
     add('no-picture', start, `${words} words and no picture, video or diagram in the body`);
 
@@ -790,8 +792,10 @@ export function checkLayout(text, options = {}) {
   const h2 = headings.filter((h) => h.level === 2).length;
   if (h2 >= LIMITS.tocHeadings && words >= LIMITS.tocWords) {
     const hasToc = items.some((item) => item.type === 'toc');
-    if (kind === 'blog' && data.toc === false) add('no-contents', keyLine('toc'), `${h2} ## headings and toc: false`);
-    else if (kind !== 'blog' && !hasToc)
+    // A blog post and a Learning Hub entry get their contents list by themselves (ArticlePage).
+    const ownToc = kind === 'blog' || kind === 'learn';
+    if (ownToc && data.toc === false) add('no-contents', keyLine('toc'), `${h2} ## headings and toc: false`);
+    else if (!ownToc && !hasToc)
       add('no-contents', start, `${h2} ## headings and no contents list (only blog posts get one by themselves)`);
   }
 
@@ -825,7 +829,7 @@ export function checkLayout(text, options = {}) {
       ? data.featuredImage || data.cover
       : kind === 'vlog'
         ? data.youtubeId || data.poster || data.cover
-        : kind === 'page'
+        : kind === 'page' || kind === 'learn'
           ? true
           : kind === 'news'
             ? data.cover || data.topic // a topic draws the item's picture (NewsSignal.astro)
