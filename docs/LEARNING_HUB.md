@@ -130,7 +130,7 @@ cutoff, which model a free plan gets), the entry leaves the detail out rather th
 
 ## How it connects to the rest of the site
 
-- **Nav:** "Learn" in `src/data/site.json`, added at launch (phase 4), not before.
+- **Nav:** "Learn" in `src/data/site.json`, between News and About, added at launch (2026-12-08).
 - **Search:** `pagefind.yml` gains `learn/*/index.html`; the result label is the format ("Tip", "Tutorial").
 - **Feeds:** `/learn/rss.xml` for the hub. Basics, tutorials and tool guides also go in the main feed and `/latest/`;
   tips do not (they would flood both). *(Open question 4.)*
@@ -152,7 +152,9 @@ Each phase is its own pull request, through the "Site builds" check.
    6 basics, 3 tutorials (all Claude Code: install on Windows, CLAUDE.md, `claude -p`), 6 tips, 4 tool guides (Claude,
    ChatGPT, Gemini, Claude Code). The author chose this first set of about 18 on 2026-12-08, before the hub goes live;
    more tips and the glossary terms follow. A local-models tutorial waits until it can be run here.
-4. **Launch.** Nav link, hub out of `noindex`, a news-style announcement post if the author wants one.
+4. **Launch.** Nav link, hub out of `noindex`, a news-style announcement post if the author wants one. The first 19
+   entries came out of draft and the nav link was added on 2026-12-08 (the author: "Turn off the drafts and add the Learn nav link"), before
+   phase 2: until it lands, entries are reached from the hub and the nav, not from the sitemap, feeds, tags or search.
 
 ## Decided (2026-12-08, the author: "Yes, start phase 1" on the recommended answers)
 

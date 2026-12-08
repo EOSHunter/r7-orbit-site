@@ -1,10 +1,10 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { parseFrontmatter } from '@astrojs/markdown-remark';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { watchPage } from './helpers.js';
 
-// The Learning Hub (docs/LEARNING_HUB.md). /learn/ shows whatever is published (nothing yet: its empty state, noindex), so the hub's
+// The Learning Hub (docs/LEARNING_HUB.md). /learn/ shows whatever is published (its empty state, noindex, when nothing is), so the hub's
 // groups and the entry page are tested on fixtures: /styleguide/learn/ draws the real hub over the tests' entries
 // (tests/fixtures/posts/learn/, one per format), and /styleguide/learn/<slug>/ draws each with the real entry page.
 
@@ -15,16 +15,38 @@ const HUB_FIXTURE = '/styleguide/learn/';
 const entryPath = (slug) => `/styleguide/learn/${slug}/`;
 const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
-test.describe('/learn/ with nothing published', () => {
-  test('says so in its own words, is kept out of search engines, and is not in the nav yet', async ({ page, baseURL }) => {
+// The entries the build publishes (draft: false; none is future-dated), read the way the build reads them.
+const LEARN_DIR = new URL('../src/content/learn/', import.meta.url);
+const published = readdirSync(LEARN_DIR)
+  .filter((f) => /\.mdx?$/.test(f))
+  .filter((f) => front(new URL(f, LEARN_DIR)).draft !== true);
+// The nav is the author's (Site settings in /admin): "Learn" is in it since launch (phase 4).
+const NAV_LEARN = JSON.parse(readFileSync(new URL('../src/data/site.json', import.meta.url), 'utf8')).nav.find(
+  (item) => item.href === '/learn/',
+);
+
+test.describe('/learn/ as published', () => {
+  test('lists what is published (or says nothing is, noindex), and the nav links to it', async ({ page, baseURL }) => {
     const problems = watchPage(page, baseURL);
     await page.goto('/learn/');
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
     await expect(page.locator('main .page-head .eyebrow')).toHaveText('Learn');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(HUB.title.replace(/\*/g, ''));
-    await expect(page.locator('[data-learn-empty] h2')).toHaveText(HUB.emptyHeading);
-    await expect(page.locator('[data-learn-empty] p')).toHaveText(HUB.emptyText);
-    await expect(page.locator('header nav a[href="/learn/"]')).toHaveCount(0);
+    if (published.length === 0) {
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+      await expect(page.locator('[data-learn-empty] h2')).toHaveText(HUB.emptyHeading);
+      await expect(page.locator('[data-learn-empty] p')).toHaveText(HUB.emptyText);
+    } else {
+      await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+      await expect(page.locator('[data-learn-empty]')).toHaveCount(0);
+      await expect(page.locator('a.learn-card')).toHaveCount(published.length);
+    }
+    const navLink = page.locator('header nav a[href="/learn/"]');
+    if (NAV_LEARN) {
+      await expect(navLink.first()).toHaveText(NAV_LEARN.label);
+      await expect(navLink.first()).toHaveAttribute('aria-current', 'page');
+    } else {
+      await expect(navLink).toHaveCount(0);
+    }
     expect(problems).toEqual([]);
   });
 });

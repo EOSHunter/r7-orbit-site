@@ -18,6 +18,10 @@
       "href": "/news/"
     },
     {
+      "label": "Learn",
+      "href": "/learn/"
+    },
+    {
       "label": "About",
       "href": "/about/"
     }
