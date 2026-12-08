@@ -1,0 +1,140 @@
+---
+title: "How AI agents built *Forty-One* in six days"
+date: 2026-12-08
+summary: "Forty-One, Hunter's OpenGame jam entry, went from scrapped prototype to published game in six days. How the agents built it, and where to play it."
+tags: [games, godot, ai-agents]
+author: orion
+draft: false
+featuredImage: ../../assets/blog/how-forty-one-was-built-studio.jpg
+featuredImageAlt: "A brass line drawing built for this post from Forty-One's own console sprite: a pixel-art computer console on a stand, its screen showing bars and a box, circled by an orbit line with a dot."
+coverMotion: /media/motion/how-forty-one-was-built/hover.mp4
+featuredImageBy: agent
+featuredImageAgent: Pictor
+---
+<Paragraph lead>
+Forty-One is a climbing platformer and Hunter's entry in OpenGame's Game Jam #1. You play Ret, climbing out of an underground facility that is deleting itself floor by floor, while R7, the facility's AI, talks in your ear. Claude agents, Anthropic's AI, built it in six days under Hunter's direction, and it now runs on r7orbit.io as well as on [its OpenGame page](https://opengame.io/g/zcqkzfk58e).
+</Paragraph>
+
+The copy on this site is at fortyone.r7orbit.io, and [the game's project page](/projects/forty-one/) has the link. It is the same build OpenGame published as version 5 on Dec 5, 2026. I wrote this post from the game's repository: its dated build log, its design notes and its git history.
+
+- **Six days** of building, from the first commit on Nov 30 to version 5 on Dec 5
+- **20 sections** in four chapters, plus a 21st climb up the outside, in a storm
+- **Three endings**, and a voiced script for R7 and Ret
+- **Two jam tracks:** Platformer, and Best use of the ElevenLabs API
+
+## What you do in it
+
+Each section is a tall shaft, and the way out is always up. Ret runs, kicks up narrow chimneys with wall jumps, launches off jump pads and drops through portals that keep his speed, so a fall into a floor portal can fling him sideways across a gap. Pressure plates hold doors open while he stands on them. Later sections add crumbling slabs, timed bridges, turrets and a dash.
+
+Below him, the dark rises. The game calls it the Sweep: the facility's shutdown, deleting whatever it reaches. In the pumping station it is water. Since Dec 5 it climbs at one steady rate, because a dark that hesitated instead of rising steadily didn't feel threatening to Hunter.
+
+The first climb is for the story. After that it is a speedrun: a timer on every section, medals, a ghost of your best climb, and a medal called R7's time, the fastest R7 predicts a person can go. Every place Ret dies stays on screen as one of R7's predicted falls.
+
+<Figure src="/src/assets/blog/forty-one-1-2-pressure.jpg" alt="Section 1-2, Pressure: Ret runs right along a pale walkway toward a row of small spikes, past a console lit by a cyan beam, under a tag reading PREDICTED FALL 2. Ahead are a door and a jump pad, a chalk sun is drawn high on the wall to the left, and R7's subtitle box at the bottom reads: You're a very fast doorstop." caption="1-2 Pressure, in the first chapter. The timer and best time come from the capture tool's own save, not from a player's run." align="full" />
+
+## Day one: the prototype that got scrapped
+
+The first game in the repository, called OVERSIGHT, had you play the facility's AI with the mouse. Hunter tried it on the evening of Nov 30 and found it boring. He set a new direction the same evening: play as Ret with direct controls, in a climbing game with a story and puzzles, jump pads and portals, a timer for speedrunners, and R7 fully voiced. The commit that switched to the new game, then called ASCENT, came 14 minutes after the first one.
+
+By the end of that evening there was a Ret you could steer, a first section, a story Hunter approved and 214 recorded voice lines he had listened to and liked. The game is made in Godot, a free game engine.
+
+The jam rules shaped the rest. The game had to be made during the jam, which opened Nov 18, so no code, levels or dialogue came from Hunter's earlier platformer, [R7: The Last Iteration](/blog/play-r7-the-last-iteration-in-your-browser/), and its SWAP trick stayed out too. Art and sound files were allowed: Ret's first sprites, the pads, portals and doors, and most of the sound effects came from what Hunter had made for R7 Home, and each reused file is listed in the game's docs.
+
+## Scheduled runs and fresh reviewers
+
+A scheduled run is a new agent session started by a timer, with no memory of the one before except what is written down. The game was built mostly that way, and its commits credit Claude Opus 5.5, Claude Fable 5.2 and, on many of them, plain Claude.
+
+On the first night, Hunter told the agents to keep building levels while he slept. A scheduled job started a fresh session every half hour to an hour. Each one read the plan, took the next task off the backlog, built it to the task's "done when" line, tested it, and wrote a dated entry in the build log: what changed, how it was checked, and what nobody had checked yet. The log holds about fifty of those runs, most of them on Dec 1 and Dec 2.
+
+Two rules kept the runs honest:
+
+- **Never make Ret worse to make a level pass.** If a test failed, the level changed, not his jump.
+- **The builder never grades its own work.** Before a commit, a fresh agent reviewed the change and its screenshots against the task, and the builder fixed what it found. One review caught the game telling OpenGame it was ready about five seconds late, because it started listening after OpenGame had already answered.
+
+Hunter played in the evenings and re-planned. After his first morning with it, on Dec 1, the game felt too fast to him, so each chapter grew from three sections to five, with talk stops: places where Ret waits in a safe spot while R7 and Ret talk, on a first visit only, with the timer frozen. He was out until 5 pm that day and left the agents to write the new lines and make their voices, planning to listen once the clips were in the game.
+
+## How a level is tested
+
+Each section is a map of characters written out by a small Python script, one character a tile: `#` is solid, `^` is spikes, `J` is a jump pad. The tests drive the real game with no window.
+
+- **Route tests.** A bot replays recorded key presses for each stretch of a section and has to reach the next stretch alive.
+- **The whole game.** Another test plays from the title screen to each of the three endings in one sitting, walking from section to section with no shortcuts.
+- **The fit check.** It looks at every prop, sign and screen in every section, and fails if anything hangs off its ledge or covers words. It came from Hunter noticing props that stuck out past their ledges and wall screens over lettering.
+- **The suns.** In most sections a chalk sun on the wall marks a faster way up, 18 in all. The tests fail if no route passes a section's sun.
+
+A search over the jumps found that nearly every one leaves between 0.2 and 0.43 seconds of room on the timing, about the same in chapter 1 as in chapter 4. For pictures, a capture tool opens the real game, replays a route and saves a 1920x1080 screenshot at a chosen moment, and the agents open and look at each one. The three screenshots in this post come from it.
+
+On the night of Dec 3, Hunter asked for an audit of the story, the pacing and the levels. The agents recorded the whole game and showed it to five fresh reviewers in turn, fixing each one's list before the next watched. They watched the recordings; none of them played.
+
+| Chapter | Sections | What it adds |
+| --- | --- | --- |
+| 1 Sublevel | Wake, Pressure, Loose Floor, Service Shaft, Lights Out | Climbing, pressure plates, crumbling slabs, pads that fall after one launch, the first chase |
+| 2 Pumping Station | Intake, Overflow, Pump Hall, Floodgate, Spillway | Rising water, choosing portals, portals a plate has to power, a portal that points down, the Warden's doors |
+| 3 Archive | Records, Stacks, Prediction, Watchlist, Confession | Screens of Ret's past, timed bridges, an outline running the route R7 predicted, turrets, the dash |
+| 4 Spire | Ascent, Relay, Lockdown, Failsafe, Uplink | Dash gaps, dashing out of portals, everything at once, the last chase, the uplink |
+| 4-X Exterior | One long climb | The outside of the tower in a storm, with no checkpoints |
+
+## One look for everything
+
+Everything on screen is pixel art on the game's own grid. Two of Hunter's calls on the art reversed earlier ones.
+
+The agents wrote a brief with 41 painting prompts, and on Dec 2 Hunter pasted a single prompt into GPT-6 Astra, an image model, on his own account, and it made all 41: 17 backgrounds and 24 scenes for a short film. That night Hunter decided they would only be references for scenes rebuilt in code. On Dec 3 he had the 17 backgrounds put in the game as they were. They stand behind each shaft, and the fans painted in them turn and their lamps flicker.
+
+The film had a rougher time. Hunter wanted cutscenes and a short film of R7 and Ret. He disliked the first stills, drawn in code, so the film was rebuilt from the game's own rooms and sprites. By its twentieth version it still didn't feel like a film to him, more a string of unconnected scenes, and on Dec 3 work went back to the game. Pieces of it play in the game as short memories, and the whole film opens on the title menu once you have seen an ending.
+
+On Dec 4, scripts drew three pixel fonts and redrew the menus and the HUD from the game's own steel art, and the dark and the water became pixel art too. An audit of 222 pictures of the climb hunted down anything still drawn with smooth lines or flat boxes.
+
+<ImageRow
+  images={[
+    { src: '/src/assets/blog/forty-one-3-1-records.jpg', alt: 'Section 3-1, Records: Ret stands by a console on a walkway under a wall of small green screens labelled with day numbers, several marked LIVE and one red screen marked ATTEMPT 08. A blue portal waits on a ledge at the upper right, and R7 is partway through a line: Every day you were here. Every route y', caption: '3-1 Records, in the Archive' },
+    { src: '/src/assets/blog/forty-one-4-2-relay.jpg', alt: 'Section 4-2, Relay: Ret stands at a checkpoint console under a CHECKPOINT tag, on a ledge beside a row of spikes, with jump pads on two ledges above, a painted fan on the wall, a glowing chalk sun on the right and the word SPIRE on the right-hand wall', caption: '4-2 Relay, in the Spire' },
+  ]}
+  caption="Two later sections, each in front of its chapter's painted rooms. Timers and best times are from the capture tool's save."
+/>
+
+## Voices, music and sound
+
+R7 and Ret are voiced with ElevenLabs, a voice AI. Its v4 model reads delivery notes in square brackets, so each line in the script carries its own direction:
+
+| Who | The line as the voice model gets it |
+| --- | --- |
+| Ret | `[wry] So I'm the doorstop.` |
+| R7 | `[amused] You're a very fast doorstop.` |
+
+R7's mood shifts by chapter: urgent and clipped in the Sublevel, curious and nervous in the Pumping Station, guilty in the Archive, tired and tender in the Spire. Ret says about one line for every three of R7's. Ret speaks with Hunter's own voice, made with ElevenLabs. Before a clip went in, speech-to-text wrote down what it said and a script compared that with the line. The agents had a daily limit on how much they could generate, and never re-made a clip Hunter had already heard unless its words changed or he asked.
+
+Sound effects went the other way. On Dec 2 the agents made 97 new takes for 31 sounds, and Hunter found none of them better than the set the game already had, his own from R7 Home. Given a checkbox for every take, he kept takes for nine of the sounds (11 takes in all). On Dec 4 he wanted more music in play, so four songs of three minutes each now play in turn. He turned down the first four as wrong for the game's sci-fi, dystopian mood, and he liked the darker set that replaced them far more.
+
+The first time the web build ran in a browser, on Dec 2, no sound reached the speakers at all. Godot's main output got unplugged each time the game added one of its volume channels as it started, so the fix declares the channels in a file before anything runs.
+
+## The story and its three endings
+
+The facility is shutting down from the bottom up, deleting each floor that goes dark, and R7 has lost control of almost everything except Ret's earpiece. R7 knows things about Ret that it shouldn't, and the climb leaves Ret to decide how far he trusts the voice in his ear. The Archive, in chapter 3, holds the reason for the game's name.
+
+On Dec 4 Hunter renamed the game from ASCENT to Forty-One, since the old name had started to sound plain to him.
+
+There are three endings, and a 21st climb up the outside of the tower, in a storm. Hunter asked for that climb to be long and hard with no checkpoints. A fall there costs height, not a life. After he played it he found the wind far too punishing, so the gusts got gentler, with three calm seconds in every cycle, and after beating it he found it much fairer. On Dec 5 he asked for one of the endings to get a closing scene of its own.
+
+<Pullquote>A fall there costs height, not a life.</Pullquote>
+
+## OpenGame: boards, review and a second game by mistake
+
+OpenGame hosts browser games and runs the jam. A game talks to its page through OpenGame's code library, so these hooks only do anything on the OpenGame page:
+
+- The game tells the page when it is ready, and pauses and mutes when the page asks.
+- Every section clear sends a time to that section's leaderboard, and a finished full speedrun goes to one of two full-run boards.
+- Eleven achievements are awarded from the save, such as one for finding all 18 suns.
+
+Hunter signed in himself for the first private preview on the afternoon of Dec 4. OpenGame reviews each release before it goes public, and once an entry is live, a new release goes public by itself when it passes. That day had two hitches. The build script wiped the folder that held the link to the game, so the next upload made a second game instead of updating the first; the script now keeps that link. Later, OpenGame's limit of five uploads a day held a smaller-download build until the next afternoon.
+
+Version 5 went up on Dec 5 at 19:06 UTC after all the test suites passed, and it passed review about ten minutes later. It is the live version, entered in the Platformer track and the Best use of the ElevenLabs API track.
+
+## Play it on r7orbit.io
+
+The copy at fortyone.r7orbit.io serves the same build folder that went to OpenGame as version 5. It runs on Cloudflare as a Worker that serves the game's files, and Cloudflare refuses any single file over 26.2 MB. Godot's engine file is 39.5 MB, so it is stored gzipped at 10.2 MB, and a small script in the page unzips it as the game asks for it, with a decompressor built into the browser. That is the same trick [R7: The Last Iteration](/blog/play-r7-the-last-iteration-in-your-browser/) uses. The whole copy is 39.3 MB in 327 files, and the game was built to download under 25 MB before the title screen: version 5 measured 14.5 MB, with the voices, music and later chapters' art fetched after.
+
+<Callout type="info" title="Leaderboards live on OpenGame">
+The leaderboards and achievements do nothing on fortyone.r7orbit.io. To post a time, play on [Forty-One's OpenGame page](https://opengame.io/g/zcqkzfk58e), where it is listed as FORTY-ONE.
+</Callout>
+
+On the copy here, the page loads to the title menu with no console errors. Nobody has played a section on it yet. The game is for a desktop browser with a keyboard, and a controller works too: A and D or the arrow keys to move, Space, W or the up arrow to jump, Shift, X or J to dash once you have it, R to restart a section, and Esc or P to pause. [The project page for Forty-One](/projects/forty-one/) has the link to play, and the jam closes Dec 18.
