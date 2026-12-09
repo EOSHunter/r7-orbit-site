@@ -155,6 +155,13 @@ describe.skipIf(!sqlite)('who may call', () => {
     expect(vi.mocked(a.keyFetch).mock.calls.length).toBe(before); // the keys from the first call are kept for ten minutes
   });
 
+  it('does not check a token against keys that came through another fetch', async () => {
+    const { call } = await setup();
+    expect((await call('GET')).response.status).toBe(200); // keeps this key pair's keys
+    const b = await access(); // a new key pair, as the next test (or a test still running after its time ran out) would have
+    expect((await call('GET', undefined, { token: await b.sign(b.good), fetch: b.keyFetch })).response.status).toBe(200);
+  });
+
   it('refuses a write from another site (403) and allows one from the site itself', async () => {
     const { call } = await setup();
     expect((await call('PUT', { list: [] }, { origin: 'https://evil.example' })).response.status).toBe(403);
@@ -301,9 +308,9 @@ describe.skipIf(!sqlite)('the list', () => {
 
 describe.skipIf(!sqlite)('the chat', () => {
   const ask = (text: string, extra: Record<string, unknown> = {}) => ({ messages: [{ role: 'user', content: text }], context: 'WATCHED\nSaw | 2003', ...extra });
-  const openai = (answer: () => Response) =>
+  const openai = (answer: () => Response, keyFetch: typeof fetch) =>
     vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
-      if (String(url).includes('cloudflareaccess')) return (await access()).keyFetch(url, init);
+      if (String(url).includes('cloudflareaccess')) return keyFetch(url, init);
       expect(String(url)).toBe('https://api.openai.com/v1/chat/completions');
       return answer();
     }) as unknown as typeof fetch;
@@ -343,7 +350,7 @@ describe.skipIf(!sqlite)('the chat', () => {
     expect(await status({ messages: [{ role: 'assistant', content: 'x' }] })).toBe(400);
     expect(await status(ask('x'.repeat(4001)))).toBe(400);
     expect(await status({ messages: [] })).toBe(400);
-    const wrongKey = openai(() => new Response(JSON.stringify({ error: { message: 'Incorrect API key provided' } }), { status: 401 }));
+    const wrongKey = openai(() => new Response(JSON.stringify({ error: { message: 'Incorrect API key provided' } }), { status: 401 }), a.keyFetch);
     const r = await call('POST', ask('hi'), { url: chat, fetch: wrongKey });
     expect(r.response.status).toBe(502);
     expect((await r.response.json()).error).toContain('Incorrect API key');
@@ -509,7 +516,7 @@ describe.skipIf(!sqlite)('saved chats', () => {
   });
 
   it('refuses bad ids, wrong shapes, too many messages, oversized chats and a 501st chat', async () => {
-    const { call } = await setup();
+    const { call, db } = await setup();
     const status = async (method: string, body?: unknown, url = CHATS) => (await call(method, body, { url })).response.status;
     expect(await status('PUT', chat('bad id!', msgs))).toBe(400);
     expect(await status('PUT', { id: 'x', messages: 'nope' })).toBe(400);
@@ -517,9 +524,9 @@ describe.skipIf(!sqlite)('saved chats', () => {
     expect(await status('PUT', chat('big', Array.from({ length: 60 }, () => ({ role: 'user', content: 'y'.repeat(8000) }))))).toBe(413);
     expect(await status('GET', undefined, `${CHATS}?id=bad%20id`)).toBe(400);
     expect(await status('DELETE', undefined, CHATS)).toBe(400);
-    for (let i = 0; i < 500; i++) {
-      await call('PUT', chat(`c${i}`, [{ role: 'user', content: 'x' }], `Chat ${i}`), { url: CHATS });
-    }
+    // 500 chats straight into the database: 500 signed requests took seconds and ran out of time on a busy machine
+    const insert = db.d1.prepare('INSERT INTO movie_wheel_chats (id, title, messages, created_at, updated_at, deleted_at) VALUES (?, ?, ?, ?, ?, 0)');
+    for (let i = 0; i < 500; i++) await insert.bind(`c${i}`, `Chat ${i}`, JSON.stringify([{ role: 'user', content: 'x' }]), NOW, NOW).run();
     expect(await status('PUT', chat('one-too-many', msgs))).toBe(400);
     expect(await status('PUT', chat('c3', [...msgs, { role: 'user', content: 'still fine' }]))).toBe(200);
   });

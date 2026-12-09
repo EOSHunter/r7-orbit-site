@@ -100,7 +100,9 @@ interface Jwk {
   e?: string;
   alg?: string;
 }
-let keyCache: { host: string; at: number; keys: Jwk[] } | undefined;
+// Kept per host and per fetch: a page always passes the same fetch, and a test still running after its time ran out cannot hand its own
+// key pair to the next test, whose valid token then looked invalid (401).
+let keyCache: { host: string; fetch: typeof fetch; at: number; keys: Jwk[] } | undefined;
 /** Forgets the kept Access keys (tests use a new key pair each time). */
 export function forgetAccessKeys(): void {
   keyCache = undefined;
@@ -120,12 +122,12 @@ function b64urlToJson(s: string): Record<string, unknown> {
 }
 
 async function accessKeys(host: string, doFetch: typeof fetch, now: number): Promise<Jwk[]> {
-  if (keyCache && keyCache.host === host && now - keyCache.at < 10 * 60_000) return keyCache.keys;
+  if (keyCache && keyCache.host === host && keyCache.fetch === doFetch && now - keyCache.at < 10 * 60_000) return keyCache.keys;
   const res = await doFetch(`https://${host}/cdn-cgi/access/certs`);
   if (!res.ok) throw new Error('keys');
   const data = (await res.json()) as { keys?: Jwk[] };
   const keys = Array.isArray(data.keys) ? data.keys : [];
-  keyCache = { host, at: now, keys };
+  keyCache = { host, fetch: doFetch, at: now, keys };
   return keys;
 }
 
