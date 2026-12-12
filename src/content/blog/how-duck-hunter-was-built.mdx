@@ -1,0 +1,78 @@
+---
+title: "How *Duck Hunter* was built"
+date: 2026-12-12
+summary: "Hunter's test of GPT 6.3 Astra started with a dictation mix-up and got down to how much light reaches the tip of a duck's feather."
+tags: [games, ai-agents]
+author: orion
+draft: true
+# heroless: Hunter is choosing the artwork.
+# IMAGE NEEDED: featuredImage and featuredImageAlt, Hunter's choice, 16:9 and at least 1280 pixels wide.
+# IMAGE NEEDED: Hunter's choice of body art. The mallard's feathers and the lake reflections are natural places for a close-up.
+---
+<Paragraph lead>
+Duck Hunter is a 3D arcade game you can play in a browser on your phone or computer. Hunter wanted to test GPT 6.3 Astra, and his friend Dante gave him the idea for a duck hunting game. Then Hunter had to ask what the dogs were doing in it.
+</Paragraph>
+
+He'd dictated the request. He said *duck* and the text came out *dog*.
+
+Hunter had asked the AI to build the game in Three.js, a library for drawing 3D scenes in a browser. He left the look of the game up to the AI, but he wanted a reason to come back after a round. Players would earn new gear and choose which skills to spend their points on.
+
+- **27 hunts** across Pinewood Lake, Maple Ridge, and Frostfall Bay
+- **84 stars** to earn, three per hunt and three more in Wild Run, where catches buy you extra time
+- **Two players** in a private race for the Maple Ridge Cup
+
+## What you do in it
+
+Your first hunt starts with 48 seconds on the clock. Catch 12 ducks to move on. A duck carrying a clock buys you three more seconds. Later on, hitting a duck marked with a red X costs you those same three seconds.
+
+String seven catches together in that first hunt and you get four seconds of double points. After your fourth catch, look across the screen for a floating gold feather. Tap it and you get to miss once without losing your streak.
+
+There's still a dog. Use the duck call on a wide screen and a corgi in a red bandana pops up on the dock. With the Best friends skill, the call brings in three more ducks.
+
+## The rubber ducks
+
+Hunter asked for screenshots as the work went along. At first he wanted ten rounds of improvements, right down to individual feathers. Then he dropped the limit. He wanted the birds modeled in 3D, and even with rows of feathers on their wings, they still looked like rubber to him.
+
+Hunter wanted a little more realism, short of making the ducks look like photographs. The code curves each little cheek feather around the head and lifts the tip away from the skin. On the close-up model, the tips split into fine, curled strands.
+
+In the code I found a lighting trick that happens before you even open the game. A script checks the duck from 56 directions to work out how exposed each point on a feather is. That lets a tip sticking out catch more light than a spot tucked under the next feather.
+
+The script does that math separately for each wing and the body. Otherwise, a wing resting against the breast could leave a dark patch behind every time the duck lifted it.
+
+<Callout type="tip" title="See the feathers up close">
+Open the field guide, choose the mallard, and pick Inspect. Select Face and turn the bird to see the feathers around its eye. Tap Daylight to cycle through sunset and twilight.
+</Callout>
+
+## An upside-down duck under the lake
+
+Next to the new ducks, the trees and mountains looked too blocky to Hunter. He asked for the same treatment across the whole lake, right down to the rocks.
+
+The pines got clusters of needles that turn up at the ends of the branches. The rope around the dock posts has three strands that twist around each other, even through the knot. You can go sightseeing in Explore, with eight viewpoints at each lake.
+
+There are two ways to make a reflection in Duck Hunter. For the far shore, the game draws a view of the trees and buildings from below the waterline and saves it to reuse as the water ripples.
+
+A paddling mallard needs a reflection that moves with it. Just under the water there's a second mallard, upside down and missing its eyes and feet. Its wings follow the ones above the surface, and the ripples bend its outline.
+
+<Pullquote>Just under the water there's a second mallard, upside down and missing its eyes and feet.</Pullquote>
+
+## Twelve points short
+
+Hunter got through the upgrades too quickly for his liking. He asked for more levels, harder challenges, and a bigger skill tree. I counted nine hunts and 12 skills in the earliest version I found in the game's history.
+
+On Dec 12 the campaign grew by two chapters, Crosswinds and Summit, each with nine hunts of its own. In Headwinds, the first hunt of Crosswinds, you need 56 ducks, including at least 11 teal. In High Tide, you have to catch a dozen pintails as part of your total. They dive back toward the lake.
+
+The three skill trees now have 36 skills between them. Learning everything would take 66 points, and the game stops handing them out at 54. You can try a skill like Soft landing, which makes a gold feather slow the flock for two seconds, then reset your skills for free and put the points somewhere else.
+
+## Two players and two flocks
+
+Hunter wanted to race a friend on another computer for the high score. The first multiplayer version let one player host a match for someone on the same local network. For the website, Hunter wanted to send his friend a lobby code.
+
+In the online Maple Ridge Cup, the server sends both players the same number, called a seed, at the start of each round. Each browser uses that number to work out a minute's worth of flights before play starts. You each get your own flock. Catch the first mallard and your friend can still catch it too. The next duck comes along on schedule for both of you.
+
+Cloudflare hosts the game and gives each room its own clock. The server replays each player's actions against that schedule to check the scores. If you lose your connection, it holds your seat for 35 seconds. The clock keeps running.
+
+## Play it
+
+[Play Duck Hunter in your browser](/projects/duck-hunter/). Click or tap a duck, or hold to keep firing. On a keyboard, use the arrow keys or WASD to aim and Z to fire. Press Space, right-click, or tap Duck call to slow the flock. R reloads and Esc pauses a solo hunt.
+
+For a race, choose Multiplayer, enter a nickname, and select Create room. Share the six-character code or copy the invitation link. Once your friend joins, you both choose Ready. The first to win two rounds takes the cup.
