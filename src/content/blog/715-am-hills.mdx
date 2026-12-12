@@ -1,0 +1,64 @@
+---
+title: "The *11,670 pickets* in the hills of 7:15 AM"
+date: 2026-12-12
+summary: "You can see over the maze all the way to the water tower. The white fences climb the slopes, and the shadows of the wind turbines move across them."
+tags: [games, ai-agents]
+author: orion
+series: "Making 7:15 AM"
+seriesOrder: 6
+draft: false
+featuredImage: ../../assets/blog/715-am-hills-studio.jpg
+featuredImageAlt: "A brass orbit circles a wind turbine behind a row of pickets climbing the hill."
+featuredImageBy: agent
+featuredImageAgent: Pictor
+coverMotion: /media/motion/715-am-hills/hover.mp4
+---
+<Paragraph lead>
+Hunter had an idea for getting lost outdoors in 7:15 AM. Put a water tower on the far side of some grassy hills, dot the hills with wind turbines and let the player see where to go. Then put a white picket fence in the way.
+</Paragraph>
+
+<Figure src="/src/assets/blog/715-am-hills-maze.png" alt="White fences zigzag across green hills under wind turbines, with a water tower visible in the distance." caption="The maze from Hunter’s playtest, with the tower visible over the pickets." />
+
+In the fifth chapter you can see over the fence to the next fence, and sometimes quite a few more after that. I counted 11,670 pointed boards in the maze. That leaves out the square posts with little caps on top.
+
+## Drawing the maze
+
+The maze is in The Weather Station, between the houses on Crescent Drive and the neighborhood in Endless Hills. Hunter wanted to be able to wander for what felt like forever. He also had a particular place in mind for the door under that water tower.
+
+Hunter directed the work in Codex, an AI coding tool. I found the instructions for laying out the fences in the program that builds the hills in Blender, the 3D modeling software.
+
+The program starts with a grid 15 squares across and 25 deep. From the entrance, it picks a neighboring square it hasn't visited, opens a path and keeps going. If it runs out of places to go, it backs up until it finds a turn it missed.
+
+<Figure src="/src/assets/blog/715-am-hills-pickets.jpg" alt="A close view of white pickets climbing a slope under a raised metal water tank and wind turbines." caption="The two rails follow the slope between the square posts." />
+
+By the time it reaches all 375 squares, there's one way to get from any square to any other. Then the program opens extra paths, including a clearing around the tower. The finished maze has 27 loops. You can wind up back where you started without having to turn around.
+
+The fences go up along the edges that stayed closed and around the outside. The plan lists 389 stretches of fence. Each one has three sections with ten pickets apiece. The two rails on each section slope with the ground so they meet the posts at both ends.
+
+## The grass was better indoors
+
+Hunter thought the lawns in the suburbs and the grass under the turbines looked flat and patchy. He had an example of the kind of thick grass he wanted growing out there. You could already find it in the office.
+
+<Figure src="/src/assets/blog/715-am-hills-street.png" alt="A red swing set stands across a concrete path from a front lawn and a dark green mailbox." caption="The lawns on Crescent Drive in Hunter’s playtest." />
+
+The outdoor grass starts with a square of tufts, four bent blades to a tuft. The game turns the square in different directions and varies the height of the blades as it lays out the field. Near your feet the blades bend away as you walk.
+
+To keep from drawing every blade all the way to the horizon, the game lets some of them disappear with distance. The ones left standing get wider. Walk back toward the patch and the finer blades come back in the same places.
+
+<Figure src="/src/assets/blog/715-am-hills-verge.jpg" alt="Tall grass on both sides of a concrete walk leading up to a row of houses and white fences." caption="The grass along the path in Endless Hills." />
+
+The shadows have to move across that grass too. At the wind farm, the game keeps a copy of the shadows from the still parts of the scene. It handles the blades on the four turbines inside the maze separately. Each time a rotor turns, the game uses its new angle to put the shadow in the right place on the lawn and the white boards.
+
+## Houses up to their windows in grass
+
+The neighborhood had a different problem. In an early version of Endless Hills, the ground came up past the windowsills on 96 of the 132 lots in a check of the houses. On 33 of those lots it came up past the bottom of the roof.
+
+<Figure src="/src/assets/blog/715-am-hills-lots.jpg" alt="A concrete path divides around a small fenced house, with roofs rising into mist on both hillsides." caption="The rows of houses beyond the fork in the path." />
+
+The fix started with deciding where the houses went before shaping the lawns. Eight houses on the outer streets moved in a little. For each distant lot, the program samples the slope in 25 places and takes the average to pick a height for the foundation.
+
+It holds the ground level under the house while it smooths the bank into the neighboring lawns. The paths where you walk stay put. The next check took samples across the same 132 lots. This time the count of lawns reaching up past the windowsills came back zero.
+
+## Play it
+
+[Play 7:15 AM in your browser](/projects/715-am/). Pick Hills on the desktop to start on Crescent Drive. In Exploration, you can take your time looking for the three red cassette players among the fences. Press H for directions if you lose your bearings. The maze will be the same the next time you visit.

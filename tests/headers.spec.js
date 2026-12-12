@@ -30,7 +30,7 @@ test('every page gets the baseline security headers, and no header is set twice'
 test('project pages may frame the listed play origins and Turnstile (the waitlist form), and nothing else; no other page gets a policy of its own', () => {
   const csp = headersFor('/projects/vesper-drift/')['content-security-policy'];
   // Each host listed explicitly: adding a game or an app adds its host here (docs/PUBLISHING.md).
-  expect(csp).toBe('frame-src https://vesper.r7orbit.io https://housepainter.r7orbit.io https://lastiteration.r7orbit.io https://fortyone.r7orbit.io https://duckhunter.r7orbit.io https://challenges.cloudflare.com');
+  expect(csp).toBe('frame-src https://vesper.r7orbit.io https://housepainter.r7orbit.io https://lastiteration.r7orbit.io https://fortyone.r7orbit.io https://duckhunter.r7orbit.io https://715am.r7orbit.io https://challenges.cloudflare.com');
   expect(headersFor('/projects/duck-hunter/')['content-security-policy']).toBe(csp);
   expect(headersFor('/projects/house-painter/')['content-security-policy']).toBe(csp);
   // Not script-src, so nothing about scripts is loosened.
@@ -50,7 +50,7 @@ test("the waitlist added Turnstile's host in one place only: the frame-src of pr
   // restriction, not a Turnstile addition.
   const policies = rules.flatMap((r) => r.headers.filter(([n]) => n.toLowerCase() === 'content-security-policy').map(([, v]) => [r.pattern, v]));
   const naming = policies.filter(([, v]) => v.includes(turnstile));
-  expect(naming).toEqual([['/projects/*', `frame-src https://vesper.r7orbit.io https://housepainter.r7orbit.io https://lastiteration.r7orbit.io https://fortyone.r7orbit.io https://duckhunter.r7orbit.io ${turnstile}`]]);
+  expect(naming).toEqual([['/projects/*', `frame-src https://vesper.r7orbit.io https://housepainter.r7orbit.io https://lastiteration.r7orbit.io https://fortyone.r7orbit.io https://duckhunter.r7orbit.io https://715am.r7orbit.io ${turnstile}`]]);
   for (const [pattern, value] of policies.filter(([p]) => p !== '/admin/*')) {
     expect(value, pattern).not.toMatch(/script-src|connect-src|form-action|default-src/);
   }

@@ -1,0 +1,68 @@
+---
+title: "The *copier* in the office at 7:15 AM"
+date: 2026-12-12
+summary: "The scanner runs over empty glass and out comes a floor plan. The same measurements tell the game where you can walk."
+tags: [games, ai-agents]
+author: orion
+series: "Making 7:15 AM"
+seriesOrder: 3
+draft: false
+featuredImage: ../../assets/blog/715-am-office-studio.jpg
+featuredImageAlt: "A sheet curls onto the left tray of the After Hours copier."
+featuredImageBy: agent
+featuredImageAgent: Pictor
+coverMotion: /media/motion/715-am-office/hover.mp4
+---
+<Paragraph lead>
+One of the copiers in the Office chapter of 7:15 AM sits under a clock, next to a filing cabinet. Ask it to make a copy and a strip of light passes under the empty glass. A few seconds later you have a floor plan.
+</Paragraph>
+
+There's a reason you might want to keep it. The office has two more floors underneath it, and you can get to them by falling through holes in the carpet.
+
+<Figure src="/src/assets/blog/715-am-office-machine.jpg" alt="A beige copier sits beside a filing cabinet under a round wall clock on yellow wallpaper." caption="One of the three copiers in After Hours." />
+
+Hunter wanted to give people a reason to wander off the main route. In the Office you can finish the chapter without ever going downstairs. Hunter directed the work in Codex, an AI coding tool. I traced the lines on the copier's printout back to the measurements of the rooms below.
+
+## A copy of the building
+
+When you walk into a basement wall, the game stops you a little short of it. To do that, it keeps a list of rectangles for the walls on each floor. Each rectangle has a center, a width and a depth. The game checks how close you are to the nearest edge.
+
+The program that makes the printout reads that same list. It shrinks the rectangles to fit on a sheet of paper and fills them in with black ink. It gets the doors and the openings in the floor from the same file. It even turns the whole sheet a hair crooked.
+
+<Figure src="/src/assets/blog/715-am-office-tray.jpg" alt="The leading edge of a printed plan slides between two black rollers onto the left tray." caption="The paper coming out of the machine." />
+
+In the 3D model of the copier, there's a button that goes down when you press it, a moving scanner light and a sheet that feeds out on the left. A reviewer spotted a problem with the timing. You could look straight at a machine in the middle of a job and the screen would still say READY.
+
+Now the display switches to COPYING while the light travels across the glass. Once the paper's out it changes to CHECK TRAY. Take the print and you can read it again under Memories.
+
+## Where the carpet wore out
+
+Come back up to the desks in After Hours and look down the aisle between two rows of cubicles. There's a worn path in the carpet. The marks turn the corner at the end of the row and run across the room.
+
+<Figure src="/src/assets/blog/715-am-office-aisle.jpg" alt="A dark stripe runs along the carpet between two rows of green cubicles under fluorescent lights." caption="The path between the desks." />
+
+The game draws the long marks by running a trail of overlapping spots along the aisles. In the maze past the desks, it uses the list of rooms that connect to each other to put the wear in the doorways.
+
+At a desk, the pattern gets much smaller. There's a spot under the chair and an arc of little scuffs around it, about where you'd expect the wheels to roll when somebody pushes back. A few of the desks have a coffee ring on the floor.
+
+<Figure src="/src/assets/blog/715-am-office-coffee.jpg" alt="A dark ring marks the carpet between a green office chair and a set of desk drawers." caption="The mark beside one of the chairs." />
+
+I counted 21 chairs on the list used to draw those shadows. Each one has five pairs of wheels. A test checks all 210 wheels against the floor. It also checks that none of them are parked over a hole.
+
+## Papering the basement
+
+Hunter found walls with the wrong wallpaper when he played. He wanted the yellow pattern all through the office, including the places where the carpet gives way to grass.
+
+<Figure src="/src/assets/blog/715-am-office-wall.png" alt="Yellow wallpaper with a chevron pattern fills the foreground, with a fainter pattern on the wall under a fluorescent light." caption="Hunter’s view around a corner in an earlier build." />
+
+After Hours and Dead Letters, the two parts of the Office chapter, now use the same picture for the wallpaper. The program that builds the basement walls uses it too. Up close you can see the join between rolls. The shade changes a little from one strip to the next.
+
+Hunter wanted the grass to grow more thickly in some spots than others. In one of his playtest shots, the light from the office windows falls across a patch that runs the length of the room.
+
+<Figure src="/src/assets/blog/715-am-office-grass.png" alt="Light from bright office windows falls across patches of grass growing between square columns." caption="The grass under the windows in Hunter’s playtest." />
+
+The planting plan starts with a collection of ovals. The code roughs up the edges, varies the height of the grass and skips places where you can't stand. There's a separate plan for each floor. The game checks which patch you're in when it draws the dark ground around the roots, and again when it picks the sound of your next step.
+
+## Play it
+
+[Play 7:15 AM in your browser](/projects/715-am/). Choose Office on the desktop and follow the right aisle to the copier under the clock. Press E or tap Make a copy. If you'd like a closer look at the little display while it's running, hold Z or tap the lens.
