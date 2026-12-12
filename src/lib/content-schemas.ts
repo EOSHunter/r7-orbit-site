@@ -187,6 +187,7 @@ export function postSchemas<R extends z.ZodType, I extends z.ZodType>({
     projects: post(
       {
         status: z.enum(['idea', 'building', 'shipped', 'paused', 'archived']),
+        shareCover: z.boolean().optional(),
         stack: z.array(z.string()).default([]),
         liveUrl: z.url().optional(),
         repoUrl: z.url().optional(),

@@ -147,6 +147,7 @@ Body: the written notes, links and resources mentioned in the video (Markdown, o
 |---|---|---|---|
 | `status` | `'idea' \| 'building' \| 'shipped' \| 'paused' \| 'archived'` | yes | Shown with the status mark: building = turning arc, shipped = done dot, paused/archived = idle |
 | `stack` | string[] | no | Technologies, shown as mono chips |
+| `shareCover` | boolean | no | Set to `true` to use the project cover and its alt text in link previews. Other projects keep the site’s default share image. |
 | `liveUrl` | URL | no | |
 | `repoUrl` | URL | no | If it is also a `repo` entry, set `repo` instead |
 | `repo` | string (`owner/name`) | no | Links to the repo page and pulls its stats |

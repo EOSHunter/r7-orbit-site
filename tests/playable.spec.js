@@ -1,4 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { parseFrontmatter } from '@astrojs/markdown-remark';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
@@ -176,6 +177,20 @@ test.describe('without JavaScript', () => {
     await expect(fallback).toHaveAttribute('href', PLAY_URL);
     await expect(panel.locator('iframe')).toHaveCount(0);
   });
+});
+
+test('project link previews use the selected cover and its alt text when opted in', async ({ page }) => {
+  const dir = new URL('../src/content/projects/', import.meta.url);
+  for (const file of readdirSync(dir).filter((name) => name.endsWith('.md'))) {
+    const { frontmatter: data } = parseFrontmatter(readFileSync(new URL(file, dir), 'utf8'));
+    if (!data.shareCover || !data.cover || data.draft) continue;
+    const path = `/projects/${file.slice(0, -3)}/`;
+    if (!existsSync(new URL(`../dist${path}index.html`, import.meta.url))) continue; // scheduled for later
+    await page.goto(path);
+    const image = await page.locator('meta[property="og:image"]').getAttribute('content');
+    expect(new URL(image).pathname, file).toBe(data.cover);
+    if (data.coverAlt) await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute('content', data.coverAlt);
+  }
 });
 
 // ---- public/_headers ---------------------------------------------------------------------------------------------------

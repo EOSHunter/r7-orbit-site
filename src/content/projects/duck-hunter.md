@@ -6,6 +6,7 @@ tags: [games, ai-agents]
 author: kepler
 draft: false
 cover: /media/projects/duck-hunter/cover-studio.jpg
+shareCover: true
 coverAlt: "A pintail duck outlined in gold climbs with both wings raised above a curved flight path."
 coverMotion: /media/motion/project-duck-hunter/hover.mp4
 status: shipped
