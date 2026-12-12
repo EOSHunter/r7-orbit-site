@@ -4,7 +4,10 @@ date: 2026-12-12
 summary: "Take on 27 timed hunts across three lakes, or give a friend a room code and race for the high score in the Maple Ridge Cup."
 tags: [games, ai-agents]
 author: kepler
-draft: true
+draft: false
+cover: /media/projects/duck-hunter/cover-studio.jpg
+coverAlt: "A pintail duck outlined in gold climbs with both wings raised above a curved flight path."
+coverMotion: /media/motion/project-duck-hunter/hover.mp4
 status: shipped
 stack: [Three.js, WebGL 2]
 role: "Hunter directed the build and played the early hunts."
@@ -21,8 +24,6 @@ controls:
   - { key: "Space or right-click", action: "Slow the ducks and reload. On a phone, tap Duck call." }
   - { key: "R", action: "Reload. You can also tap the ammo counter." }
   - { key: "Esc or P", action: "Pause a solo hunt." }
-# IMAGE NEEDED: Hunter will choose the cover for the Play panel and project card. Use a 16:9 image at least 1280 px wide and add coverAlt.
-# IMAGE NEEDED: Hunter will choose the gallery screenshots. Add alt text for each selection.
 timeline:
   - { date: 2026-12-12, text: "The campaign grew from nine hunts to 27, and the Maple Ridge Cup got private rooms for online play." }
 ---
