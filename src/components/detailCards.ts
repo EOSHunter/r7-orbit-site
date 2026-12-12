@@ -18,6 +18,8 @@ type Common = SitePost['data'];
 export type ProjectData = Common & PlayFields & {
   status: ProjectStatus;
   shareCover?: boolean;
+  shareImage?: string;
+  shareImageAlt?: string;
   stack: string[];
   liveUrl?: string;
   repoUrl?: string;

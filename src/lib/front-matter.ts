@@ -13,6 +13,7 @@ import type { z } from 'astro/zod';
 /** Each picture of a post's front matter, and the field holding its alt text. */
 export const IMAGE_ALT_PAIRS = [
   ['cover', 'coverAlt'],
+  ['shareImage', 'shareImageAlt'],
   ['featuredImage', 'featuredImageAlt'],
 ] as const;
 

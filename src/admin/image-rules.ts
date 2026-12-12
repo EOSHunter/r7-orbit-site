@@ -41,10 +41,10 @@ export function imageProblems(data: Record<string, unknown>, mediaFiles: DraftMe
 }
 
 /** What the form calls each picture of a post, as in src/admin/config.ts. */
-const FIELD_LABELS: Record<string, string> = { cover: 'cover image', featuredImage: 'featured image', poster: 'poster image', avatar: 'avatar' };
+const FIELD_LABELS: Record<string, string> = { cover: 'cover image', shareImage: 'link preview image', featuredImage: 'featured image', poster: 'poster image', avatar: 'avatar' };
 
 /** The pictures a post's form holds directly (not those in its body or sections). Each may be left empty. */
-export const FORM_IMAGE_FIELDS = ['cover', 'featuredImage', 'poster', 'avatar'] as const;
+export const FORM_IMAGE_FIELDS = ['cover', 'shareImage', 'featuredImage', 'poster', 'avatar'] as const;
 
 const baseName = (path: string) => path.split('/').pop() ?? path;
 

@@ -179,17 +179,22 @@ test.describe('without JavaScript', () => {
   });
 });
 
-test('project link previews use the selected cover and its alt text when opted in', async ({ page }) => {
+test('project link previews use the selected cover or dedicated image and its own alt text', async ({ page }) => {
   const dir = new URL('../src/content/projects/', import.meta.url);
   for (const file of readdirSync(dir).filter((name) => name.endsWith('.md'))) {
     const { frontmatter: data } = parseFrontmatter(readFileSync(new URL(file, dir), 'utf8'));
-    if (!data.shareCover || !data.cover || data.draft) continue;
+    const expected = data.shareImage ?? (data.shareCover && data.cover);
+    const alt = data.shareImage ? data.shareImageAlt : data.coverAlt;
+    if (!expected || data.draft) continue;
     const path = `/projects/${file.slice(0, -3)}/`;
     if (!existsSync(new URL(`../dist${path}index.html`, import.meta.url))) continue; // scheduled for later
     await page.goto(path);
     const image = await page.locator('meta[property="og:image"]').getAttribute('content');
-    expect(new URL(image).pathname, file).toBe(data.cover);
-    if (data.coverAlt) await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute('content', data.coverAlt);
+    expect(new URL(image).pathname, file).toBe(expected);
+    if (alt) await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute('content', alt);
+    if (data.shareImage && data.playMode === 'embed' && data.cover) {
+      await expect(page.locator('img[data-play-facade]')).toHaveAttribute('src', data.cover);
+    }
   }
 });
 

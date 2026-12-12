@@ -134,7 +134,10 @@ describe('admin-shaped front matter builds, for every collection', () => {
 });
 
 describe('pictures and alt text, in every kind of post', () => {
-  const pairsOf = (kind: Kind) => IMAGE_ALT_PAIRS.filter(([image]) => image === 'cover' || kind === 'blog');
+  const pairsOf = (kind: Kind) =>
+    IMAGE_ALT_PAIRS.filter(
+      ([image]) => image === 'cover' || (image === 'featuredImage' && kind === 'blog') || (image === 'shareImage' && kind === 'projects'),
+    );
 
   for (const kind of KINDS) {
     for (const [image, alt] of pairsOf(kind)) {
