@@ -11,6 +11,7 @@ import PreviewBadge from './PreviewBadge.astro';
 import { cardAttrs } from './cardAttrs';
 import type { NewsCardData } from '../lib/cards';
 import { NEWS_TOPIC_KICKERS } from '../lib/news-signal';
+import { usesOrbitLayout } from '../lib/orbit-layout';
 import { plainTitle } from '../lib/text';
 
 interface Props {
@@ -19,24 +20,25 @@ interface Props {
 
 const { post } = Astro.props;
 const kicker = post.topic ? NEWS_TOPIC_KICKERS[post.topic] : undefined;
+const archive = post.filterable && usesOrbitLayout(Astro.url.pathname);
 ---
 
 <a {...cardAttrs(post)}>
   {
     post.cover ? (
       <CardMedia cover={post.cover}>
-        {kicker && <span class="news-kicker">{kicker}</span>}
-        {post.coverCredit && <span class="news-credit">Image: {post.coverCredit}</span>}
+        {!archive && kicker && <span class="news-kicker">{kicker}</span>}
+        {!archive && post.coverCredit && <span class="news-credit">Image: {post.coverCredit}</span>}
       </CardMedia>
     ) : post.stat ? (
       <div class="card-media news-stat-media">
-        <NewsStat stat={post.stat} kicker={kicker} />
+        <NewsStat stat={post.stat} kicker={archive ? undefined : kicker} />
       </div>
     ) : post.topic ? (
       // The topic's picture (the same one at the top of the item: the seed is its address).
       <div class="card-media">
         <NewsSignal topic={post.topic} symbol={post.symbol} seed={post.href} />
-        {kicker && <span class="news-kicker">{kicker}</span>}
+        {!archive && kicker && <span class="news-kicker">{kicker}</span>}
       </div>
     ) : (
       <CardMedia />
@@ -47,9 +49,12 @@ const kicker = post.topic ? NEWS_TOPIC_KICKERS[post.topic] : undefined;
       <Icon name="news" />
       News
     </span>
+    {archive && kicker && <span class="wire-topic t-meta">{kicker}</span>}
     {post.preview && <PreviewBadge label={post.preview} />}
     <h3 class="card-title serif">{plainTitle(post.title)}</h3>
     <p class="card-text">{post.summary}</p>
-    <CardFoot date={post.date} minutes={post.readTime} />
+    <CardFoot date={post.date} minutes={post.readTime}>
+      {archive && post.coverCredit && <span class="wire-credit">Image: {post.coverCredit}</span>}
+    </CardFoot>
   </div>
 </a>

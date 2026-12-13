@@ -1,0 +1,326 @@
+---
+import { DEFAULT_AUTHOR } from '../../lib/authors';
+import { getAuthorMap } from '../../lib/authors-queries';
+import type { LoadedPage } from '../../lib/site-pages-queries';
+import { plainTitle, titleParts } from '../../lib/text';
+import { waitlist } from '../../lib/waitlist-queries';
+import WaitlistForm from '../WaitlistForm.astro';
+import AuthorAvatar from '../AuthorAvatar.astro';
+import HeroLaunch from '../HeroLaunch.astro';
+import Icon from '../Icon.astro';
+
+interface Props {
+  home: LoadedPage;
+}
+const { home } = Astro.props;
+const { title, buttons = [], sections } = home.data;
+const building = sections.find((s) => s.type === 'building');
+const workflow = sections.find((s) => s.type === 'team');
+const author = (await getAuthorMap()).get(DEFAULT_AUTHOR)!;
+---
+
+<section class="opening opening-orbit" aria-labelledby="hero-h">
+  {home.data.background === 'galaxy' && <div class="hero-fx" data-hero-fx="galaxy" aria-hidden="true" />}
+  <div class="container wide opening-grid">
+    <div class="intro">
+      <div class="signature">
+        <a href="/about/">
+          <AuthorAvatar {author} />
+          {author.name}
+        </a>
+        {workflow?.eyebrow && (
+          <a href="#how">
+            {workflow.eyebrow} <Icon name="arrow" small />
+          </a>
+        )}
+      </div>
+      <h1 class="t-display" id="hero-h">
+        {titleParts(title).map((part) => (part.em ? <em>{part.text}</em> : part.text))}
+      </h1>
+    </div>
+    <div class="orrery">
+      <HeroLaunch compact />
+    </div>
+    <div class="intro-body">
+      <p>{home.text('lead')}</p>
+      {buttons.length > 0 && (
+        <div class="intro-links">
+          {buttons.map((button, i) => (
+            <a href={button.url} class={i === 0 ? 'btn solid' : 'more-link'}>
+              {button.label}
+              <Icon name="arrow" />
+            </a>
+          ))}
+        </div>
+      )}
+      {home.data.waitlist && waitlist.show && <WaitlistForm variant="hero" source="hero" />}
+    </div>
+  </div>
+</section>
+
+{building && (
+  <section class="building-line container wide" aria-labelledby="building-title">
+    <h2 id="building-title">{plainTitle(building.heading ?? '')}</h2>
+    <ul role="list">
+      {building.items.map((item) => (
+        <li>
+          <a href={item.url} title={item.text}>
+            {item.title} <Icon name="arrow" small />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<style>
+  .opening {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+  }
+  .opening-grid {
+    position: relative;
+    display: grid;
+    align-content: center;
+    padding-block: var(--s-8);
+    column-gap: var(--s-8);
+  }
+  .intro {
+    align-self: end;
+  }
+  h1 {
+    font-size: var(--fs-4xl);
+    line-height: var(--lh-tight);
+  }
+  em {
+    white-space: nowrap;
+  }
+  .intro-body {
+    align-self: start;
+    margin-top: var(--s-5);
+  }
+  .intro-body p {
+    font-size: var(--fs-base);
+    line-height: var(--lh-prose);
+    max-width: 55ch;
+    color: var(--text-2);
+    margin: 0;
+    text-wrap: pretty;
+  }
+  .intro-links,
+  .signature,
+  .signature a,
+  .building-line a {
+    display: flex;
+    align-items: center;
+  }
+  .signature {
+    gap: var(--s-4);
+    margin-bottom: var(--s-5);
+    font-size: var(--fs-sm);
+  }
+  .signature a {
+    gap: var(--s-2);
+    color: var(--text);
+  }
+  .signature a + a {
+    color: var(--text-2);
+  }
+  .signature a + a::before {
+    content: '';
+    width: var(--s-5);
+    margin-right: var(--s-2);
+    border-top: var(--bw) solid var(--line-strong);
+  }
+  .signature :global(.ico) {
+    transform: rotate(90deg);
+    color: var(--brass);
+  }
+  .intro-links {
+    gap: var(--s-3) var(--s-5);
+    margin-top: var(--s-6);
+    flex-wrap: wrap;
+  }
+  .intro-links a {
+    font-size: var(--fs-md);
+    min-height: var(--s-6);
+  }
+  .intro-links .btn {
+    height: calc(var(--s-6) + var(--s-3));
+  }
+  .intro-links .more-link,
+  .building-line a {
+    color: var(--text);
+  }
+  .intro-links .more-link :global(.ico),
+  .building-line :global(.ico) {
+    color: var(--brass);
+  }
+  .intro-links .more-link:hover,
+  .signature a:hover,
+  .building-line a:hover {
+    color: var(--brass-bright);
+  }
+
+  /* Leave the text side of the sky quiet. Give the original Studio illustration more room. */
+  .opening-orbit .hero-fx {
+    mask-image: linear-gradient(100deg, transparent, var(--bg) 86%);
+  }
+  .opening-orbit .opening-grid {
+    grid-template-columns: 1.13fr 1fr;
+    column-gap: var(--s-5);
+    padding-block: var(--s-8);
+    min-height: min(42vw, calc(var(--s-10) * 4 + var(--s-9)));
+  }
+  .opening-orbit h1 {
+    font-size: clamp(var(--fs-4xl), 6.1vw, var(--fs-5xl));
+  }
+  .orrery {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: stretch;
+    display: grid;
+    place-items: center;
+    position: relative;
+    pointer-events: none;
+    z-index: -1;
+  }
+  .orrery :global(.hero-launch) {
+    position: absolute;
+    display: block;
+    width: 117%;
+    aspect-ratio: 1600 / 1400;
+    mask-image: radial-gradient(closest-side, var(--bg) 72%, transparent);
+  }
+  .orrery :global(.hero-launch img),
+  .orrery :global(.hero-launch svg) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .building-line {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    border-top: var(--bw) solid var(--line-strong);
+    gap: var(--s-8);
+    padding-block: var(--s-5);
+  }
+  .building-line h2 {
+    font-size: var(--fs-xl);
+  }
+  .building-line ul {
+    display: flex;
+    justify-content: space-between;
+    list-style: none;
+    gap: var(--s-4);
+    padding: 0;
+    margin: 0;
+  }
+  .building-line a {
+    gap: var(--s-2);
+    min-height: var(--s-6);
+  }
+  .building-line :global(.ico) {
+    transform: rotate(-45deg);
+  }
+
+  @media (max-width: 1199px) {
+    .opening-grid {
+      column-gap: var(--s-7);
+    }
+    .opening .intro-body p {
+      font-size: var(--fs-md);
+    }
+    .building-line {
+      gap: var(--s-7);
+    }
+  }
+  @media (max-width: 899px) {
+    .opening .opening-grid {
+      padding-block: var(--s-7);
+    }
+    .opening-orbit .opening-grid {
+      grid-template-columns: 1fr 0.75fr;
+    }
+    .opening-orbit h1 {
+      font-size: var(--fs-3xl);
+    }
+    .opening-orbit .intro-body {
+      margin-top: var(--s-4);
+    }
+    .opening-orbit .intro-links {
+      margin-top: var(--s-5);
+    }
+    .orrery :global(.hero-launch) {
+      width: 119%;
+    }
+    .building-line {
+      display: block;
+    }
+    .building-line h2 {
+      margin-bottom: var(--s-3);
+    }
+  }
+  @media (max-width: 699px) {
+    .opening .opening-grid {
+      grid-template-columns: 1fr;
+      padding-block: var(--s-6);
+    }
+    .orrery {
+      grid-column: 1;
+      grid-row: 2;
+      width: min(100%, 24rem);
+      aspect-ratio: 1.48;
+      margin-block: var(--s-2);
+      margin-inline: auto;
+    }
+    .orrery :global(.hero-launch) {
+      width: 100%;
+    }
+    .opening-orbit .hero-fx {
+      mask-image: linear-gradient(transparent, var(--bg) 40%, transparent 80%);
+    }
+    .opening-orbit .intro-body {
+      margin-top: 0;
+    }
+    .signature {
+      gap: var(--s-2);
+    }
+    .signature a + a::before {
+      width: var(--s-3);
+      margin-right: 0;
+    }
+    .intro-links {
+      gap: var(--s-2) var(--s-4);
+      margin-top: var(--s-4);
+    }
+    .intro-links a {
+      font-size: var(--fs-sm);
+    }
+    .intro-links .btn {
+      padding-inline: var(--s-4);
+    }
+    .building-line ul {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-1) var(--s-3);
+    }
+    .building-line a {
+      font-size: var(--fs-sm);
+    }
+  }
+  @media (max-width: 359px) {
+    .signature a + a::before {
+      display: none;
+    }
+    .opening-orbit .signature :global(.avatar) {
+      display: none;
+    }
+    .intro-links {
+      column-gap: var(--s-3);
+    }
+  }
+</style>

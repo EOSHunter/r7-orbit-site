@@ -10,6 +10,10 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageBlocks from '../../components/PageBlocks.astro';
 import { site } from '../../data/site';
 import { APP_TYPES } from '../../lib/app-types';
+import { getApps } from '../../lib/content-queries';
+import { toAppCards } from '../../lib/app-cards';
+import { publicSrcset } from '../../lib/media-srcset';
+import { usesOrbitLayout } from '../../lib/orbit-layout';
 import { ascentSlots } from '../../lib/page-copy';
 import { loadPage } from '../../lib/page-copy-queries';
 import { headTitleFor } from '../../lib/seo';
@@ -21,6 +25,10 @@ const { title, seoTitle, description, sections, contexts } = await loadPage('asc
 const { lead, body, credits, creditLines } = ascentSlots(sections);
 const base = Astro.site ?? new URL(site.url);
 const pageUrl = absoluteUrl(Astro.url.pathname, base.href);
+// Keep the same artwork from the project through to the launch screen.
+const artwork = usesOrbitLayout(Astro.url.pathname)
+  ? toAppCards(await getApps()).find((app) => app.play.href === Astro.url.pathname)?.cover
+  : undefined;
 const game = APP_TYPES.game;
 const jsonLd = [
   {
@@ -63,6 +71,10 @@ const jsonLd = [
       aria-describedby="ascent-howto"
     >
       <div class="ascent-poster" data-ascent-poster>
+        {artwork && (
+          <img class="ascent-art" src={artwork.src} alt={artwork.alt} srcset={await publicSrcset(artwork.src)}
+            sizes="(min-width: 1480px) 1360px, 96vw" width={artwork.width} height={artwork.height} />
+        )}
         <button class="btn solid lg" type="button" data-ascent-play>
           Play
         </button>
@@ -124,6 +136,30 @@ const jsonLd = [
 
   .ascent-poster p {
     margin: 0;
+  }
+
+  .ascent-poster:has(.ascent-art) {
+    isolation: isolate;
+    place-content: end start;
+    justify-items: start;
+    text-align: start;
+    padding: var(--s-5);
+    color: var(--text);
+  }
+
+  .ascent-art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -1;
+    mask-image: linear-gradient(to bottom, var(--bg) 60%, transparent);
+  }
+
+  @media (max-width: 639px) {
+    .ascent-poster:has(.ascent-art) { padding: var(--s-4); }
+    .ascent-art { object-fit: contain; object-position: top; mask-image: linear-gradient(var(--bg) 50%, transparent 83%); }
   }
 
   .ascent-below {

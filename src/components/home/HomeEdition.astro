@@ -1,0 +1,189 @@
+---
+import { getEntry } from 'astro:content';
+import { postUrl } from '../../lib/content';
+import { LEARN_TOOLS } from '../../lib/learn';
+import type { LoadedPage } from '../../lib/site-pages-queries';
+import { plainTitle } from '../../lib/text';
+import Icon from '../Icon.astro';
+import Sections from '../Sections.astro';
+import CardMedia from '../CardMedia.astro';
+import YouTubeFacade from '../YouTubeFacade.astro';
+import WaitlistForm from '../WaitlistForm.astro';
+import { waitlist } from '../../lib/waitlist-queries';
+import FeatureGallery from './FeatureGallery.astro';
+import Introduction from './Introduction.astro';
+import { getEdition } from './edition';
+import './edition.css';
+
+interface Props {
+  home: LoadedPage;
+}
+
+const { home } = Astro.props;
+const { sections } = home.data;
+const spotlight = sections.find((block) => block.type === 'spotlight');
+const desk = sections.find((block) => block.type === 'news-desk');
+const crew = sections.find((block) => block.type === 'team');
+// The About editor has the complete writing roster (including the learning agent).
+const about = await getEntry('pages', 'about');
+const team = about?.data.sections.find((block) => block.type === 'team');
+const workflow = crew && { ...crew, steps: team?.steps ?? crew.steps };
+const { game, shots, series, parts, authors, journal, lessons } = await getEdition();
+const title = game ? plainTitle(game.title) : '';
+const period = title.match(/ (AM|PM)$/)?.[1];
+const writer = authors.get(parts[0]?.author ?? '');
+const number = (n: number) => String(n).padStart(2, '0');
+---
+
+<div class="orbit-home">
+  <Introduction {home} />
+  {desk && (
+    <div id="news-desk">
+      <Sections sections={[desk]} source="home.md" />
+    </div>
+  )}
+  {game && shots.length > 0 && series && parts.length > 0 && (
+    <div class="edition container wide">
+      <section class="cover-story" aria-labelledby="feature-title">
+        <FeatureGallery {shots} {title} />
+        <div class="cover-copy">
+          <p class="eyebrow brass feature-label">Featured game</p>
+          <h2 class="t-display" id="feature-title">
+            <a href={game.href}>
+              {period ? (
+                <>
+                  {title.slice(0, -3)} <em>{period}</em>
+                </>
+              ) : (
+                title
+              )}
+            </a>
+          </h2>
+          <p class="summary">{game.summary}</p>
+          <div class="cluster feature-actions">
+            <a
+              class="btn solid lg"
+              href={game.play.href}
+              target={game.play.external ? '_blank' : undefined}
+              rel={game.play.external ? 'noopener' : undefined}
+            >
+              <Icon name="play" />
+              Play game
+            </a>
+            <a class="more-link" href={parts[0].href}>
+              Behind the build <Icon name="arrow" />
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section class="series-strip" aria-labelledby="series-title">
+        <header>
+          <h2 id="series-title">{series}</h2>
+          <p class="t-small">
+            {parts.length} parts{' '}
+            {writer && (
+              <>
+                by{' '}
+                <a class="credit" href={writer.path}>
+                  {writer.name}
+                </a>
+              </>
+            )}
+          </p>
+        </header>
+        <ol role="list">
+          {parts.map((part, i) => (
+            <li>
+              <a class="card illustration" href={part.href} title={plainTitle(part.title)}>
+                {'cover' in part && <CardMedia cover={part.cover} />}
+                <span class="chapter-label">
+                  <span class="t-meta">{number(i + 1)}</span> {part.label}
+                </span>
+                <span class="visually-hidden"> · {plainTitle(part.title)}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </div>
+  )}
+  <div class="edition container wide">
+    <section class="columns" id="latest" aria-labelledby="journal-title lessons-title">
+      <section aria-labelledby="journal-title">
+        <header class="section-line">
+          <h2 id="journal-title">From the journal</h2>
+          <a class="more-link" href="/blog/">
+            All posts <Icon name="arrow" />
+          </a>
+        </header>
+        <ul class="journal" role="list">
+          {journal.map((item) => (
+            <li>
+              <a class="card story" href={item.href}>
+                {item.kind === 'blog' && <CardMedia cover={item.cover} />}
+                <div>
+                  <h3>{plainTitle(item.title)}</h3>
+                  <p class="t-meta">
+                    {authors.get(item.author ?? '')?.name}
+                    {item.kind === 'blog' && item.readTime && <> · {item.readTime} min read</>}
+                  </p>
+                </div>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="lessons-title">
+        <header class="section-line">
+          <h2 id="lessons-title">Learn {LEARN_TOOLS['claude-code'].name}</h2>
+          <a class="more-link" href="/learn/">
+            All guides <Icon name="arrow" />
+          </a>
+        </header>
+        <ol class="steps" role="list">
+          {lessons.map((lesson, i) => (
+            <li>
+              <a href={postUrl(lesson)}>
+                <span class="t-meta">{number(i + 1)}</span>
+                {plainTitle(lesson.data.title)}
+                <Icon name="arrow" />
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </section>
+  </div>
+  {spotlight?.youtubeId && (
+    <div class="edition container wide">
+      <section class="studio" aria-labelledby="studio-title">
+        <div>
+          <p class="eyebrow brass feature-label">In development</p>
+          <h2 id="studio-title">{plainTitle(spotlight.heading)}</h2>
+          <p class="summary">{spotlight.text}</p>
+          {spotlight.waitlist && waitlist.show && (
+            <WaitlistForm variant="hero" source={spotlight.source} id="studio-waitlist" />
+          )}
+          {spotlight.buttonUrl && spotlight.buttonLabel && (
+            <a class="more-link" href={spotlight.buttonUrl}>
+              {spotlight.buttonLabel} <Icon name="arrow" />
+            </a>
+          )}
+        </div>
+        <YouTubeFacade
+          id={spotlight.youtubeId}
+          title={spotlight.videoTitle || spotlight.heading}
+          poster={spotlight.image}
+          duration={spotlight.videoDuration}
+        />
+      </section>
+    </div>
+  )}
+  {workflow && (
+    <div id="how">
+      <Sections sections={[workflow]} source="home.md" />
+    </div>
+  )}
+</div>

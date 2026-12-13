@@ -6,7 +6,7 @@ import type { ImageMetadata } from 'astro';
 import ArticleHero from './ArticleHero.astro';
 import ArticleJsonLd from './ArticleJsonLd.astro';
 import CardMedia from './CardMedia.astro';
-import NewsSignal from './NewsSignal.astro';
+import ArticleNewsArt from './ArticleNewsArt.astro';
 import AuthorByline from './AuthorByline.astro';
 import Icon from './Icon.astro';
 import PreviewBadge from './PreviewBadge.astro';
@@ -22,11 +22,12 @@ import { site } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { assistNote, authorSlugOf } from '../lib/authors';
 import { getAuthorMap } from '../lib/authors-queries';
-import { adjacentPosts, readTime, relatedPosts, seriesFor } from '../lib/content';
-import type { SitePost } from '../lib/content-queries';
+import { adjacentPosts, readTime, relatedPosts, seriesFor, tagsWithPages } from '../lib/content';
+import { getAllPosts, type SitePost } from '../lib/content-queries';
 import { imageCreditHref, imageCreditName } from '../lib/image-credit';
 import type { NewsTopic } from '../lib/news-signal';
 import { motionOf } from '../lib/post-cards';
+import { usesOrbitLayout } from '../lib/orbit-layout';
 import { hasSections, sectionsHeadings } from '../lib/sections-to-content';
 import { absoluteUrl, isoDate, longDate, plainTitle, titleParts } from '../lib/text';
 import { headTitleFor } from '../lib/seo';
@@ -38,6 +39,7 @@ import { publicSrcset } from '../lib/media-srcset';
 import { render } from 'astro:content';
 import ImageZoom from './ImageZoom.astro';
 import '../styles/markdown.css';
+import '../styles/orbit-reading.css';
 
 interface Props {
   post: SitePost<'blog'> | SitePost<'news'> | SitePost<'learn'>;
@@ -50,8 +52,14 @@ interface Props {
 }
 
 const { post, sameKind, everything, noindex = false } = Astro.props;
+const spread = usesOrbitLayout(Astro.url.pathname);
 const kind = post.collection as 'blog' | 'news' | 'learn';
 const { data } = post;
+// A tag has a destination only when it is shared. Lessons pass their own collection
+// as "everything", while the tag index is built from the public post collections.
+const tagPages = spread && data.tags.length
+  ? new Set(tagsWithPages(kind === 'learn' ? await getAllPosts() : everything))
+  : undefined;
 // The body: the sections when the post has any (then the Markdown body is empty: getPosts checks), else the Markdown.
 const sections = hasSections(data) ? (data.sections ?? []) : undefined;
 const { Content, headings } = sections
@@ -102,11 +110,11 @@ const news = kind === 'news' ? (data as unknown as { sourceUrl: string; sourceNa
 // cover, the topic's picture as a slim banner.
 const newsCredit = news ? (data as { coverCredit?: string }).coverCredit : undefined;
 const newsHero = news && cover ? { ...cover, srcset: await publicSrcset(cover.src) } : undefined;
-const newsBanner = news?.topic && !newsHero ? news.topic : undefined;
 
 const authorMap = await getAuthorMap();
 const author = authorMap.get(authorSlugOf(post))!;
 const newsCreditHref = newsCredit ? ([...authorMap.values()].find((a) => a.name === newsCredit)?.path ?? news?.sourceUrl) : undefined;
+const newsArt = news && { photo: newsHero, credit: newsCredit, creditHref: newsCreditHref, topic: news.topic, symbol: news.symbol, spread };
 const assist = assistNote(data.aiAssist, author);
 const showWaitlist = data.waitlist && waitlist.show;
 // "Image by" the site's owner by default, not the post's author (who may be an agent).
@@ -119,7 +127,8 @@ const creditHref = featured ? imageCreditHref(creditData, site.author.name, [...
 // (ImageZoom.astro), first, before the body's pictures; without JavaScript the link opens the file itself.
 // Where the sidebar is not drawn (narrower than 1200px, or a post without contents), the same picture opens the article instead,
 // full width above the text (topPicture): on a phone the headline's picture is only a dim veil, so this is where it is seen.
-const sidePicture = featured && toc ? await getImage({ src: featured, width: 640, height: 360, fit: 'cover', format: 'webp' }) : undefined;
+// The spread uses both widths in one srcset. It needs only one picture across all breakpoints.
+const sidePicture = featured && (toc || spread) ? await getImage({ src: featured, width: 640, height: 360, fit: 'cover', format: 'webp' }) : undefined;
 const topPicture = featured ? await getImage({ src: featured, width: 1280, height: 720, fit: 'cover', format: 'webp' }) : undefined;
 const fullPicture = featured ? await getImage({ src: featured, width: Math.min(featured.width, 1920), format: 'webp' }) : undefined;
 const sideMotion = featured ? motionOf((data as { coverMotion?: string }).coverMotion, `${kind}/${post.id}`) : undefined;
@@ -166,7 +175,7 @@ const zoomLink = fullPicture && featured
 
   <div class="reading-progress" aria-hidden="true"></div>
 
-  <ArticleHero image={featured} alt={featuredAlt} credit={credit} creditHref={creditHref}>
+  <ArticleHero image={featured} alt={featuredAlt} credit={credit} creditHref={creditHref} {spread}>
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <ol>
         <li><a href="/">Home</a></li>
@@ -191,16 +200,42 @@ const zoomLink = fullPicture && featured
       <div class="byline">
         <AuthorByline author={author} />
         <span class="meta-item"><Icon name="calendar" /><time datetime={isoDate(data.date)}>{longDate(data.date)}</time></span>
-        <span class="meta-item"><Icon name="clock" />{minutes} min read</span>
+        {!spread && <span class="meta-item"><Icon name="clock" />{minutes} min read</span>}
         {data.updated && (
           <span class="meta-item">Updated <time datetime={isoDate(data.updated)}>{longDate(data.updated)}</time></span>
         )}
-        {data.tags.length > 0 && (
+        {!spread && data.tags.length > 0 && (
           <div class="cluster tags" aria-label="Tags">
             {data.tags.map((tag) => <a class="chip link" href={`/tags/${tag}/`}>{tag}</a>)}
           </div>
         )}
       </div>
+      {spread && topPicture && sidePicture && zoomLink && (
+        <figure class="reading-art">
+          <a class="toc-picture-open" {...zoomLink}>
+            <CardMedia
+              priority
+              sizes="(min-width: 1480px) 640px, (min-width: 900px) 44vw, 92vw"
+              cover={{
+                src: topPicture.src,
+                srcset: `${sidePicture.src} 640w, ${topPicture.src} 1280w`,
+                alt: featuredAlt,
+                width: 1280,
+                height: 720,
+                motion: sideMotion,
+              }}
+            >
+              <span class="toc-picture-hint" aria-hidden="true"><Icon name="expand" small /></span>
+            </CardMedia>
+          </a>
+          {credit && (
+            <figcaption class="article-hero-credit">
+              Image by {creditHref ? <a href={creditHref}>{credit}</a> : credit}
+            </figcaption>
+          )}
+        </figure>
+      )}
+      {spread && newsArt && <ArticleNewsArt {...newsArt} />}
       {learn && (
         <dl class="learn-facts">
           <div>
@@ -232,10 +267,10 @@ const zoomLink = fullPicture && featured
 
   <!-- A blog post's cover is not drawn on the page (its picture is the featured image behind the headline); a news item's is,
        at the top of the column (newsHero), the same picture as its card (docs/CONTENT_MODEL.md, `cover`). -->
-  <div class="container">
+  <div class:list={['container', spread && 'reading-body']}>
     <div class="post-layout">
       <div class="post-main">
-        {topPicture && zoomLink && (
+        {!spread && topPicture && zoomLink && (
           <div class="post-picture">
             <a class="toc-picture-open" {...zoomLink}>
               <CardMedia cover={{ src: topPicture.src, alt: '', width: 1280, height: 720, motion: sideMotion }}>
@@ -246,22 +281,7 @@ const zoomLink = fullPicture && featured
         )}
         {toc && <TableOfContents headings={headings} variant="inline" />}
 
-        {newsHero && (
-          <figure class="news-hero">
-            <img src={newsHero.src} srcset={newsHero.srcset} sizes="(min-width: 900px) 720px, 92vw" alt={newsHero.alt} width="1600" height="900" fetchpriority="high" />
-            {newsCredit && (
-              <figcaption>
-                Image: <a href={newsCreditHref} rel={newsCreditHref?.startsWith('http') ? 'noopener' : undefined}>{newsCredit}</a>
-              </figcaption>
-            )}
-          </figure>
-        )}
-
-        {newsBanner && (
-          <div class="news-banner">
-            <NewsSignal topic={newsBanner} symbol={news?.symbol} seed={Astro.url.pathname} variant="banner" />
-          </div>
-        )}
+        {!spread && newsArt && <ArticleNewsArt {...newsArt} />}
 
         {news && (
           <aside class="source-box" aria-label="Source">
@@ -312,12 +332,20 @@ const zoomLink = fullPicture && featured
 
         {series && <SeriesNav series={series} />}
 
+        {tagPages && (
+          <div class="cluster tags" role="group" aria-label="Tags">
+            {data.tags.map((tag) => tagPages.has(tag)
+              ? <a class="chip link" href={`/tags/${tag}/`}>{tag}</a>
+              : <span class="chip">{tag}</span>
+            )}
+          </div>
+        )}
         <ShareRow />
       </div>
 
       {toc && (
         <TableOfContents headings={headings} variant="aside">
-          {sidePicture && (
+          {!spread && sidePicture && (
             <div slot="before" class="toc-picture">
               <a class="toc-picture-open" {...zoomLink}>
                 <CardMedia cover={{ src: sidePicture.src, alt: '', width: 640, height: 360, motion: sideMotion }}>

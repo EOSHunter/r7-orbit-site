@@ -30,11 +30,13 @@ import { APPS_PATH, typeOf } from '../lib/apps';
 import { isPlayable, playsOnSite } from '../lib/play';
 import { SIZES, publicSrcset } from '../lib/media-srcset';
 import { hasSections } from '../lib/sections-to-content';
+import { usesOrbitLayout } from '../lib/orbit-layout';
 import { headTitleFor } from '../lib/seo';
 import { waitlist } from '../lib/waitlist-queries';
 import { isoDate, longDate, plainTitle, titleParts } from '../lib/text';
 import ImageZoom from './ImageZoom.astro';
 import '../styles/markdown.css';
+import '../styles/orbit-media.css';
 
 interface Props {
   post: SitePost<'projects'>;
@@ -85,6 +87,9 @@ const timeline = [...data.timeline].sort((a, b) => b.date.getTime() - a.date.get
 
 const playable = isPlayable(data);
 const embedded = playable && data.playMode !== 'link';
+const edition = usesOrbitLayout(Astro.url.pathname);
+// The embedded stage has its own Play button. A standalone game keeps its header link.
+const showPlayLink = playable && !(edition && embedded);
 // A page of this site (/ascent/) opens in the same tab.
 const onSite = Boolean(data.playUrl && playsOnSite(data.playUrl));
 const playProps = data.playUrl
@@ -133,7 +138,7 @@ const path = `/projects/${post.id}/`;
     appType={appType}
     author={author}
   />
-  <div class="container">
+  <div class:list={['container', edition && 'orbit-detail', edition && !embedded && 'project-with-cover']}>
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <ol>
         <li>
@@ -161,19 +166,22 @@ const path = `/projects/${post.id}/`;
       <p class="post-author">
         <AuthorByline author={author} />
       </p>
-      <p class="status-line">
-        <StatusMark status={data.status} />
-      </p>
-      {data.stack.length > 0 && (
+      {/* Orbit keeps the status and stack in the facts list beside the write-up. */}
+      {!edition && (
+        <p class="status-line">
+          <StatusMark status={data.status} />
+        </p>
+      )}
+      {!edition && data.stack.length > 0 && (
         <div class="cluster" aria-label="Built with">
           {data.stack.map((item) => (
             <span class="chip mono">{item}</span>
           ))}
         </div>
       )}
-      {(playable || data.liveUrl || source) && (
+      {(showPlayLink || data.liveUrl || source) && (
         <div class="cluster actions">
-          {playable && (
+          {showPlayLink && (
             <a
               class="btn solid lg"
               href={embedded ? '#play' : data.playUrl}
@@ -225,7 +233,7 @@ const path = `/projects/${post.id}/`;
         platforms and controls under the cover, with its heading for screen readers only. */}
     {playProps && (
       <div id="play">
-        <PlayPanel {...playProps} showHeading={embedded} showButton={embedded} />
+        <PlayPanel {...playProps} showHeading={embedded && !edition} showButton={embedded} />
       </div>
     )}
 
@@ -354,7 +362,7 @@ const path = `/projects/${post.id}/`;
   {showWaitlist && <WaitlistForm variant="band" source="other" />}
 
   {related.length > 0 && (
-    <section class="section ruled" aria-labelledby="related-h">
+    <section class:list={['section ruled', edition && 'related']} aria-labelledby="related-h">
       <div class="container">
         <div class="section-head">
           <div>

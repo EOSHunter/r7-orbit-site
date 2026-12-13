@@ -4,6 +4,7 @@
 import type { BlockContext } from './context';
 import type { SectionOf } from '../../lib/sections';
 import { SIZES, publicSrcset } from '../../lib/media-srcset';
+import { usesOrbitLayout } from '../../lib/orbit-layout';
 
 interface Props {
   block: SectionOf<'portrait'>;
@@ -16,6 +17,7 @@ interface Props {
 const { block, ctx, first = false } = Astro.props;
 const size = ctx.sizes.get(block.image);
 const srcset = await publicSrcset(block.image);
+const profile = first && Astro.url.pathname === '/about/' && usesOrbitLayout(Astro.url.pathname);
 ---
 
 <div class="about-grid" data-side={block.side}>
@@ -23,7 +25,7 @@ const srcset = await publicSrcset(block.image);
     <img
       src={block.image}
       srcset={srcset}
-      sizes={srcset && SIZES.portrait}
+      sizes={srcset && (profile ? SIZES.half : SIZES.portrait)}
       alt={block.decorative ? '' : block.alt}
       width={size?.width}
       height={size?.height}

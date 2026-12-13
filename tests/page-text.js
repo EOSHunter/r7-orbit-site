@@ -77,7 +77,7 @@ export async function pageText(page) {
         }
         const tag = el.tagName.toLowerCase();
         const kind = KINDS.filter((k) => el.classList.contains(k)).map((k) => `.${k}`).join('');
-        const inHead = !!el.closest('.page-head, .hero');
+        const inHead = !!el.closest('.page-head, .hero, .opening');
         const add = (line) => {
           lines.push(line);
           if (inHead) head.push(line);

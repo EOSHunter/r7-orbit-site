@@ -1,0 +1,39 @@
+---
+// The same source credit and image-zoom target whether this appears next to or below the headline.
+import NewsSignal from './NewsSignal.astro';
+import type { NewsTopic } from '../lib/news-signal';
+
+interface Props {
+  photo?: { src: string; srcset?: string; alt: string };
+  credit?: string;
+  creditHref?: string;
+  topic?: NewsTopic;
+  symbol?: string;
+  spread: boolean;
+}
+
+const { photo, credit, creditHref, topic, symbol, spread } = Astro.props;
+---
+
+{photo ? (
+  <figure class="news-hero">
+    <img
+      src={photo.src}
+      srcset={photo.srcset}
+      sizes={spread ? '(min-width: 1480px) 640px, (min-width: 900px) 44vw, 92vw' : '(min-width: 900px) 720px, 92vw'}
+      alt={photo.alt}
+      width="1600"
+      height="900"
+      fetchpriority="high"
+    />
+    {credit && (
+      <figcaption>
+        Image: <a href={creditHref} rel={creditHref?.startsWith('http') ? 'noopener' : undefined}>{credit}</a>
+      </figcaption>
+    )}
+  </figure>
+) : topic && (
+  <div class="news-banner">
+    <NewsSignal {topic} {symbol} seed={Astro.url.pathname} variant={spread ? 'card' : 'banner'} />
+  </div>
+)}

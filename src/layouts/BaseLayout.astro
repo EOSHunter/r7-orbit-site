@@ -10,10 +10,12 @@ import { analyticsBeacon, CLOUDFLARE_BEACON_SRC } from '../lib/analytics';
 import { resolveSeo } from '../lib/seo';
 import { footerLinks } from '../lib/site-settings';
 import { checkSiteLinks } from '../lib/site-routes';
+import { usesOrbitLayout } from '../lib/orbit-layout';
 import { isoDate, plainTitle } from '../lib/text';
 import '../styles/design-system/tokens.css';
 import '../styles/design-system/components.css';
 import '../styles/site.css';
+import '../styles/orbit-site.css';
 
 interface Props {
   /** Page title without the site name. May carry *italic* markers; they are stripped here. Ignored on the home page. */
@@ -71,10 +73,12 @@ const seo = resolveSeo({
 });
 const { canonical, imageUrl } = seo;
 const beacon = analyticsBeacon(process.env, noindex);
+const edition = usesOrbitLayout(Astro.url.pathname);
+const section = Astro.url.pathname.split('/')[1] || 'home';
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" class={edition ? 'orbit-edition' : undefined} data-orbit-section={edition ? section : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

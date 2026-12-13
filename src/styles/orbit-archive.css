@@ -1,0 +1,386 @@
+/* One search and sort strip across a collection. Keep space for the results count. */
+.orbit-edition .toolbar {
+  gap: var(--s-3) var(--s-5);
+  border-block: var(--edition-rule);
+  padding-block: var(--s-2);
+  margin-bottom: 0;
+}
+.orbit-edition .toolbar-top {
+  flex: 0 1 auto;
+}
+.orbit-edition .toolbar-top:has(.search) {
+  flex: 1 1 18rem;
+}
+.orbit-edition .toolbar-top .search {
+  max-width: 26rem;
+  margin-right: auto;
+}
+.orbit-edition .toolbar-top .search .input {
+  background: transparent;
+  border-color: transparent;
+  padding-left: var(--s-5);
+  height: calc(var(--s-6) + var(--s-2));
+}
+.orbit-edition .toolbar-top .search .ico {
+  left: 0;
+}
+.orbit-edition .toolbar .filter-toggle:not(.on) {
+  border-color: transparent;
+  color: var(--text-2);
+}
+.orbit-edition .toolbar .filter-toggle:hover {
+  color: var(--brass-bright);
+}
+.orbit-edition .toolbar-count {
+  color: var(--text-2);
+}
+.orbit-edition .filter-panel {
+  padding: var(--s-5);
+  border-radius: var(--r-sm);
+}
+.orbit-edition .pagination {
+  border-top: var(--edition-rule);
+  margin-top: 0;
+  padding-top: var(--s-6);
+}
+.orbit-edition .pagination .chip {
+  border: none;
+  border-radius: var(--r-sm);
+  min-width: var(--s-6);
+  min-height: var(--s-6);
+}
+
+/* Authors, tags, latest, and filtered results use compact rows. Every post retains its link and media. */
+.orbit-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: var(--edition-gap);
+}
+.orbit-list > a.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-5);
+  align-items: center;
+  padding-block: var(--s-5);
+  border: none;
+  border-bottom: var(--edition-divider);
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+  animation: none;
+}
+.orbit-list > a.card:has(> .card-media) {
+  grid-template-columns: minmax(0, 23%) minmax(0, 1fr);
+}
+.orbit-list > a.card:last-child {
+  border-bottom: none;
+}
+.orbit-list > a.card:is(:hover, :focus-visible) {
+  background: none;
+  transform: none;
+  box-shadow: none;
+}
+.orbit-list > .card::before {
+  display: none;
+}
+.orbit-list .card-media {
+  border: 0;
+  border-radius: var(--r-sm);
+}
+.orbit-list .card .card-body {
+  padding: 0;
+  min-width: 0;
+  gap: var(--s-2);
+  align-items: start;
+}
+.orbit-list .card-body .kind {
+  color: var(--brass);
+}
+.orbit-list .kind::before {
+  display: none;
+}
+.orbit-list .card .card-title {
+  transition: color var(--dur-fast) var(--ease);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.orbit-list .card .card-title.serif {
+  font-size: var(--fs-2xl);
+  line-height: var(--lh-snug);
+}
+.orbit-list > .card:is(:focus-visible, :hover) .card-title {
+  color: var(--brass-bright);
+}
+.orbit-list .card-text {
+  max-width: var(--w-prose);
+  -webkit-line-clamp: 2;
+  text-wrap: pretty;
+}
+.orbit-list .card-foot {
+  padding-top: var(--s-1);
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  color: var(--text-2);
+}
+.orbit-list .index-credit {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font: var(--fw-medium) var(--fs-sm)/var(--lh-ui) var(--font-ui);
+  color: var(--text);
+  margin-left: var(--s-3);
+}
+.orbit-list .index-credit .avatar {
+  --avatar: var(--s-5);
+}
+.orbit-list .index-credit .chip {
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--text-2);
+}
+.orbit-list .wire-topic {
+  display: none;
+  color: var(--brass);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+}
+[data-orbit-section='news'] .orbit-list .wire-topic {
+  display: block;
+}
+.orbit-list .wire-credit {
+  overflow-wrap: anywhere;
+}
+.orbit-list .wire-credit::before {
+  content: '/';
+  padding-right: var(--s-2);
+  color: var(--text-3);
+}
+.orbit-list .news-stat {
+  padding: var(--s-3);
+}
+.orbit-list .news-stat-value {
+  font-size: var(--fs-2xl);
+}
+.orbit-list .news-stat-orbit {
+  display: none;
+}
+.orbit-list .news-stat-label {
+  font-size: var(--fs-xs);
+}
+.orbit-list > [data-kind='blog'] .card-media {
+  mask-image: radial-gradient(ellipse closest-side, var(--bg) 70%, transparent 138%);
+}
+.orbit-edition:is(
+    [data-orbit-section='blog'],
+    [data-orbit-section='news'],
+    [data-orbit-section='vlogs'],
+    [data-orbit-section='projects']
+  )
+  .orbit-list
+  .kind {
+  display: none;
+}
+
+/* Blog. With the story's own art on the right the headlines line up down the left edge. */
+@media (min-width: 700px) {
+  [data-orbit-section='blog'] .orbit-list > a.card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 29%);
+    padding-block: var(--s-6);
+    gap: var(--edition-gap);
+  }
+  [data-orbit-section='blog'] .orbit-list .card-media {
+    grid-area: 1 / 2;
+  }
+  [data-orbit-section='blog'] .orbit-list .card .card-body {
+    gap: var(--s-3);
+  }
+  [data-orbit-section='blog'] .orbit-list .card-text {
+    display: block;
+  }
+  [data-orbit-section='blog'] .orbit-list:not([data-filtered]) > a.card:first-child {
+    grid-template-columns: 1fr 1.15fr;
+    padding-block: var(--s-7);
+    border-color: var(--line-strong);
+  }
+  [data-orbit-section='blog'] .orbit-list:not([data-filtered]) > a.card:first-child .card-title {
+    font-size: var(--fs-3xl);
+    line-height: var(--lh-tight);
+  }
+  [data-orbit-section='blog'] .orbit-list:not([data-filtered]) > a.card:first-child .card-text {
+    font-size: var(--fs-base);
+    line-height: var(--lh-prose);
+  }
+}
+@media (min-width: 1200px) {
+  [data-orbit-section='blog'] .orbit-list:not([data-filtered]) > a.card:first-child .card-title {
+    font-size: calc((var(--fs-4xl) + var(--fs-3xl)) / 2);
+  }
+}
+
+/* News. The lead faces three wire stories. The rest run in chronological order below. */
+@media (min-width: 1000px) {
+  [data-orbit-section='news'] .orbit-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--s-7);
+  }
+  [data-orbit-section='news'] .orbit-list > a.card {
+    grid-template-columns: 32% minmax(0, 1fr);
+    gap: var(--s-4);
+  }
+  [data-orbit-section='news'] .orbit-list .card-title.serif {
+    font: var(--fw-medium) var(--fs-lg)/1.35 var(--font-ui);
+    letter-spacing: var(--tracking-tight);
+  }
+  [data-orbit-section='news'] .orbit-list .card-text {
+    display: none;
+  }
+  [data-orbit-section='news'] .orbit-list:not([data-filtered]) > a.card:first-child {
+    grid-row: span 3;
+    grid-template-columns: 1fr;
+    gap: var(--s-5);
+    align-content: start;
+  }
+  [data-orbit-section='news'] .orbit-list:not([data-filtered]) > .card:first-child .card-title.serif {
+    font: var(--fw-medium) var(--fs-3xl)/var(--lh-tight) var(--font-display);
+  }
+  [data-orbit-section='news'] .orbit-list:not([data-filtered]) > .card:first-child .card-text {
+    display: block;
+    padding-top: var(--s-2);
+  }
+  [data-orbit-section='news'] .orbit-list:not([data-filtered]) > .card:first-child .news-stat-value {
+    font-size: var(--fs-4xl);
+  }
+  [data-orbit-section='news'] .orbit-list:not([data-filtered]) > .card:first-child .news-stat-label {
+    font-size: var(--fs-md);
+  }
+  [data-orbit-section='news'] .orbit-list:not([data-filtered]) > .card:first-child .news-stat-orbit {
+    display: block;
+  }
+  [data-orbit-section='news'] .orbit-list > .card:nth-child(2n + 1):nth-last-child(2) {
+    border-bottom: none;
+  }
+}
+
+/* Projects use pairs of wide images, with the latest project taking a full row. */
+@media (min-width: 700px) {
+  [data-orbit-section='projects'] .orbit-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  [data-orbit-section='projects'] .orbit-list > a.card {
+    grid-template-columns: 1fr;
+    align-content: start;
+    padding-block: var(--s-6);
+  }
+  [data-orbit-section='projects'] .orbit-list:not([data-filtered]) > a.card:first-child {
+    grid-column: 1 / -1;
+    grid-template-columns: 1.16fr 1fr;
+    gap: var(--edition-gap);
+    padding-block: var(--s-7);
+  }
+  [data-orbit-section='projects'] .orbit-list .card-text {
+    display: block;
+  }
+  [data-orbit-section='projects'] .orbit-list .cluster:empty {
+    display: none;
+  }
+  [data-orbit-section='projects'] .orbit-list:not([data-filtered]) > .card:first-child .card-title.serif {
+    font-size: var(--fs-4xl);
+    font-variant-numeric: lining-nums;
+  }
+  [data-orbit-section='projects'] .orbit-list:not([data-filtered]) > .card:first-child .card-text {
+    font-size: var(--fs-base);
+    line-height: var(--lh-prose);
+  }
+  [data-orbit-section='vlogs'] .orbit-list > a.card {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    padding-block: var(--s-7);
+    gap: var(--edition-gap);
+  }
+  [data-orbit-section='vlogs'] .orbit-list .card-text {
+    display: block;
+  }
+  [data-orbit-section='vlogs'] .orbit-list .card .card-body {
+    gap: var(--s-4);
+  }
+}
+@media (min-width: 1000px) {
+  [data-orbit-section='vlogs'] .orbit-list .card-title.serif {
+    font-size: var(--fs-3xl);
+  }
+}
+@media (max-width: 999px) {
+  .orbit-list .card .card-title.serif {
+    font-size: var(--fs-xl);
+  }
+  .orbit-list .index-credit {
+    margin-left: 0;
+  }
+  .orbit-list .news-stat-kicker {
+    display: none;
+  }
+  [data-orbit-section='news'] .orbit-list .card-text {
+    display: none;
+  }
+}
+@media (max-width: 699px) {
+  .orbit-edition .toolbar {
+    gap: var(--s-2) var(--s-4);
+  }
+  .orbit-edition .toolbar-top:has(.search) {
+    flex: 1 1 12rem;
+  }
+  .orbit-edition .toolbar .filter-toggle {
+    padding-inline: var(--s-2);
+  }
+  .orbit-list > a.card:has(> .card-media) {
+    grid-template-columns: minmax(0, 31%) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--s-4);
+  }
+  .orbit-list .card-foot {
+    padding: 0;
+  }
+  .orbit-list .wire-credit {
+    flex-basis: 100%;
+  }
+  .orbit-list .wire-credit::before {
+    content: none;
+  }
+  .orbit-list .news-stat-value {
+    font-size: var(--fs-lg);
+  }
+  .orbit-list .news-stat {
+    padding: var(--s-1);
+    align-items: center;
+  }
+  .orbit-list .play span {
+    width: var(--s-6);
+    height: var(--s-6);
+  }
+  [data-orbit-section='vlogs'] .orbit-list > a.card,
+  [data-orbit-section='projects'] .orbit-list > a.card,
+  [data-orbit-section='blog'] .orbit-list:not([data-filtered]) > a.card:first-child,
+  [data-orbit-section='news'] .orbit-list:not([data-filtered]) > a.card:first-child {
+    grid-template-columns: 1fr;
+    --lead-display: block;
+    --lead-ratio: 16/9;
+    --lead-size: var(--fs-2xl);
+  }
+  .orbit-list .card .card-media {
+    aspect-ratio: var(--lead-ratio, 4/3);
+  }
+  .orbit-list .card .card-title.serif {
+    font-size: var(--lead-size, var(--fs-lg));
+  }
+  .orbit-list .card :is(.card-text, .duration, .news-stat-label) {
+    display: var(--lead-display, none);
+  }
+  .orbit-list .card .index-credit {
+    display: var(--lead-credit, none);
+  }
+  [data-orbit-section='blog'] .orbit-list:not([data-filtered]) > .card:first-child,
+  [data-orbit-section='vlogs'] .orbit-list > .card {
+    --lead-credit: flex;
+  }
+}

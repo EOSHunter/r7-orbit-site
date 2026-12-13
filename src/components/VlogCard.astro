@@ -3,6 +3,7 @@ import CardFoot from './CardFoot.astro';
 import CardMedia from './CardMedia.astro';
 import Icon from './Icon.astro';
 import PreviewBadge from './PreviewBadge.astro';
+import ArchiveCredit from './ArchiveCredit.astro';
 import { cardAttrs } from './cardAttrs';
 import type { VlogCardData } from '../lib/cards';
 import { plainTitle } from '../lib/text';
@@ -36,6 +37,8 @@ const minutes = parts.length === 3 ? parts[0] * 60 + parts[1] : parts[0];
     {post.preview && <PreviewBadge label={post.preview} />}
     <h3 class="card-title serif">{plainTitle(post.title)}</h3>
     <p class="card-text">{post.summary}</p>
-    <CardFoot date={post.date} minutes={minutes} />
+    <CardFoot date={post.date} minutes={minutes}>
+      {post.filterable && <ArchiveCredit slug={post.author} section="vlogs" />}
+    </CardFoot>
   </div>
 </a>

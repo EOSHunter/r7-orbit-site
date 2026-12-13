@@ -11,6 +11,9 @@ import { site } from '../../data/site';
 import { KINDS, countLabel } from '../../lib/listing';
 import { toCards } from '../../lib/post-cards';
 
+import { usesOrbitLayout } from '../../lib/orbit-layout';
+import '../../styles/orbit-archive.css';
+
 export async function getStaticPaths() {
   const posts = await getAllPosts();
   return tagsWithPages(posts).map((tag) => ({ params: { tag }, props: { posts: postsWithTag(posts, tag) } }));
@@ -75,7 +78,7 @@ const groups = KINDS.map((info) => ({
           </span>
           <span class="t-meta">{countLabel(group.length, info.nounOne, info.noun)}</span>
         </h2>
-        <div class="grid-cards">
+        <div class={usesOrbitLayout(Astro.url.pathname) ? 'orbit-list' : 'grid-cards'}>
           {group.map((post) => <PostCard {post} />)}
         </div>
       </section>

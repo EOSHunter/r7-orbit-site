@@ -1,0 +1,27 @@
+---
+// The whole story is a link, so this credit has no second link inside it.
+import { DEFAULT_AUTHOR, isAgent } from '../lib/authors';
+import { getAuthorMap } from '../lib/authors-queries';
+import { usesOrbitLayout } from '../lib/orbit-layout';
+import AuthorAvatar from './AuthorAvatar.astro';
+import AgentChip from './AgentChip.astro';
+
+interface Props {
+  slug?: string;
+  section: 'blog' | 'vlogs';
+}
+const { slug, section } = Astro.props;
+const path = Astro.url.pathname;
+const author =
+  usesOrbitLayout(path) && path.startsWith(`/${section}/`)
+    ? (await getAuthorMap()).get(slug ?? DEFAULT_AUTHOR)
+    : undefined;
+---
+
+{author && (
+  <span class="index-credit">
+    <AuthorAvatar {author} lazy />
+    {author.name}
+    {isAgent(author) && <AgentChip />}
+  </span>
+)}

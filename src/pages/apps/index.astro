@@ -10,12 +10,24 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { site } from '../../data/site';
 import { getApps } from '../../lib/content-queries';
 import { toAppCards } from '../../lib/app-cards';
+import { motionOf } from '../../lib/post-cards';
+import { usesOrbitLayout } from '../../lib/orbit-layout';
 import { APPS_LABEL, APPS_PATH, appsPageLd } from '../../lib/apps';
 import { headTitleFor, jsonLdString } from '../../lib/seo';
 import { appsCopy, loadSitePage } from '../../lib/site-pages-queries';
 import { titleParts } from '../../lib/text';
+import '../../styles/orbit-media.css';
 
 const apps = await getApps();
+const cards = toAppCards(apps);
+// Keep the Studio artwork's own hover clip on the apps hub.
+if (usesOrbitLayout(Astro.url.pathname)) {
+  apps.forEach((project, index) => {
+    const { coverMotion } = project.data as { coverMotion?: string };
+    const { cover } = cards[index];
+    if (cover && coverMotion) cover.motion = motionOf(coverMotion, project.id);
+  });
+}
 const entry = await loadSitePage('apps');
 const { title, seoTitle, description, introSections, outroSections } = entry.data;
 const copy = appsCopy(entry);
@@ -33,14 +45,14 @@ const copy = appsCopy(entry);
       <p class="t-lead">{entry.text('lead')}</p>
     </header>
 
-    {introSections.length === 0 && <AppsSection apps={toAppCards(apps)} {copy} />}
+    {introSections.length === 0 && <AppsSection apps={cards} {copy} />}
   </div>
   {
     introSections.length > 0 && (
       <>
         <Sections sections={introSections} source="apps.md (introSections)" />
         <div class="container wide">
-          <AppsSection apps={toAppCards(apps)} {copy} />
+          <AppsSection apps={cards} {copy} />
         </div>
       </>
     )

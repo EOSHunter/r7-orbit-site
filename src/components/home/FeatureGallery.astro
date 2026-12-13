@@ -1,0 +1,248 @@
+---
+import Icon from '../Icon.astro';
+import { publicSrcset } from '../../lib/media-srcset';
+
+interface Props {
+  shots: { src: string; alt: string; caption: string }[];
+  title: string;
+}
+
+const { shots, title } = Astro.props;
+const frames = await Promise.all(shots.map(async (shot) => ({ ...shot, srcset: await publicSrcset(shot.src) })));
+const first = frames[0];
+---
+
+<div class="feature-gallery" data-feature-gallery>
+  <figure>
+    <a class="frame" href={first.src} aria-label={`Enlarge ${first.alt}`}>
+      {frames.map(({ src, alt, caption, srcset }, i) => (
+        <img
+          {src}
+          {alt}
+          {srcset}
+          sizes={srcset && '(min-width: 900px) 58vw, 92vw'}
+          data-caption={caption}
+          width="1200"
+          height="630"
+          loading="lazy"
+          hidden={i !== 0}
+        />
+      ))}
+      <span class="expand">
+        <Icon name="expand" />
+      </span>
+    </a>
+    <figcaption>
+      <span class="legend" aria-live="polite" aria-atomic="true">
+        <span class="t-meta">
+          <span class="text-brass" data-number>
+            01
+          </span>{' '}
+          / {String(shots.length).padStart(2, '0')}
+        </span>
+        <span data-caption-text>{first.caption}</span>
+      </span>
+      <span class="controls" hidden>
+        <button type="button" aria-label="Previous screenshot" data-prev>
+          <Icon name="arrow" class="flip" />
+        </button>
+        <button type="button" aria-label="Next screenshot" data-next>
+          <Icon name="arrow" />
+        </button>
+      </span>
+    </figcaption>
+  </figure>
+  <dialog class="lightbox" aria-label={`${title} screenshots`}>
+    <div class="lightbox-bar">
+      <span class="t-small" data-caption-text aria-live="polite"></span>
+      <form method="dialog">
+        <button class="btn sm quiet">
+          <Icon name="close" small />
+          Close
+        </button>
+      </form>
+    </div>
+    <div class="zoom-stage"></div>
+    {shots.length > 1 && (
+      <div class="lightbox-nav">
+        <button type="button" class="btn sm" data-prev>
+          <Icon name="arrow" small class="flip" />
+          Previous
+        </button>
+        <button type="button" class="btn sm" data-next>
+          Next
+          <Icon name="arrow" small />
+        </button>
+      </div>
+    )}
+  </dialog>
+</div>
+
+<script>
+  for (const gallery of document.querySelectorAll<HTMLElement>('[data-feature-gallery]')) {
+    const link = gallery.querySelector<HTMLAnchorElement>('.frame')!;
+    const pictures = link.querySelectorAll('img');
+    const dialog = gallery.querySelector('dialog')!;
+    const stage = dialog.querySelector('.zoom-stage')!;
+    const captions = gallery.querySelectorAll('[data-caption-text]');
+    let index = 0;
+
+    function show(at: number) {
+      pictures[index].hidden = true;
+      index = (at + pictures.length) % pictures.length;
+      const picture = pictures[index];
+      picture.hidden = false;
+      link.href = picture.src;
+      link.setAttribute('aria-label', `Enlarge ${picture.alt}`);
+      gallery.querySelector('[data-number]')!.textContent = String(index + 1).padStart(2, '0');
+      captions.forEach((caption) => (caption.textContent = picture.dataset.caption ?? ''));
+      if (dialog.open) {
+        const large = new Image();
+        large.alt = picture.alt;
+        large.src = picture.src;
+        stage.replaceChildren(large);
+      }
+    }
+
+    link.setAttribute('aria-haspopup', 'dialog');
+    link.addEventListener('click', (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      dialog.showModal();
+      show(index);
+    });
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    if (pictures.length < 2) continue;
+    gallery.querySelector<HTMLElement>('.controls')!.hidden = false;
+    gallery
+      .querySelectorAll('[data-prev]')
+      .forEach((button) => button.addEventListener('click', () => show(index - 1)));
+    gallery
+      .querySelectorAll('[data-next]')
+      .forEach((button) => button.addEventListener('click', () => show(index + 1)));
+    gallery.addEventListener('keydown', (event) => {
+      if (event.altKey || event.metaKey || event.ctrlKey) return;
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      show(index + (event.key === 'ArrowLeft' ? -1 : 1));
+    });
+    let start: Touch | undefined;
+    gallery.addEventListener(
+      'touchstart',
+      (event) => {
+        start = event.touches.length === 1 ? event.touches[0] : undefined;
+      },
+      { passive: true },
+    );
+    gallery.addEventListener('touchend', (event) => {
+      if (!start) return;
+      const end = event.changedTouches[0];
+      const dx = end.clientX - start.clientX;
+      if (Math.abs(dx) > Math.max(48, 2 * Math.abs(end.clientY - start.clientY))) {
+        if (event.cancelable) event.preventDefault();
+        show(index + Math.sign(-dx));
+      }
+      start = undefined;
+    });
+  }
+</script>
+
+<style>
+  .feature-gallery {
+    min-width: 0;
+  }
+  figure {
+    margin: 0;
+  }
+  .frame {
+    display: block;
+    position: relative;
+    aspect-ratio: 1200 / 630;
+    border-radius: var(--r-sm);
+    background: var(--surface-1);
+    cursor: zoom-in;
+    touch-action: pan-y pinch-zoom;
+  }
+  .frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+  }
+  .expand {
+    position: absolute;
+    bottom: var(--s-3);
+    right: var(--s-3);
+    padding: var(--s-2);
+    background: var(--scrim);
+    color: var(--on-scrim);
+    border-radius: var(--r-sm);
+    opacity: 0;
+    transition: opacity var(--dur-fast) var(--ease);
+  }
+  .frame:is(:hover, :focus-visible) .expand {
+    opacity: 1;
+  }
+  figcaption,
+  .legend,
+  .controls {
+    display: flex;
+    align-items: center;
+  }
+  figcaption {
+    justify-content: space-between;
+    min-height: var(--s-7);
+    gap: var(--s-2);
+    font-size: var(--fs-sm);
+  }
+  .legend {
+    gap: var(--s-3);
+  }
+  .t-meta {
+    white-space: nowrap;
+  }
+  .t-meta::after {
+    content: '';
+    display: inline-block;
+    vertical-align: middle;
+    width: var(--s-5);
+    border-top: var(--bw) solid var(--line-strong);
+    margin-left: var(--s-3);
+  }
+  .controls {
+    margin-inline-end: calc(-1 * var(--s-3));
+  }
+  .controls button {
+    display: grid;
+    place-items: center;
+    width: var(--s-7);
+    height: var(--s-7);
+    padding: 0;
+    background: transparent;
+    border: 0;
+    color: var(--text);
+    transition: color var(--dur-fast) var(--ease);
+  }
+  .controls button:hover {
+    color: var(--brass-bright);
+  }
+  .controls :global(.ico) {
+    width: var(--s-5);
+    height: var(--s-5);
+    stroke-width: 1;
+  }
+  @media (max-width: 639px) {
+    .frame {
+      aspect-ratio: 16 / 10;
+    }
+    .legend {
+      gap: var(--s-2);
+    }
+    .t-meta::after {
+      width: var(--s-3);
+      margin-left: var(--s-2);
+    }
+  }
+</style>

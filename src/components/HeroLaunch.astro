@@ -1,17 +1,21 @@
 ---
-// The home page hero's picture (wide screens), three layers: R7 Orbit Studio's ring (src/assets/home/hero-launch.jpg, from
+// The home page hero's picture, three layers: R7 Orbit Studio's ring (src/assets/home/hero-launch.jpg, from
 // authored/home-hero/layout.py), the moving layer (/media/home/hero-launch.svg, src/lib/hero-launch.ts: agents launch from the
 // hub to the five projects, then the projects travel round the ring for as long as the page is open), and the R7 mark over the
-// hub. No JavaScript. Both pictures come through <picture> sources for wide screens only, so a phone fetches nothing large
-// (a 1px placeholder). Under reduced motion the picture is the still layer (/media/home/hero-launch-still.svg). Decorative: the headline says what the page is.
+// hub. Under reduced motion the picture is the still layer (/media/home/hero-launch-still.svg).
 import { getImage } from 'astro:assets';
 import art from '../assets/home/hero-launch.jpg';
 import data from '../data/home-hero.json';
 
 const [W, H] = data.canvas;
 const [hx, hy] = data.hub;
-const WIDE = '(min-width: 900px)';
-const sizes = '(min-width: 1480px) 640px, (min-width: 900px) 46vw, 1px';
+// The compact version also shows the project illustration on a phone.
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+const WIDE = compact ? 'screen' : '(min-width: 900px)';
+const sizes = compact
+  ? '(min-width: 1480px) 720px, (min-width: 900px) 54vw, min(92vw, 460px)'
+  : '(min-width: 1480px) 640px, (min-width: 900px) 46vw, 1px';
 // WebP only: the art's grain makes AVIF larger than WebP here (measured 2026-11-07: 292 kB against 224 kB at 1280px).
 const webp = await Promise.all([640, 960, 1280].map((width) => getImage({ src: art, width, format: 'webp', quality: 72 })));
 const srcset = webp.map((img, i) => `${img.src} ${[640, 960, 1280][i]}w`).join(', ');

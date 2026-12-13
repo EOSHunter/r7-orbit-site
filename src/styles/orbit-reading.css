@@ -1,0 +1,254 @@
+/* Each spread has one zoomable, credited picture. No headline is set over it. */
+html.orbit-edition .reading-front {
+  border-bottom: var(--bw) solid var(--line-strong);
+}
+html.orbit-edition .reading-front .breadcrumb {
+  padding-top: var(--s-5);
+  font-size: var(--fs-xs);
+}
+html.orbit-edition .reading-front .breadcrumb ol {
+  flex-wrap: nowrap;
+}
+html.orbit-edition .reading-front .breadcrumb li {
+  flex-shrink: 0;
+}
+html.orbit-edition .reading-front .breadcrumb [aria-current] {
+  display: block;
+  flex-shrink: 1;
+  max-width: none;
+}
+html.orbit-edition .reading-front .breadcrumb [aria-current]::before {
+  margin-right: var(--s-2);
+}
+html.orbit-edition .reading-front .post-head {
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: var(--s-6);
+  overflow-wrap: anywhere;
+}
+html.orbit-edition .reading-front .eyebrow {
+  align-self: end;
+  color: var(--text-2);
+  letter-spacing: var(--tracking-wide);
+}
+html.orbit-edition .reading-front .kind {
+  color: var(--brass);
+  letter-spacing: var(--tracking-wider);
+}
+html.orbit-edition .reading-front .kind::before {
+  content: none;
+}
+html.orbit-edition .reading-front h1 {
+  max-width: 32ch;
+}
+html.orbit-edition .reading-front .t-lead {
+  font-size: var(--fs-base);
+  line-height: var(--lh-prose);
+}
+html.orbit-edition .reading-front .byline {
+  align-self: start;
+  padding: 0;
+  border: 0;
+  gap: var(--s-3) var(--s-4);
+}
+html.orbit-edition .reading-front :is(.author-sub, .meta-item) {
+  color: var(--text-2);
+  letter-spacing: var(--tracking-normal);
+}
+html.orbit-edition .reading-front :is(.reading-art, .news-hero, .news-banner) {
+  align-self: center;
+  margin: 0;
+}
+html.orbit-edition .reading-front :is(.toc-picture-open, .card-media, .news-hero img, .news-banner) {
+  border: 0;
+  border-radius: var(--r-sm);
+  box-shadow: none;
+}
+html.orbit-edition .reading-front .news-banner {
+  aspect-ratio: 16 / 9;
+}
+html.orbit-edition .reading-front figcaption {
+  margin-top: var(--s-2);
+  font: var(--fs-xs)/var(--lh-ui) var(--font-mono);
+  letter-spacing: var(--tracking-normal);
+  text-transform: none;
+  text-align: end;
+  color: var(--text-2);
+}
+html.orbit-edition .reading-front figcaption a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--line-brass);
+  text-underline-offset: 0.2em;
+}
+html.orbit-edition .reading-front figcaption a:hover {
+  color: var(--brass-bright);
+}
+html.orbit-edition .reading-front :is(.learn-facts, .learn-stale, .how-made) {
+  grid-column: 1 / -1;
+}
+html.orbit-edition .reading-front .learn-facts {
+  margin-top: var(--s-3);
+  padding-top: var(--s-5);
+  border-top: var(--bw) solid var(--line);
+  justify-content: space-between;
+}
+html.orbit-edition .reading-front .learn-facts dt {
+  color: var(--brass);
+}
+
+/* Short pieces stay centered. Long reads have a sticky index, news has a source in the same margin. */
+html.orbit-edition .reading-body {
+  width: min(var(--edition-width), var(--w-content));
+  padding-top: var(--s-6);
+  font-size: var(--fs-base);
+  overflow-wrap: anywhere;
+}
+html.orbit-edition .reading-body .post-layout {
+  grid-template-columns: minmax(0, var(--w-prose));
+  justify-content: center;
+}
+html.orbit-edition .reading-body .post-main {
+  gap: var(--s-6);
+}
+html.orbit-edition .reading-body :is(.toc-inline, .source-box, .series) {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  padding: 0;
+}
+html.orbit-edition .reading-body :is(.toc-inline, .source-box) {
+  border-bottom: var(--bw) solid var(--line);
+  padding-bottom: var(--s-5);
+}
+html.orbit-edition .reading-body .toc-inline :is(summary, nav) {
+  padding: 0;
+}
+html.orbit-edition .reading-body .toc-inline summary {
+  line-height: var(--s-6);
+  color: var(--brass);
+}
+html.orbit-edition .reading-body :is(.source-box, .toc, .learn-sources, .series) .eyebrow {
+  color: var(--brass);
+}
+html.orbit-edition .reading-body .source-link a {
+  color: var(--text);
+  font-size: var(--fs-md);
+}
+html.orbit-edition .reading-body .source-link .ico {
+  color: var(--brass);
+}
+html.orbit-edition .reading-body .source-link a:hover {
+  color: var(--brass-bright);
+}
+html.orbit-edition .reading-body .learn-needs {
+  margin-bottom: 0;
+  gap: var(--s-4);
+}
+html.orbit-edition .reading-body .learn-needs ul {
+  font-size: var(--fs-md);
+}
+html.orbit-edition .reading-body .learn-needs li::marker {
+  color: var(--brass);
+}
+html.orbit-edition .reading-body :is(.learn-sources, .series) {
+  margin-top: var(--s-4);
+  border-top: var(--bw) solid var(--line-strong);
+  padding-top: var(--s-6);
+}
+html.orbit-edition .reading-body .series-name {
+  font-size: var(--fs-2xl);
+}
+html.orbit-edition .reading-body .series li {
+  padding-block: var(--s-2);
+  font-size: var(--fs-md);
+}
+html.orbit-edition .reading-body .series li + li {
+  border-top: var(--bw) solid var(--line);
+}
+html.orbit-edition .reading-body .series li a:hover {
+  color: var(--text);
+}
+html.orbit-edition .reading-body .series li:has([aria-current])::marker {
+  color: var(--brass-bright);
+}
+html.orbit-edition .reading-body .prose > h2:first-child {
+  margin-top: 0;
+}
+html.orbit-edition .reading-body .prose > figure {
+  border: 0;
+  background: transparent;
+  border-radius: var(--r-sm);
+}
+html.orbit-edition .reading-body .prose > figure > figcaption {
+  padding-inline: 0;
+  color: var(--text-2);
+}
+html.orbit-edition .reading-body .tags {
+  --cluster: var(--s-2);
+}
+
+@media (min-width: 900px) {
+  html.orbit-edition .reading-front .post-head {
+    padding-block: var(--s-7);
+  }
+  html.orbit-edition .reading-front .post-head:has(> :is(figure, .news-banner)) {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto 1fr;
+    column-gap: var(--s-7);
+  }
+  html.orbit-edition .reading-front .post-head > :is(figure, .news-banner) {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+  }
+  html.orbit-edition .reading-front .learn-facts {
+    margin-top: var(--s-5);
+  }
+  html.orbit-edition .reading-body {
+    padding-top: var(--s-7);
+  }
+  html.orbit-edition .reading-body .post-layout:has(.toc, .source-box:not(.learn-needs)) {
+    grid-template-columns: minmax(0, var(--w-prose)) minmax(var(--toc-w), var(--toc-w-picture));
+    gap: var(--s-7);
+    justify-content: space-between;
+  }
+  html.orbit-edition .reading-body .post-main:has(.source-box:not(.learn-needs)) {
+    display: contents;
+  }
+  html.orbit-edition .reading-body .post-main > :is(article, .tags, .share) {
+    grid-column: 1;
+  }
+  html.orbit-edition .reading-body .source-box:not(.learn-needs) {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+  }
+  html.orbit-edition .reading-body .toc-inline {
+    display: none;
+  }
+  html.orbit-edition .reading-body .toc {
+    display: block;
+    position: sticky;
+    align-self: start;
+    top: calc(var(--header-h) + var(--s-6));
+    max-height: calc(100dvh - var(--header-h) - var(--s-8));
+    overflow: auto;
+    padding: var(--s-1);
+  }
+  html.orbit-edition .reading-body .toc a {
+    color: var(--text-2);
+  }
+  html.orbit-edition .reading-body .toc a:hover {
+    color: var(--text);
+  }
+  html.orbit-edition .reading-body .toc a[aria-current] {
+    color: var(--brass-bright);
+  }
+}
+@media (min-width: 1200px) {
+  html.orbit-edition .reading-front .post-head {
+    row-gap: var(--s-5);
+  }
+  html.orbit-edition .reading-front .learn-facts {
+    margin-bottom: calc(-1 * var(--s-5));
+  }
+}

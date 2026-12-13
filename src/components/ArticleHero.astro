@@ -12,13 +12,19 @@ interface Props {
   credit?: string;
   /** Where the name links: the agent's author page, or About for the site's owner. */
   creditHref?: string;
+  /** Orbit draws its credited artwork in the slot beside the headline. */
+  spread?: boolean;
 }
 
-const { image, alt = '', credit, creditHref } = Astro.props;
+const { image, alt = '', credit, creditHref, spread } = Astro.props;
 ---
 
 {
-  image ? (
+  spread ? (
+    <div class="container wide reading-front">
+      <slot />
+    </div>
+  ) : image ? (
     <div class="article-hero">
       <Picture
         class="article-hero-img"

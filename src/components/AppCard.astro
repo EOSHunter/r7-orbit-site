@@ -3,6 +3,7 @@
 // (Play for a game, Open for an app) and a Details link. Not one big link like PostCard, because it carries two actions. The type
 // is told by a chip with its icon and label (src/lib/app-types.ts), never by colour.
 import Icon from './Icon.astro';
+import CardMedia from './CardMedia.astro';
 import MediaPlaceholder from './MediaPlaceholder.astro';
 import PreviewBadge from './PreviewBadge.astro';
 import type { AppCardData } from '../lib/cards';
@@ -24,26 +25,30 @@ const Heading = `h${level}` as 'h2' | 'h3';
 const title = plainTitle(app.title);
 const { play } = app;
 const type = APP_TYPES[app.type];
-const srcset = await publicSrcset(app.cover?.src);
+const srcset = app.cover?.motion ? undefined : await publicSrcset(app.cover?.src);
 ---
 
 <article class="card app-card">
-  <div class="card-media">
-    {app.cover ? (
-      <img
-        src={app.cover.src}
-        srcset={srcset}
-        sizes={srcset && SIZES.card}
-        alt={app.cover.alt}
-        width={app.cover.width}
-        height={app.cover.height}
-        loading={eager ? 'eager' : 'lazy'}
-        decoding="async"
-      />
-    ) : (
-      <MediaPlaceholder />
-    )}
-  </div>
+  {app.cover?.motion ? (
+    <CardMedia cover={app.cover} priority={eager} />
+  ) : (
+    <div class="card-media">
+      {app.cover ? (
+        <img
+          src={app.cover.src}
+          srcset={srcset}
+          sizes={srcset && SIZES.card}
+          alt={app.cover.alt}
+          width={app.cover.width}
+          height={app.cover.height}
+          loading={eager ? 'eager' : 'lazy'}
+          decoding="async"
+        />
+      ) : (
+        <MediaPlaceholder />
+      )}
+    </div>
+  )}
   <div class="card-body">
     <div class="cluster">
       <span class="chip app-type" data-app-type={app.type}><Icon name={type.icon} small />{type.label}</span>

@@ -14,6 +14,7 @@ import { toCard } from '../../lib/post-cards';
 import { headTitleFor } from '../../lib/seo';
 import { loadSitePage } from '../../lib/site-pages-queries';
 import { titleParts } from '../../lib/text';
+import '../../styles/orbit-hubs.css';
 
 // The schema's inferred types lose the `learn` fields (content.config.ts builds each schema from a loose shape): they are LearnFields.
 const posts = (await getLearn()) as (SitePost<'learn'> & LearnPost)[];

@@ -1,0 +1,320 @@
+/* Projects, repositories and videos share the same reading measure and facts column.
+   The game and its controls line up with the write-up and facts underneath. */
+html.orbit-edition .orbit-detail {
+  --media-gap: var(--s-6);
+  width: var(--edition-width);
+}
+html.orbit-edition .orbit-detail > :is(.project-head, .repo-head, .post-head) {
+  gap: var(--s-4);
+  padding-block: var(--media-gap);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+html.orbit-edition .orbit-detail .kind,
+html.orbit-edition .orbit-detail .facts > .eyebrow,
+html.orbit-edition .orbit-detail .play-controls > .eyebrow {
+  color: var(--brass);
+}
+html.orbit-edition .orbit-detail .kind::before {
+  display: none;
+}
+html.orbit-edition .orbit-detail .t-lead {
+  font-size: var(--fs-base);
+  line-height: var(--lh-prose);
+  max-width: 48ch;
+}
+html.orbit-edition .orbit-detail .repo-name .owner {
+  color: var(--brass);
+  font-size: var(--fs-md);
+  display: block;
+  margin-bottom: var(--s-2);
+}
+html.orbit-edition .orbit-detail .project-head h1,
+html.orbit-edition .app-card .card-title {
+  font-variant-numeric: lining-nums;
+}
+html.orbit-edition .orbit-detail .meta-row {
+  gap: var(--s-3) var(--s-5);
+  color: var(--text-2);
+}
+html.orbit-edition .orbit-detail .meta-row li:first-child {
+  flex-basis: 100%;
+}
+html.orbit-edition .orbit-detail :is(.meta-row, .facts, .play-platforms) .chip:not(.ai-written),
+html.orbit-edition .app-card :is(.app-type, .app-platforms li) {
+  border: 0;
+  padding: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+html.orbit-edition .orbit-detail :is(.meta-row, .facts, .play-platforms) .chip + .chip::before,
+html.orbit-edition .app-card .app-platforms li + li::before {
+  content: '/';
+  color: var(--brass-dim);
+}
+html.orbit-edition .orbit-detail > .split {
+  padding-block: var(--media-gap) var(--s-8);
+  margin-top: var(--media-gap);
+  border-top: var(--edition-rule);
+}
+html.orbit-edition .orbit-detail .facts,
+html.orbit-edition .orbit-detail .gallery figure,
+html.orbit-edition .orbit-detail .readme,
+html.orbit-edition .orbit-detail .disclosure,
+html.orbit-edition .orbit-detail .chapters {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+html.orbit-edition .orbit-detail .facts > .eyebrow {
+  margin-bottom: var(--s-4);
+}
+html.orbit-edition .orbit-detail .facts dl > div {
+  grid-template-columns: 32% minmax(0, 1fr);
+  border-top: var(--bw) solid var(--line);
+  overflow-wrap: anywhere;
+}
+html.orbit-edition .orbit-detail .facts dd a {
+  max-width: 100%;
+}
+html.orbit-edition .orbit-detail :is(.readme-bar, .readme-body, .disclosure summary, .disclosure .inner, .chapters a) {
+  padding-inline: 0;
+}
+html.orbit-edition .orbit-detail .disclosure {
+  border-block: var(--edition-rule);
+}
+html.orbit-edition .orbit-detail .chapters time {
+  color: var(--brass);
+}
+html.orbit-edition .orbit-detail .chapters a:focus-visible {
+  outline-offset: calc(-1 * var(--s-1));
+}
+html.orbit-edition .orbit-detail .gallery .media,
+html.orbit-edition .orbit-detail > .media,
+html.orbit-edition .orbit-detail .play-stage,
+html.orbit-edition .orbit-detail .player {
+  width: 100%;
+  border-radius: var(--r-sm);
+}
+html.orbit-edition .orbit-detail .gallery figcaption {
+  padding: var(--s-2) 0 0;
+  color: var(--text-2);
+  border: 0;
+}
+
+/* A single Play action on the game itself. Keep the illustration's centre clear. */
+html.orbit-edition .orbit-detail #play .play-stage {
+  place-items: end start;
+}
+html.orbit-edition .orbit-detail #play .play-start {
+  margin: var(--s-4);
+  min-height: calc(var(--s-6) + var(--s-2));
+}
+html.orbit-edition .orbit-detail #play .play-controls {
+  max-width: none;
+}
+html.orbit-edition .orbit-detail #play .play-controls dl > div {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+}
+html.orbit-edition .orbit-detail #play kbd {
+  overflow-wrap: anywhere;
+}
+html.orbit-edition .orbit-detail #play .play-controls dl {
+  margin-top: var(--s-4);
+}
+html.orbit-edition .orbit-detail #play .play-note {
+  font-size: var(--fs-md);
+  text-wrap: pretty;
+}
+html.orbit-edition .orbit-detail .post-head h1 em ~ em {
+  color: inherit;
+  font-style: normal;
+}
+@media (min-width: 640px) {
+  html.orbit-edition .orbit-detail .gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html.orbit-edition .orbit-detail .gallery figure:first-child:nth-last-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 900px) {
+  html.orbit-edition .orbit-detail {
+    --media-gap: var(--s-7);
+    --media-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+  }
+  html.orbit-edition .orbit-detail > .split:has(> aside),
+  html.orbit-edition .orbit-detail #play .play-section:has(.play-stage, .play-controls) {
+    display: grid;
+    grid-template-columns: var(--media-columns);
+    column-gap: var(--media-gap);
+    align-items: start;
+  }
+  html.orbit-edition .orbit-detail #play .play-section > :not(.play-controls) {
+    grid-column: 1;
+  }
+  html.orbit-edition .orbit-detail #play .play-controls {
+    grid-column: 2;
+    grid-row: 1 / span 6;
+    margin-top: 0;
+  }
+  html.orbit-edition .orbit-detail #play .play-section:has(.play-controls) {
+    grid-template-rows: repeat(5, auto) 1fr;
+  }
+  html.orbit-edition .project-with-cover #play .play-section:has(.play-controls) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    padding-top: var(--s-6);
+    border-top: var(--edition-rule);
+  }
+  html.orbit-edition .project-with-cover #play .play-note {
+    margin-top: 0;
+  }
+  html.orbit-edition .project-with-cover #play .play-controls dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--s-5);
+  }
+  html.orbit-edition .project-with-cover #play .play-controls dl > div {
+    grid-template-columns: 1fr;
+    align-content: start;
+    gap: var(--s-2);
+  }
+  /* Games and repos introduce the project beside the description. */
+  html.orbit-edition .orbit-detail:not(.project-with-cover) > :is(.project-head, .repo-head) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--media-gap);
+    align-items: center;
+  }
+  html.orbit-edition .orbit-detail :is(.project-head, .repo-head) > * {
+    grid-column: 1;
+  }
+  html.orbit-edition .orbit-detail:not(.project-with-cover) > :is(.project-head, .repo-head) .t-lead {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+  }
+  html.orbit-edition .orbit-detail > .repo-head .actions {
+    grid-column: 2;
+  }
+  /* Standalone projects and video pages give the artwork or player the larger half. */
+  html.orbit-edition :is(.project-with-cover, .orbit-detail:has(> .post-head)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    gap: var(--media-gap);
+    align-items: center;
+  }
+  html.orbit-edition .orbit-detail > :is(.breadcrumb, .split, #play) {
+    grid-column: 1 / -1;
+  }
+  html.orbit-edition :is(.project-with-cover, .orbit-detail:has(> .post-head)) > .split {
+    margin-top: 0;
+  }
+  html.orbit-edition .project-with-cover > .project-head,
+  html.orbit-edition .orbit-detail > .post-head {
+    padding-block: 0;
+  }
+  html.orbit-edition .orbit-detail .post-head h1 {
+    font-size: var(--fs-3xl);
+  }
+}
+@media (min-width: 1200px) {
+  html.orbit-edition .orbit-detail {
+    --media-gap: var(--s-8);
+  }
+  html.orbit-edition .orbit-detail .post-head h1 {
+    font-size: clamp(var(--fs-3xl), 4.1vw, var(--fs-4xl));
+  }
+  html.orbit-edition .orbit-detail > .repo-head .repo-name {
+    font-size: var(--fs-3xl);
+  }
+}
+
+/* Apps. The first visible app gets the same image-led layout as the home feature.
+   Subsequent entries share the same baseline for their two actions. */
+html.orbit-edition .app-grid {
+  gap: var(--s-7) var(--s-6);
+}
+html.orbit-edition [data-more-apps] > .container {
+  width: var(--edition-width);
+}
+html.orbit-edition .app-card {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+html.orbit-edition .app-card .card-body {
+  padding: var(--s-4) 0 0;
+}
+html.orbit-edition .app-card .card-media {
+  width: 100%;
+  border: 0;
+  border-radius: var(--r-sm);
+}
+html.orbit-edition .app-card .card-text {
+  display: block;
+  text-wrap: pretty;
+}
+html.orbit-edition .app-card .card-title {
+  font-size: var(--fs-2xl);
+  line-height: var(--lh-tight);
+}
+html.orbit-edition .app-card .app-type,
+html.orbit-edition .app-card .app-type .ico {
+  color: var(--brass);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+}
+html.orbit-edition .app-card .app-platforms {
+  margin-top: auto;
+}
+html.orbit-edition .app-card .app-actions {
+  margin-top: 0;
+  padding-top: var(--s-2);
+  gap: var(--s-5);
+}
+html.orbit-edition .app-card .app-actions .btn:not(.solid) {
+  border: 0;
+  padding-inline: 0;
+  text-decoration: underline;
+  text-underline-offset: var(--s-1);
+  text-decoration-color: var(--line-brass);
+}
+html.orbit-edition .app-card .btn.solid:not(:hover) {
+  color: var(--text);
+  background: none;
+  border-color: var(--line-brass);
+}
+html.orbit-edition [data-apps-hub] .app-grid > li:nth-child(1 of [data-type]:not([hidden])) {
+  grid-column: 1 / -1;
+  padding-block: var(--s-6);
+  border-block: var(--bw) solid var(--line-strong);
+}
+html.orbit-edition [data-apps-hub] li:nth-child(1 of [data-type]:not([hidden])) .card-title {
+  font-size: var(--fs-4xl);
+}
+html.orbit-edition [data-apps-hub] li:nth-child(1 of [data-type]:not([hidden])) .btn.solid:not(:hover) {
+  background: var(--brass);
+  color: var(--on-brass);
+}
+html.orbit-edition [data-apps-hub] li:nth-child(1 of [data-type]:not([hidden])) .app-actions .btn {
+  min-height: calc(var(--s-6) + var(--s-3));
+  font-size: var(--fs-md);
+}
+@media (min-width: 900px) {
+  html.orbit-edition [data-apps-hub] .app-grid > li:nth-child(1 of [data-type]:not([hidden])) .app-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--s-7);
+  }
+  html.orbit-edition [data-apps-hub] li:nth-child(1 of [data-type]:not([hidden])) .card-body {
+    gap: var(--s-4);
+    padding: 0;
+  }
+  html.orbit-edition [data-apps-hub] li:nth-child(1 of [data-type]:not([hidden])) .card-text {
+    font-size: var(--fs-base);
+    line-height: var(--lh-prose);
+    max-width: 42ch;
+  }
+}

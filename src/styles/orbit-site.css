@@ -1,0 +1,400 @@
+/* Shared public frame for Orbit. The CMS and styleguide keep their own frames. */
+html.orbit-edition {
+  --header-h: calc(var(--s-7) + var(--s-1));
+  --edition-width: min(100% - 2 * var(--gutter), var(--w-wide));
+  --edition-gap: var(--s-6);
+  --edition-rule: var(--bw) solid var(--line-strong);
+  --edition-divider: var(--bw) solid var(--line);
+}
+@media (min-width: 1000px) {
+  html.orbit-edition {
+    --edition-width: min(100% - 2 * var(--s-8), var(--w-wide));
+    --edition-gap: var(--s-8);
+  }
+}
+.orbit-edition .container.wide {
+  width: var(--edition-width);
+}
+.orbit-edition .site-nav a,
+.orbit-edition .search-pill {
+  color: var(--text-2);
+}
+.orbit-edition .search-pill {
+  border-color: transparent;
+}
+.orbit-edition .site-nav a:is(:hover, [aria-current]) {
+  color: var(--text);
+}
+.orbit-edition .search-pill:is(:focus-visible, :hover) {
+  color: var(--brass-bright);
+}
+@media (max-width: 359px) {
+  .orbit-edition .site-header :is(.bar, .wordmark) {
+    gap: var(--s-2);
+  }
+  .orbit-edition .header-play {
+    padding-inline: var(--s-2);
+  }
+}
+
+/* Give the opening headline and its introduction separate measures. */
+.orbit-edition main > .container > .page-head:not(.author-head) {
+  padding-block: var(--s-7);
+  gap: var(--s-4) var(--edition-gap);
+}
+.orbit-edition .page-head > h1 {
+  max-width: none;
+  overflow-wrap: anywhere;
+  line-height: var(--lh-tight);
+}
+.orbit-edition .page-head .t-lead {
+  font-size: var(--fs-base);
+  line-height: var(--lh-prose);
+  text-wrap: pretty;
+}
+@media (min-width: 900px) {
+  .orbit-edition main > .container > .page-head:not(.author-head) {
+    padding-block: var(--s-8) var(--s-7);
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    align-items: end;
+  }
+  .orbit-edition .page-head > .eyebrow {
+    grid-column: 1 / -1;
+  }
+  .orbit-edition .page-head > .t-lead {
+    margin-bottom: var(--s-1);
+  }
+  .orbit-edition .page-head:not(:has(.t-lead)) > h1 {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 639px) {
+  .orbit-edition main > .container > .page-head:not(.author-head) {
+    padding-block: var(--s-6);
+  }
+  .orbit-edition .page-head .t-lead {
+    font-size: var(--fs-md);
+  }
+}
+
+/* Let the links and newsletter finish the page on the same grid as the stories. */
+.orbit-edition .site-footer {
+  padding-block: var(--s-7) var(--s-5);
+  border-top: var(--edition-rule);
+  background: var(--surface-1);
+}
+.orbit-edition .footer-grid {
+  padding-top: 0;
+  gap: var(--s-7) var(--s-5);
+}
+.orbit-edition .footer-grid nav .eyebrow {
+  color: var(--brass);
+}
+.orbit-edition .footer-grid nav a {
+  min-height: var(--s-5);
+  font-size: var(--fs-md);
+}
+.orbit-edition .footer-brand .newsletter {
+  max-width: 44ch;
+}
+.orbit-edition .footer-brand .newsletter-title {
+  font: var(--fw-medium) var(--fs-xl)/var(--lh-snug) var(--font-display);
+}
+.orbit-edition .footer-legal,
+.orbit-edition .footer-legal a {
+  color: var(--text-2);
+}
+.orbit-edition .footer-legal a:hover {
+  color: var(--brass-bright);
+}
+@media (min-width: 900px) {
+  .orbit-edition .footer-grid {
+    grid-template-columns: 2.6fr 1fr 1fr 1fr;
+  }
+}
+@media (max-width: 639px) {
+  .orbit-edition .footer-grid {
+    row-gap: var(--s-6);
+  }
+  .orbit-edition .footer-grid nav {
+    gap: var(--s-3);
+  }
+  .orbit-edition .footer-grid nav:last-of-type {
+    grid-column: 1 / -1;
+  }
+  .orbit-edition .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}
+
+/* Author page and related stories. The team timeline on Home and About is unchanged. */
+.orbit-edition .author-head {
+  gap: var(--s-5) var(--s-7);
+  padding-block: var(--s-7);
+}
+.orbit-edition .author-head-body {
+  row-gap: var(--s-4);
+}
+.orbit-edition .author-head-body .t-lead {
+  max-width: var(--w-prose);
+}
+.orbit-edition .author-head > .avatar.lg {
+  width: var(--s-10);
+  height: var(--s-10);
+}
+.orbit-edition .author-head[data-author-kind='person'] > .avatar.lg {
+  width: min(100%, calc(var(--s-10) * 2));
+  height: auto;
+  aspect-ratio: 1;
+}
+.orbit-edition .author-images .card-body .card-text {
+  display: none;
+}
+.orbit-edition .author-images .card-media {
+  border-radius: var(--r-sm);
+}
+.orbit-edition .author-images .card-body .card-title.serif {
+  font-size: var(--fs-lg);
+}
+.orbit-edition .related {
+  padding-block: 0;
+  border: none;
+}
+.orbit-edition .related > .container {
+  width: var(--edition-width);
+  border-top: var(--edition-rule);
+  padding-block: var(--s-7) var(--s-8);
+}
+.orbit-edition .related .section-head {
+  margin-bottom: var(--s-5);
+}
+.orbit-edition .related .eyebrow {
+  display: none;
+}
+.orbit-edition .related .section-title {
+  font-weight: var(--fw-regular);
+}
+.orbit-edition .related .card-media {
+  border-radius: var(--r-sm);
+  box-shadow: none;
+}
+.orbit-edition .related .card-text {
+  display: none;
+}
+.orbit-edition .related .card-title.serif {
+  text-wrap: pretty;
+}
+@media (min-width: 900px) {
+  .orbit-edition .related .grid-cards > .card .card-title.serif {
+    font-size: var(--fs-2xl);
+  }
+}
+@media (max-width: 639px) {
+  .orbit-edition .author-head {
+    padding-block: var(--s-6);
+  }
+  .orbit-edition .author-head > .avatar.lg {
+    width: var(--s-8);
+    min-width: 0;
+    height: var(--s-8);
+  }
+  .orbit-edition .author-head[data-author-kind='person'] > .avatar.lg {
+    width: var(--s-10);
+  }
+  .orbit-edition .related > .container {
+    padding-block: var(--s-6) var(--s-7);
+  }
+}
+
+/* A directory, with the totals set in a separate column. */
+.orbit-edition .tag-index:has(a) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 25ch), 1fr));
+  gap: 0 var(--s-6);
+}
+.orbit-edition .tag-index a.chip {
+  width: 100%;
+  border: none;
+  border-top: var(--edition-divider);
+  border-radius: 0;
+  padding: var(--s-4) 0;
+  color: var(--text);
+  justify-content: space-between;
+  font: var(--fs-md)/var(--lh-ui) var(--font-ui);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.orbit-edition .tag-index a.chip:is(:focus-visible, :hover) {
+  color: var(--brass-bright);
+  background: none;
+}
+.orbit-edition .tag-index .count {
+  color: var(--brass);
+  font: var(--fs-sm) var(--font-mono);
+}
+.orbit-edition .tag-index:not(:has(a)) .chip {
+  border: none;
+  padding-inline: 0;
+  color: var(--text-2);
+}
+.orbit-edition .tag-index:not(:has(a)) {
+  gap: var(--s-1) var(--s-5);
+}
+.orbit-edition .tag-group {
+  display: flex;
+  align-items: center;
+  gap: var(--s-5);
+}
+.orbit-edition .tag-group .kind {
+  color: var(--brass);
+}
+.orbit-edition .tag-group::after {
+  content: '';
+  flex: 1;
+  border-top: var(--edition-rule);
+}
+.orbit-edition [data-author-filter] + [data-group] {
+  margin-top: var(--s-6);
+}
+.orbit-edition [data-group] .tag-group {
+  margin-bottom: 0;
+}
+.orbit-edition [data-group] .orbit-list .card-body > .kind {
+  display: none;
+}
+
+/* Utility pages keep the narrow reading measure, with space for the signup form beside the title. */
+.orbit-edition[data-orbit-section='search'] main > .container,
+.orbit-edition[data-orbit-section='privacy'] main > .container {
+  width: min(var(--edition-width), var(--w-prose));
+}
+.orbit-edition[data-orbit-section='privacy'] main > .container > .page-head {
+  grid-template-columns: 1fr;
+  border-bottom: var(--edition-rule);
+  margin-bottom: var(--s-6);
+}
+.orbit-edition .search-panel.page .search-panel-inner {
+  max-width: none;
+}
+.orbit-edition .search-panel.page .input {
+  background: none;
+  height: var(--s-8);
+  font-size: var(--fs-lg);
+  border-inline: 0;
+  border-radius: 0;
+}
+.orbit-edition .search-dialog {
+  border-radius: var(--r-sm);
+}
+.orbit-edition .search-result + .search-result,
+.orbit-edition .search-results > li + li {
+  border-top: var(--edition-divider);
+}
+.orbit-edition .search-panel.page .search-result {
+  padding-block: var(--s-5);
+}
+.orbit-edition .search-panel.page .search-row-title {
+  font: var(--fw-medium) var(--fs-xl)/var(--lh-snug) var(--font-display);
+}
+.orbit-edition .search-panel.page .search-row-text {
+  font-size: var(--fs-md);
+}
+.orbit-edition .search-kinds {
+  gap: var(--s-5);
+}
+html.orbit-edition .search-kinds {
+  display: flex;
+}
+.orbit-edition[data-orbit-section='search'] main {
+  padding-bottom: var(--s-7);
+}
+@media (max-width: 479px) {
+  .orbit-edition .search-panel.page .input {
+    font-size: var(--fs-md);
+  }
+}
+.orbit-edition .search-kinds .chip {
+  border: none;
+  font-size: var(--fs-md);
+  padding-inline: 0;
+  color: var(--brass);
+}
+.orbit-edition[data-orbit-section='newsletter'] .prose {
+  border-top: var(--edition-rule);
+  padding-top: var(--s-6);
+}
+.orbit-edition .newsletter-page {
+  padding-block-end: var(--s-7);
+}
+.orbit-edition .newsletter-page .newsletter-row {
+  gap: var(--s-3);
+}
+.orbit-edition .newsletter-page .t-meta a {
+  color: var(--brass-bright);
+}
+@media (min-width: 900px) {
+  .orbit-edition[data-orbit-section='newsletter'] main > .container {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    column-gap: var(--edition-gap);
+    align-items: center;
+  }
+  .orbit-edition[data-orbit-section='newsletter'] main > .container > .page-head {
+    grid-template-columns: 1fr;
+  }
+  .orbit-edition[data-orbit-section='newsletter'] .newsletter-page {
+    padding: 0;
+  }
+  .orbit-edition[data-orbit-section='newsletter'] main > .container > .prose {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 2fr);
+    gap: var(--s-5) var(--s-7);
+    align-items: baseline;
+    padding-top: var(--s-7);
+    max-width: none;
+  }
+  .orbit-edition[data-orbit-section='newsletter'] .prose > * {
+    margin-block: 0;
+    grid-column: 2;
+    max-width: var(--w-prose);
+  }
+  .orbit-edition[data-orbit-section='newsletter'] .prose > h2 {
+    grid-column: 1;
+  }
+}
+.orbit-edition .empty:not(.apps-empty) {
+  border: 0;
+  border-top: var(--edition-rule);
+  border-radius: 0;
+  padding-inline: 0;
+  background: transparent;
+}
+.orbit-edition .lost {
+  padding-block: var(--s-8);
+}
+@media (max-width: 639px) {
+  .orbit-edition .lost {
+    padding-block: var(--s-6);
+  }
+  .orbit-edition .lost .orbit {
+    --orbit-size: var(--s-10);
+  }
+}
+@media (min-width: 900px) {
+  .orbit-edition .lost {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--s-7);
+    text-align: start;
+    justify-items: start;
+  }
+  .orbit-edition .lost > .orbit {
+    grid-area: 1 / 2 / span 6;
+    place-self: center;
+    --orbit-size: min(100%, 22rem);
+  }
+  .orbit-edition .lost > :not(.orbit) {
+    grid-column: 1;
+  }
+}

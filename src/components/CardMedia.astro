@@ -5,15 +5,19 @@ import { SIZES, publicSrcset } from '../lib/media-srcset';
 
 interface Props {
   cover?: Cover;
+  /** Above-the-fold covers, such as the lead illustration on an article. */
+  priority?: boolean;
+  sizes?: string;
 }
 
-const { cover } = Astro.props;
+const { cover, priority = false, sizes = SIZES.card } = Astro.props;
 const srcset = cover?.srcset ?? (await publicSrcset(cover?.src));
 ---
 
 <div class="card-media">
   {cover ? (
-    <img src={cover.src} srcset={srcset} sizes={srcset && SIZES.card} alt={cover.alt} width={cover.width} height={cover.height} loading="lazy" />
+    <img src={cover.src} srcset={srcset} sizes={srcset && sizes} alt={cover.alt} width={cover.width} height={cover.height}
+      loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : undefined} />
   ) : (
     <MediaPlaceholder />
   )}

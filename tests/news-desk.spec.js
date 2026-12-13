@@ -31,9 +31,9 @@ test('every news card labels its topic; an official image is credited, a big num
   const cards = await page.locator('main a.card[href^="/news/"]').evaluateAll((all) =>
     all.map((c) => ({
       href: c.getAttribute('href'),
-      label: !!c.querySelector('.news-kicker, .news-stat-kicker'),
+      label: !!c.querySelector('.news-kicker, .news-stat-kicker, .wire-topic'),
       image: !!c.querySelector('.card-media img'),
-      credit: c.querySelector('.news-credit')?.textContent?.trim() ?? '',
+      credit: c.querySelector('.news-credit, .wire-credit')?.textContent?.trim() ?? '',
       stat: c.querySelector('.news-stat-value')?.textContent?.trim() ?? '',
       signal: !!c.querySelector('.news-signal'),
     })),

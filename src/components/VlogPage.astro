@@ -24,11 +24,13 @@ import { adjacentPosts, postUrl, relatedPosts } from '../lib/content';
 import type { SitePost } from '../lib/content-queries';
 import { coverOf } from '../lib/post-cards';
 import { hasSections } from '../lib/sections-to-content';
+import { usesOrbitLayout } from '../lib/orbit-layout';
 import { absoluteUrl, isoDate, longDate, plainTitle, titleParts } from '../lib/text';
 import { headTitleFor } from '../lib/seo';
 import { waitlist } from '../lib/waitlist-queries';
 import ImageZoom from './ImageZoom.astro';
 import '../styles/markdown.css';
+import '../styles/orbit-media.css';
 
 // content.config.ts builds the vlog schema through a helper that widens the extra fields; this is their real shape.
 interface VlogFields {
@@ -51,6 +53,7 @@ interface Props {
 }
 
 const { post, vlogs, noindex = false } = Astro.props;
+const edition = usesOrbitLayout(Astro.url.pathname);
 const data = post.data as VlogData;
 const durationOf = (p: SitePost<'vlogs'>) => (p.data as VlogData).duration;
 const title = plainTitle(data.title);
@@ -128,7 +131,7 @@ const breadcrumbs = JSON.stringify({
   />
   <script slot="head" type="application/ld+json" set:html={breadcrumbs} />
 
-  <div class="container">
+  <div class:list={['container', edition && 'orbit-detail']}>
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <ol>
         <li><a href="/">Home</a></li>
@@ -143,6 +146,7 @@ const breadcrumbs = JSON.stringify({
         <PreviewBadge post={post} />
       </p>
       <h1>{titleParts(data.title).map((part) => (part.em ? <em>{part.text}</em> : part.text))}</h1>
+      {edition && <p class="t-lead">{data.summary}</p>}
       <ul class="meta-row" aria-label="Video details">
         <li><AuthorByline author={author} /></li>
         <li><Icon name="calendar" /><time datetime={isoDate(data.date)}>{longDate(data.date)}</time></li>
@@ -225,7 +229,7 @@ const breadcrumbs = JSON.stringify({
 
   {
     related.length > 0 && (
-      <section class="section ruled" aria-labelledby="related-h">
+      <section class:list={['section ruled', edition && 'related']} aria-labelledby="related-h">
         <div class="container">
           <div class="section-head">
             <div>

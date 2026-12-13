@@ -96,12 +96,13 @@ export function contentTextProblems(lines, id, { home = false } = {}) {
     problems.push(`the description is "${value('description: ')}", the file says "${clean(copy.description)}"`);
   const h1 = lines.find((l) => /^h1(\.[\w-]+)*: /.test(l))?.replace(/^h1(\.[\w-]+)*: /, '');
   if (h1 !== plainTitle(clean(copy.title))) problems.push(`the h1 is "${h1}", the file says "${plainTitle(clean(copy.title))}"`);
-  for (const key of ['eyebrow', 'lead']) {
+  // The Orbit opening uses the author signature and workflow link in place of the old eyebrow.
+  for (const key of home ? ['lead'] : ['eyebrow', 'lead']) {
     if (!copy[key]) continue;
     if (!lines.some((l) => l.endsWith(`: ${clean(copy[key])}`))) problems.push(`the ${key} "${clean(copy[key])}" is not on the page`);
   }
   for (const button of copy.buttons ?? []) {
-    if (!lines.some((l) => /^a(\.[\w-]+)*\.btn(\.[\w-]+)*: /.test(l) && l.endsWith(`: ${clean(button.label)}`)))
+    if (!lines.some((l) => /^a(\.[\w-]+)*\.(btn|more-link)(\.[\w-]+)*: /.test(l) && l.endsWith(`: ${clean(button.label)}`)))
       problems.push(`the button "${clean(button.label)}" is not on the page`);
   }
   return problems;
