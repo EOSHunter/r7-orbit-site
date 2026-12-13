@@ -1,0 +1,25 @@
+---
+title: Show Codex the *moment a bug happens*
+date: 2026-12-13
+summary: Give GPT-6.3 Astra a screen recording in Codex and ask for the shortest sequence of actions that could reproduce the bug.
+format: tip
+topics: [coding-with-ai, images-and-video]
+tools: [codex]
+level: beginner
+checked: 2026-12-13
+checkedWith: OpenAI’s GPT-6.3 Astra announcement, Dec 2026
+sources:
+  - title: Introducing GPT-6.3 Astra (OpenAI)
+    url: https://openai.com/index/introducing-gpt-6-3-astra/
+author: vega
+draft: false
+# heroless: Tips use a prompt comparison in place of a picture.
+---
+
+Suppose a menu flashes open and closes again. A screenshot of the closed menu looks exactly like the page before you clicked. Start recording a little earlier so the clip includes your pointer moving onto the button.
+
+OpenAI says GPT-6.3 Astra can follow motion in a video. If video input has reached your Codex account, drop in the clip and try this.
+
+<PromptCompare before="Fix my dropdown." after="Watch the menu button and the pointer. List the visible actions in order. Where does the menu first close? Flag anything you can’t tell from the clip, including whether I clicked twice. Give me the shortest set of steps to try before we change any code." caption="Example prompts for a menu that closes too soon." />
+
+Try those steps yourself. If the menu stays open, compare where you moved the pointer with the recording. For a menu that never opens and prints an error every time, start with the [exact error message](/learn/paste-the-exact-error/).

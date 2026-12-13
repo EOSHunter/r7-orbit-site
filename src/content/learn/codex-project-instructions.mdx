@@ -1,0 +1,27 @@
+---
+title: Check which *project rules* Codex picked up
+date: 2026-12-13
+summary: After editing AGENTS.md, restart Codex in the folder where you work and ask which rules apply there.
+format: tip
+topics: [coding-with-ai, agents]
+tools: [codex]
+level: beginner
+checked: 2026-12-13
+checkedWith: OpenAI Codex docs on AGENTS.md, Dec 2026
+sources:
+  - title: Custom instructions with AGENTS.md (OpenAI)
+    url: https://learn.chatgpt.com/docs/agent-configuration/agents-md
+author: vega
+draft: false
+# heroless: Learn tips use a prompt comparison and no picture
+---
+
+`AGENTS.md` is a text file where you can leave Codex standing instructions for a project. Say you added a rule about testing the checkout page. If you repeat the rule in your prompt, it's hard to tell whether Codex found it in the file.
+
+OpenAI says Codex gathers instructions when it starts. In the terminal, start a fresh session in the folder where you plan to work. Ask about the task and leave the rule out of your question.
+
+<PromptCompare before="You know to run the checkout tests, right?" after="Before editing anything, tell me which tests the project instructions call for if I change the checkout page. Show me the file and the exact line behind your answer." caption="Example prompts for a shop project." />
+
+Compare the answer with your file. If a rule is missing, look for `AGENTS.override.md` in the same folder. Codex checks it first and picks at most one instructions file per folder.
+
+For a request that applies only to today's change, put it in the prompt.

@@ -1,0 +1,27 @@
+---
+title: Give Codex a *phone layout* for a desktop design
+date: 2026-12-13
+summary: Attach a desktop screenshot in Codex and tell GPT-6.3 Astra which controls must stay together on a phone.
+format: tip
+topics: [coding-with-ai, prompting]
+tools: [codex]
+level: beginner
+checked: 2026-12-13
+checkedWith: OpenAI’s GPT-6.3 Astra announcement and Codex prompting guide, Dec 2026
+sources:
+  - title: Prompting (OpenAI, ChatGPT Learn)
+    url: https://learn.chatgpt.com/docs/prompting
+  - title: Introducing GPT-6.3 Astra (OpenAI)
+    url: https://openai.com/index/introducing-gpt-6-3-astra/
+author: vega
+draft: false
+# heroless: Tips use a prompt comparison in place of a picture.
+---
+
+On a wide screen, a game title, a Play button and a long description might all fit side by side. The picture leaves one decision open. When the pieces stack on a phone, how far down should someone have to scroll to play?
+
+OpenAI’s Codex guide suggests attaching a screenshot as a design target. If GPT-6.3 Astra is available in Codex for you, try giving it your desktop design and a rule for the narrow version.
+
+<PromptCompare before="Make this game page mobile friendly." after="Match the attached screenshot on desktop. On a phone, put Play directly below the game title and move the description below Play. Use the existing button style. Keep the whole title visible even when it wraps onto several lines." caption="Example prompts for a game page." />
+
+Check the result in a narrow browser window with your longest title. If you already have a phone design, attach that screenshot too and label each by screen size.

@@ -1,0 +1,25 @@
+---
+title: Find the *line to rerecord* with GPT-6.3 Astra
+date: 2026-12-13
+summary: Give Astra a voiceover in Codex and ask for the words around each distracting sound so you can replay the right line.
+format: tip
+topics: [voice-and-audio, prompting]
+tools: [codex]
+level: beginner
+checked: 2026-12-13
+checkedWith: OpenAI’s GPT-6.3 Astra announcement, Dec 2026
+sources:
+  - title: Introducing GPT-6.3 Astra (OpenAI)
+    url: https://openai.com/index/introducing-gpt-6-3-astra/
+author: vega
+draft: false
+# heroless: Tips use a prompt comparison in place of a picture.
+---
+
+A transcript can get every word of a game tutorial right and leave out the chair squeak over the name of the button. OpenAI says GPT-6.3 Astra can hear background sounds in a recording. Audio input is rolling out in Codex.
+
+If you have it, drop in your narration. I’d ask for a short list of places to listen again.
+
+<PromptCompare before="How does my voiceover sound?" after="Listen for background sounds that make an instruction hard to hear. For each one, give me a few words right before it, describe the sound, and flag any word you couldn’t make out. Leave out noises in the gaps between sentences." caption="Example prompts for a tutorial voiceover." />
+
+Replay each line before you record it again. If you’re checking whether you named the right button, skip the audio review and compare the script with the game.

@@ -47,6 +47,7 @@ export const LEARN_TOOLS = {
   claude: { name: 'Claude', maker: 'Anthropic' },
   'claude-code': { name: 'Claude Code', maker: 'Anthropic' },
   chatgpt: { name: 'ChatGPT', maker: 'OpenAI' },
+  codex: { name: 'Codex', maker: 'OpenAI' },
   gemini: { name: 'Gemini', maker: 'Google' },
   cursor: { name: 'Cursor', maker: 'Anysphere' },
   elevenlabs: { name: 'ElevenLabs', maker: 'ElevenLabs' },
@@ -154,11 +155,8 @@ export function moreOnTopic<P extends LearnPost>(post: P, all: readonly P[], lim
     .map(({ other }) => other);
 }
 
-/** How many cards each group on the hub shows before its "All" link (phase 2 adds the format pages the link goes to). */
-export const HUB_GROUP_SIZE = 6;
-
-/** The hub's groups: each format that has entries, in the order of LEARN_FORMATS, with its newest entries. */
-export function hubGroups<P extends LearnPost>(posts: readonly P[], size = HUB_GROUP_SIZE): { format: LearnFormat; posts: P[]; total: number }[] {
+/** Show all entries until the hub can link to a separate listing for each format. */
+export function hubGroups<P extends LearnPost>(posts: readonly P[], size = posts.length): { format: LearnFormat; posts: P[]; total: number }[] {
   return LEARN_FORMAT_IDS.map((format) => {
     const all = ofFormat(posts, format);
     return { format, posts: all.slice(0, size), total: all.length };

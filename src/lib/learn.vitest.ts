@@ -94,6 +94,12 @@ describe('build errors', () => {
 });
 
 describe('the hub', () => {
+  it('keeps older tips reachable when a seventh tip arrives', () => {
+    const tips = Array.from({ length: 7 }, () => entry({ format: 'tip' }));
+    const [group] = hubGroups(tips);
+    expect(group.posts).toHaveLength(tips.length);
+  });
+
   it('groups entries by format in the registry order, skips empty formats and keeps the newest of each', () => {
     const posts = [
       entry({ id: 'tip-1', format: 'tip' }),

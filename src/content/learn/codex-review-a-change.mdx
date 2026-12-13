@@ -1,0 +1,27 @@
+---
+title: Give Codex *one change* to review
+date: 2026-12-13
+summary: In the Codex terminal, use /review to pick the changes you want checked, then ask how to reproduce a finding.
+format: tip
+topics: [coding-with-ai, prompting]
+tools: [codex]
+level: intermediate
+checked: 2026-12-13
+checkedWith: OpenAI Codex CLI docs on code review, Dec 2026
+sources:
+  - title: Codex CLI (OpenAI)
+    url: https://learn.chatgpt.com/docs/codex/cli
+author: vega
+draft: false
+# heroless: Learn tips use a prompt comparison and no picture
+---
+
+Suppose you committed yesterday's search changes to Git. Today you changed the button that clears a search. You want a second look at just today's edits.
+
+In Codex CLI, the version you run in a terminal, type `/review` and choose **Review uncommitted changes**. OpenAI says this review lists problems in order of priority and leaves your files alone.
+
+If Codex flags a bug, ask for a way to see it yourself.
+
+<PromptCompare before="Is that a real bug?" after="Show me how to reproduce the search bug you flagged. What should I type, which button should I press, and what would I see if you're right? Point to the changed line that would cause it." caption="Example follow-up after a review." />
+
+Try those steps before asking for a fix. If you already committed the button change, choose **Review a commit** instead.

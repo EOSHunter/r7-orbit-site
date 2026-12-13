@@ -4,9 +4,10 @@ The plan for a part of the site where people come to learn AI: basics, tutorials
 Proposed on 2026-12-08 after the author's brief: "a place where people can learn, not be tested". It is a library, not a
 course. There are no lessons to finish, no quizzes and no accounts.
 
-**Status (2026-12-08):** the author approved the plan and the recommended answers to the open questions (below, "Decided").
-Phase 1, the frame, is built: the `learn` kind, its registries, the admin collection, the entry page and the hub. `/learn/` has
-no entries yet, so it shows its empty state, is `noindex` and is not in the nav. Phases 2 to 4 are not started.
+**Status (2026-12-13)**
+
+The hub lists every published entry by format, newest first. Keep every card visible until each format has a separate
+listing readers can follow to older entries. The tool registry in `src/lib/learn.ts` includes Codex.
 
 ## The pitch
 
@@ -45,8 +46,8 @@ Topics (fixed in v1; one line each in a registry file to add more):
 
 Getting started · Prompting · Coding with AI · Agents · Images & video · Voice & audio · Local models · Building with APIs
 
-Tools are a registry too (`src/lib/learn-tools.ts`, the same pattern as `src/lib/app-types.ts`): id, name, maker, and the
-tool guide's slug when there is one. An entry's `tools` must name ids from it, so a typo fails the build. No third-party
+Tools are a registry too (`src/lib/learn.ts`, the same pattern as `src/lib/app-types.ts`). Each has an id, name and maker.
+An entry's `tools` must name ids from it, so a typo fails the build. No third-party
 logos: a tool is shown by its name.
 
 ## Pages
