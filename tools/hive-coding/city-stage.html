@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>City Stage · Fictional concert listings prototype</title>
+  <style>
+    @font-face {
+      font-family: Inter;
+      src: url(../../public/fonts/inter-core-wght-normal.woff2);
+    }
+    :root {
+      --paper: #faf8f2;
+      --ink: #182339;
+      --sub: #505968;
+      --line: #d9d8d2;
+      --red: #b93417;
+      --blue: #2346bd;
+      --snow: #fffefa;
+      --muted: #edf0f4;
+      --sun: #ffd571;
+      --pad: clamp(16px, 5vw, 60px);
+      font:
+        15px Inter,
+        Arial,
+        sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body,
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    button,
+    select,
+    input {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+    button,
+    select {
+      background: var(--snow);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 10px 16px;
+      font-weight: 600;
+    }
+    button:hover,
+    button:focus-visible {
+      outline: 2px solid var(--red);
+      outline-offset: 2px;
+    }
+    header,
+    .row,
+    .tools,
+    .dates,
+    .badge,
+    .time,
+    .controls,
+    footer {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    header,
+    main,
+    footer {
+      max-width: 1120px;
+      margin: auto;
+      padding: 0 var(--pad);
+    }
+    header {
+      padding-block: 20px;
+      border-bottom: 1px solid var(--line);
+    }
+    .badge {
+      gap: 9px;
+      font-size: 24px;
+      letter-spacing: -1.3px;
+      font-weight: 850;
+    }
+    .badge svg {
+      width: 34px;
+      height: 34px;
+      color: var(--red);
+    }
+    .controls {
+      margin-left: auto;
+      gap: 6px;
+    }
+    .controls button {
+      padding: 8px 12px;
+      font-size: 13px;
+    }
+    .controls [aria-pressed='true'] {
+      background: var(--ink);
+      color: var(--paper);
+      border-color: var(--ink);
+    }
+    h1 {
+      font-size: clamp(30px, 5.5vw, 55px);
+      line-height: 1.04;
+      letter-spacing: -0.06em;
+      margin: 12px 0 0;
+      font-weight: 780;
+    }
+    .tools {
+      justify-content: space-between;
+      margin: 34px 0 20px;
+      flex-wrap: wrap;
+    }
+    small {
+      font-weight: 750;
+      color: var(--red);
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      font-size: 12px;
+    }
+    .dates {
+      gap: 6px;
+      margin-bottom: 24px;
+    }
+    .dates button {
+      flex: 1;
+      font-size: 13px;
+      color: var(--sub);
+      border-radius: 10px;
+      background: transparent;
+      padding: 9px 0;
+    }
+    .dates strong {
+      font-size: 21px;
+      display: block;
+      margin-top: 3px;
+    }
+    .dates [aria-pressed='true'] {
+      color: var(--snow);
+      background: var(--red);
+      border-color: var(--red);
+    }
+    .row {
+      background: var(--snow);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      gap: 24px;
+      margin-bottom: 15px;
+    }
+    .poster {
+      width: 29%;
+      border-radius: 9px;
+      display: block;
+      flex: none;
+    }
+    h2 {
+      font-size: clamp(24px, 3.4vw, 34px);
+      letter-spacing: -0.05em;
+      line-height: 1.08;
+      margin: 9px 0 14px;
+    }
+    .place,
+    .time {
+      color: var(--sub);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+    .place svg {
+      vertical-align: -3px;
+      margin-right: 5px;
+    }
+    .time {
+      font-variant-numeric: tabular-nums;
+    }
+    .buy {
+      margin-left: auto;
+      text-align: right;
+      padding-right: 6px;
+    }
+    .price {
+      margin-bottom: 12px;
+      font-size: 14px;
+      color: var(--sub);
+    }
+    .price b {
+      font-size: 21px;
+      color: var(--ink);
+    }
+    .buy button {
+      background: var(--ink);
+      border: 0;
+      color: var(--snow);
+      padding: 14px 18px;
+      border-radius: 30px;
+    }
+    footer {
+      font-size: 13px;
+      color: var(--sub);
+      padding-block: 24px;
+      justify-content: space-between;
+    }
+    .old {
+      background: var(--snow);
+      min-height: 100vh;
+    }
+    .old h1 {
+      font-size: 28px;
+      letter-spacing: -0.035em;
+      margin: 0;
+    }
+    .table {
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 14px;
+    }
+    th,
+    td {
+      padding: 15px 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    th {
+      font-size: 12px;
+      background: var(--muted);
+      color: var(--sub);
+    }
+    td button,
+    .old .tools button {
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+    td button {
+      color: var(--blue);
+      border-color: var(--blue);
+    }
+    td:last-child {
+      text-align: right;
+    }
+    dialog {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      color: var(--ink);
+      background: var(--paper);
+      width: min(92vw, 440px);
+      padding: 24px;
+    }
+    dialog::backdrop {
+      background: rgb(17 25 40 / 0.6);
+    }
+    .seats {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin: 20px 0;
+    }
+    .seats button {
+      padding: 9px 0;
+    }
+    .seats [aria-pressed='true'] {
+      color: var(--snow);
+      background: var(--blue);
+    }
+    .seats button:disabled {
+      background: var(--line);
+      cursor: default;
+    }
+    .stage {
+      margin: 24px 0 12px;
+      border-top: 4px solid var(--ink);
+      padding-top: 6px;
+      text-align: center;
+      font-size: 13px;
+    }
+    #total {
+      margin-bottom: 20px;
+    }
+    @media (max-width: 740px) {
+      .row {
+        display: grid;
+        grid-template-columns: 32% 1fr;
+        gap: 14px;
+        padding: 12px;
+      }
+      .poster {
+        width: 100%;
+      }
+      .buy {
+        grid-column: 1/-1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 0;
+        padding: 0;
+      }
+      .price {
+        margin: 0;
+      }
+      h2 {
+        font-size: 21px;
+        margin: 5px 0 7px;
+      }
+      .place,
+      .time {
+        font-size: 13px;
+      }
+      .badge {
+        font-size: 18px;
+        gap: 5px;
+      }
+      .badge svg {
+        width: 24px;
+      }
+      .controls button {
+        font-size: 12px;
+        padding: 7px;
+      }
+      .dates {
+        gap: 3px;
+      }
+      .dates button {
+        font-size: 11px;
+      }
+      .dates strong {
+        font-size: 16px;
+      }
+      th,
+      td {
+        font-size: 11px;
+        padding: 10px 4px;
+      }
+      td button {
+        padding: 6px;
+      }
+      table tr > *:nth-child(4) {
+        display: none;
+      }
+      header {
+        gap: 4px;
+      }
+      small {
+        font-size: 10px;
+      }
+    }
+  </style>
+  <header>
+    <div class="badge">
+      <svg viewBox="0 0 34 34" aria-hidden="true">
+        <path d="M3 11v12M10 5v24M17 10v14M24 2v30M31 12v10" stroke="currentColor" stroke-width="5" /></svg
+      >City Stage
+    </div>
+    <div class="controls"><button id="before">Before</button><button id="after">After</button></div>
+  </header>
+  <main></main>
+  <footer>City Stage · Fictional prototype<span>January 2027</span></footer>
+  <dialog>
+    <form method="dialog">
+      <section></section>
+      <button>Close</button>
+    </form>
+  </dialog>
+  <script>
+    const shows = [
+      ['The Night Ferries', 'East Pier Hall', '8:00 PM', 38, 'Indie rock'],
+      ['Solar Club', 'The Foundry', '8:30 PM', 26, 'Disco'],
+      ['Mirror Lake', 'West End Theater', '9:00 PM', 34, 'Folk'],
+      ['Copper Lane Trio', 'The Arcade', '9:15 PM', 30, 'Jazz'],
+      ['Violet Hour', 'Riverside Room', '9:30 PM', 22, 'Dream pop'],
+      ['Common Ground', 'Clay Street', '10:00 PM', 19, 'Soul'],
+      ['Late Edition', 'Market House', '10:30 PM', 24, 'House'],
+    ];
+    const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    let day = 5,
+      modern = location.hash !== '#before';
+    const el = (s) => document.querySelector(s);
+    function poster(i) {
+      const art = [
+        '<circle cx="165" cy="93" r="70" fill="#f84b28"/><path fill="#213c89" d="M0 118L85 138 123 128 192 149 280 115V192H0Z"/><path fill="#172541" d="M40 146H221L188 165H58ZM72 144V116H162L190 144ZM103 113V95H124V113ZM135 112V78H138V112Z"/><path stroke="#ffdb86" stroke-width="8" stroke-dasharray="9 5" d="M79 127H165"/><path fill="#172541" d="M0 160Q57 171 120 164T280 160V190H0Z"/><path stroke="#fff4d4" d="M12 171H96M106 178H227M156 170H265"/>',
+        Array.from(
+          { length: 24 },
+          (_, j) => '<path transform="rotate(' + j * 15 + ' 140 95)" d="M140 95L126 -90H155Z" fill="#fe6f35"/>',
+        ).join('') + '<circle cx="140" cy="95" r="59" fill="#f5d64b"/><circle cx="140" cy="95" r="22" fill="#922148"/>',
+        '<circle cx="140" cy="85" r="65" fill="#ffdad7"/><path d="M0 130L65 50 145 130 216 40 280 115V190H0Z" fill="#103834"/><path d="M0 128H280V190H0Z" fill="#68a295"/><path fill="#e9e7bc" d="M60 136H220L125 142 181 148 108 157 203 164 75 170 135 151Z"/>',
+      ];
+      return (
+        '<svg class="poster" viewBox="0 0 280 190" aria-hidden="true"><rect width="280" height="190" fill="' +
+        ['#ffdf9a', '#982149', '#c2d594'][i % 3] +
+        '"/>' +
+        art[i % 3] +
+        '</svg>'
+      );
+    }
+    function render() {
+      document.body.classList.toggle('old', !modern);
+      el('#before').setAttribute('aria-pressed', !modern);
+      el('#after').setAttribute('aria-pressed', modern);
+      const ids = shows.map((_, i) => i).filter((i) => i === 0 || day === 5 || (i + day) % 3 !== 0);
+      const dates =
+        '<div class="dates">' +
+        days
+          .map(
+            (d, i) =>
+              '<button type="button" data-day="' +
+              i +
+              '" aria-pressed="' +
+              (i === day) +
+              '">' +
+              d.slice(0, 3) +
+              '<strong>' +
+              (11 + i) +
+              '</strong></button>',
+          )
+          .join('') +
+        '</div>';
+      const cal =
+        '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="16" height="14" rx="2"/><path d="M6 1V7M14 1V7M2 9H18"/></svg>';
+      el('main').innerHTML = modern
+        ? '<div class="tools"><div><small>Live music &nbsp; / &nbsp; January 2027</small><h1>Shows on ' +
+          days[day] +
+          '</h1></div><span class="time">' +
+          ids.length +
+          ' shows</span></div>' +
+          dates +
+          ids
+            .map((i) => {
+              const [name, venue, time, price, genre] = shows[i];
+              return (
+                '<div class="row">' +
+                poster(i) +
+                '<div><small>' +
+                genre +
+                '</small><h2>' +
+                name +
+                '</h2><div class="place">' +
+                venue +
+                '</div><div class="time">' +
+                time +
+                '</div></div><div class="buy"><div class="price">From <b>$' +
+                price +
+                '</b></div><button data-show="' +
+                i +
+                '">Choose seats &nbsp; →</button></div></div>'
+              );
+            })
+            .join('')
+        : '<div class="tools"><h1>Upcoming shows</h1><button id="calendar" aria-label="Select date">' +
+          cal +
+          '</button></div><div class="table"><table><thead><tr><th>Show</th><th>Venue</th><th>Time</th><th>Price</th><th></th></tr></thead><tbody>' +
+          ids
+            .map(
+              (i) =>
+                '<tr>' +
+                shows[i]
+                  .slice(0, 4)
+                  .map((s, j) => '<td>' + (j === 3 ? '$' : '') + s + '</td>')
+                  .join('') +
+                '<td><button data-show="' +
+                i +
+                '">Book</button></td></tr>',
+            )
+            .join('') +
+          '</tbody></table></div>';
+      if (!modern) el('#calendar').onclick = () => openPanel('<h2>January 2027</h2>' + dates);
+    }
+    function openPanel(html) {
+      el('section').innerHTML = html;
+      el('dialog').showModal();
+    }
+    function seats(i) {
+      const [name, venue, time, price] = shows[i];
+      openPanel(
+        '<small>Seat preview · No purchase</small><h2>' +
+          name +
+          '</h2><p>' +
+          venue +
+          ' · Jan ' +
+          (11 + day) +
+          ' · ' +
+          time +
+          '</p><div class="stage">Stage</div><div class="seats">' +
+          Array.from(
+            { length: 20 },
+            (_, n) =>
+              '<button type="button" aria-pressed="false" ' +
+              ([3, 8, 11].includes(n) ? 'disabled' : '') +
+              '>' +
+              String.fromCharCode(65 + Math.floor(n / 5)) +
+              ((n % 5) + 1) +
+              '</button>',
+          ).join('') +
+          '</div><p id="total" aria-live="polite">Select seats · $' +
+          price +
+          ' each</p>',
+      );
+      el('.seats').onclick = (e) => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
+        const chosen = [...document.querySelectorAll('.seats [aria-pressed=true]')];
+        el('#total').textContent =
+          (chosen.map((b) => b.textContent).join(', ') || 'No seats') + ' · $' + chosen.length * price;
+      };
+    }
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      if (b.id === 'before' || b.id === 'after') {
+        modern = b.id === 'after';
+        location.hash = b.id;
+        render();
+      }
+      if (b.dataset.day !== undefined) {
+        day = Number(b.dataset.day);
+        el('dialog').close();
+        render();
+        el('[data-day="' + day + '"],#calendar')?.focus();
+      }
+      if (b.dataset.show !== undefined) seats(Number(b.dataset.show));
+    });
+    render();
+  </script>
+</html>

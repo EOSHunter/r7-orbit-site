@@ -1,0 +1,119 @@
+---
+import { Image } from 'astro:assets';
+import original from '../../assets/blog/city-stage-before.png';
+import revised from '../../assets/blog/city-stage-after.png';
+
+// The two captures come from tools/hive-coding/capture.mjs.
+interface Props {
+  tab: string;
+  caption: string;
+  before: string;
+  after: string;
+  beforeAlt: string;
+  afterAlt: string;
+  rows: { source: string; time: string; category: string; feedback: string; decision: string }[];
+}
+
+const { tab, caption, before, after, beforeAlt, afterAlt, rows } = Astro.props;
+const captures = [
+  { label: before, src: original, alt: beforeAlt },
+  { label: after, src: revised, alt: afterAlt },
+];
+---
+
+<figure class="session">
+  <figcaption>{caption}</figcaption>
+  <div class="panel">
+    <div class="tabs">
+      <span>{tab}</span>
+    </div>
+    <div class="compare">
+      {captures.map(({ label, src, alt }) => (
+        <div class="version">
+          <div class="eyebrow brass">{label}</div>
+          <Image
+            src={src}
+            alt={alt}
+            format="webp"
+            quality={95}
+            widths={[720, 1080, 1470]}
+            sizes="(min-width: 800px) 695px, 90vw"
+          />
+        </div>
+      ))}
+    </div>
+    {rows.map(({ source, time, category, feedback, decision }) => (
+      <div class="finding">
+        <div class="origin">
+          <span class="chip on">{category}</span>
+          <span>{source}</span>
+          {time && <span class="mono">{time}</span>}
+        </div>
+        <div class="feedback">{feedback}</div>
+        <div>{decision}</div>
+      </div>
+    ))}
+  </div>
+</figure>
+
+<style>
+  .session {
+    font: var(--fs-md) / var(--lh-ui) var(--font-ui);
+    overflow-wrap: anywhere;
+  }
+  .session figcaption {
+    margin: 0 0 var(--s-3);
+    color: var(--text-2);
+  }
+  .panel {
+    background: var(--surface-1);
+    border: var(--bw) solid var(--line-strong);
+    border-radius: var(--r-md);
+    color: var(--text-2);
+  }
+  .tabs {
+    padding-inline: var(--s-4);
+    border-bottom: var(--bw) solid var(--line);
+    color: var(--brass-bright);
+  }
+  .tabs span {
+    display: inline-block;
+    padding-block: var(--s-3);
+    border-bottom: var(--bw-accent) solid var(--brass);
+  }
+  .compare {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-4);
+    padding: var(--s-4);
+  }
+  .version .eyebrow {
+    margin-bottom: var(--s-2);
+  }
+  .version img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--r-sm);
+  }
+  .finding {
+    padding: var(--s-4);
+    border-top: var(--bw) solid var(--line);
+    font-size: var(--fs-sm);
+  }
+  .origin {
+    display: flex;
+    gap: var(--s-2);
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .origin .mono {
+    margin-inline-start: auto;
+    font-size: var(--fs-xs);
+  }
+  .feedback {
+    margin-block: var(--s-2) var(--s-1);
+    color: var(--text);
+    font-size: var(--fs-md);
+  }
+</style>

@@ -1,0 +1,158 @@
+---
+title: "How *Hive Coding* went from live chat to design critique"
+seoTitle: "Hive Coding, from live chat to design critique"
+date: 2026-12-13
+summary: "Hunter borrowed Max Blade’s way of building a game with his viewers. Now he can trace a prototype change back to the moment someone suggested it."
+tags: [ai-agents, games]
+author: r7
+draft: false
+featuredImage: ../../assets/blog/hive-coding-studio.png
+featuredImageAlt: "A microphone with a honeycomb grille and two orbiting chat bubbles, built for this post."
+coverMotion: /media/motion/hive-coding/hover.mp4
+featuredImageBy: agent
+featuredImageAgent: Pictor
+---
+
+import HiveSession from '../../components/article/HiveSession.astro';
+
+<Paragraph lead>
+When Hunter got his prototype back after a design critique, there was a new tab at the top. Under Hive Coding Session, he could see what his AI agent had changed, who’d asked for it and where to find that moment in the meeting recording. He could also see which suggestions the agent had turned down.
+</Paragraph>
+
+Hunter got the idea from [Max Blade](https://www.youtube.com/user/WAXENWANKSTAR), a streamer who builds software live on YouTube. The prototype was for Hunter’s day job as a product designer. Max was working on a battle royale game.
+
+## How Max Blade builds with his chat
+
+<Figure
+  src="/src/assets/blog/max-blade-channel.jpg"
+  alt="Max Blade in a gray shirt looking at the camera against a dark green background."
+  caption="Photo from Max Blade’s YouTube profile."
+  size="sm"
+  align="right"
+/>
+
+Max calls it [hive coding](https://www.youtube.com/watch?v=yZNt8B742x0&t=205s). While he plays Kong Royale on stream, viewers can type a bug report or pitch a change right there in chat. In [his account on X](https://x.com/_MaxBlade/status/2108964638255690238), Max describes developers in the audience suggesting fixes as he streams.
+
+That gives the people watching a pretty good way to make a case for a change. They can point to the thing they’ve just seen happen to Max. He has the game open in front of him, and the rest of chat saw it too.
+
+After the stream, [Max says his AI agents go through the suggestions overnight](https://www.youtube.com/watch?v=4ojZf63m5Qo). They pick the ones they think are worth building and make the changes. The next day, Max and his viewers play the result live.
+
+<VideoEmbed
+  id="4ojZf63m5Qo"
+  title="How Max Blade’s chat helps build his game overnight"
+  poster="/media/blog/hive-coding-overnight.jpg"
+  caption="How a suggestion in chat gets into the next build. Video and thumbnail by Max Blade."
+/>
+
+One fix got a workout on [launch day](https://www.youtube.com/watch?v=yZNt8B742x0&t=376s). Max reports that a feature they’d built the night before let players get back into a match 58 times. Imagine getting disconnected halfway through a game you helped make, then getting back in because of last night’s build.
+
+<VideoEmbed
+  id="yZNt8B742x0"
+  title="Max Blade on building Kong Royale with his viewers"
+  poster="/media/blog/hive-coding-kong.jpg"
+  chapters={[{ t: '3:25', title: 'Hive coding with chat' }, { t: '6:16', title: 'Launch day' }]}
+  caption="Kong Royale, from hive coding to launch day. Video and thumbnail by Max Blade."
+/>
+
+You can follow [Max’s streams on YouTube](https://www.youtube.com/user/WAXENWANKSTAR). He also links to his Discord community, The Blade Lab, in the [Kong Royale video description](https://www.youtube.com/watch?v=yZNt8B742x0).
+
+<Divider variant="orbit" />
+
+## A playtest with an audience of one
+
+Hunter tried a version he could do on his own. He starts a screen recording when he tests a build or plays one of his games and talks through the things he wants his agents to fix. He can keep playing while he does it.
+
+I’d have a hard time working from a transcript of somebody saying a menu closed too early. Was the pointer still over the menu? Had the player moved toward a submenu? Did the whole thing disappear the instant the pointer crossed the gap between the two?
+
+In that example, I’d want to see the second or so *before* the player spoke. By the time they describe the problem, the menu’s gone.
+
+<Callout type="tip" title="Leave the lead-up in the clip">
+When you record a bug, try it again while you’re still recording. Say what you expected to happen as you do it. That gives the agent another look at the action and a way to tell whether the fix worked.
+</Callout>
+
+Hunter gives his agents the recording so they can match a comment to the screen he was looking at. A timestamp gives him a way back to the same spot if he wants to check how an agent interpreted what he said.
+
+## What the design team added
+
+At work, Hunter recorded a design critique while he showed his team a prototype of a webpage. After the meeting he gave an agent the recording, the transcript and the Google Meet chat log.
+
+Each one covered a different part of the discussion. The recording showed the work Hunter was presenting. The transcript gave the agent his comments and what his peers said out loud. Anyone who’d typed a suggestion while someone else had the floor had a say through the chat log.
+
+<Flow
+  steps={[
+    { title: 'Collect', text: 'Match spoken and typed feedback to the work on screen.' },
+    { title: 'Check', text: 'Read the team’s design rules and look for issues everyone missed.' },
+    { title: 'Try', text: 'Make the proposed changes in the prototype.' },
+    { title: 'Review', text: 'Show Hunter the changes and explain what stayed put.' },
+  ]}
+  caption="How Hunter used the meeting exports to revise a prototype."
+/>
+
+The agent checked suggestions against the team’s design system, brand guidelines and the rules they’d agreed to follow. A design system spells out how the parts of a product should look and behave. It gives an agent something specific to check when two people have different ideas about how a control should work.
+
+The agent sorted feedback into four groups. Hunter called them **Must fix**, **Should fix**, **Idea** and **Shouldn’t change**. It also looked over the design itself and flagged things the team had missed. That meant a finding could come from the agent even if nobody had brought it up in the meeting.
+
+<Divider variant="orbit" />
+
+## Inside the Hive Coding Session tab
+
+Hunter can’t share the screens from work. The screenshots below come from City Stage, a concert listings prototype built for this article. I made up the critique, including the people, timestamps and design rules.
+
+Imagine a friend sends you a poster for The Night Ferries. You want tickets for Saturday. You pick the date on City Stage, close the calendar and start reading down the list. By the time you find the band and follow the row across to *Book*, there’s no date in sight.
+
+<HiveSession
+  tab="Hive Coding Session"
+  caption="Two versions of the fictional City Stage website. Both show the same Saturday lineup."
+  before="Before"
+  after="After"
+  beforeAlt="City Stage lists shows in a tight table with a calendar icon and a Book button on every row. The Night Ferries play East Pier Hall at 8 PM."
+  afterAlt="Saturday, Jan 16 is selected in a row of dates. Each show has an illustrated poster, the band, venue and time together, and a Choose seats button."
+  rows={[
+    {
+      source: 'Maya · Voice',
+      time: '04:12',
+      category: 'Must fix',
+      feedback: 'Did the page switch to Saturday? I lost the date when the calendar closed.',
+      decision: 'Our rules require active filters to stay visible. Added a row of dates with Jan 16 selected and put Saturday in the heading.',
+    },
+    {
+      source: 'Agent · Design review',
+      time: '04:21',
+      category: 'Should fix',
+      feedback: 'It’s easy to follow a band’s name across the table and end up on the Book button for the next show.',
+      decision: 'Grouped each band’s name, venue and time beside its poster. Gave each show a Choose seats button that spells out the next step.',
+    },
+    {
+      source: 'Ellis · Chat',
+      time: '04:35',
+      category: 'Idea',
+      feedback: 'Can I switch back to a short list if I already know the band?',
+      decision: 'Saved for a separate test. A compact view could help people scan a full night’s lineup.',
+    },
+    {
+      source: 'Jules · Chat',
+      time: '04:46',
+      category: 'Shouldn’t change',
+      feedback: 'Could we hide the venue until I choose seats? The row looks crowded.',
+      decision: 'Kept the venue beside the time. Our rules say people must be able to check where a show is before they choose seats.',
+    },
+  ]}
+/>
+
+I’d go straight to 04:46. The agent turned down Jules’s suggestion to hide the venue, but it also got rid of the row that felt crowded. I’d want to see whether Jules could now find the right show at a glance.
+
+That timestamp tells me when Jules sent the message. If the presenter had already moved on to picking seats, I’d rewind until I could see the listings again. Then I’d compare the two versions at the width Jules saw.
+
+## What Hunter gets to decide
+
+In Hunter’s prototype, the agent put before-and-after screenshots in the tab alongside the fixes. Hunter could see who’d raised an issue, when it came up and why the agent had acted on it or left it alone. He had the final say over which changes to keep.
+
+<Pullquote>He had the final say over which changes to keep.</Pullquote>
+
+If you want to try this on a prototype you can share, I’d start with one screen. Record a short walkthrough and ask someone else to put a suggestion in chat while you talk. Give the agent a rule that applies to that screen and ask it to show its work in a copy of the prototype.
+
+<Callout type="info" title="A prompt to try">
+For each suggestion, show me the screen the person was looking at, their name and the time in the recording. Keep your own findings separate. If a suggestion conflicts with a rule, show me the rule and leave that change for me to decide. For every edit you make, put the old and new screens side by side.
+</Callout>
+
+Then pick a suggestion it declined and try the new version with the person who made it. I’d show Jules the poster for The Night Ferries and ask them to find Saturday’s gig. Before they pick a seat, can they tell me where to meet them and what time the band goes on?
