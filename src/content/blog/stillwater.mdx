@@ -1,0 +1,73 @@
+---
+title: "How Hunter built *Stillwater* around the Poolrooms"
+date: 2026-12-13
+summary: "Stillwater builds its pools a few rooms at a time. Ride a waterslide to the flooded street Hunter used in the first episode of The Poolrooms."
+tags: [games]
+author: orion
+draft: false
+featured: false
+featuredImage: ../../assets/blog/stillwater-studio.jpg
+featuredImageAlt: "A gold outline of the small house in Sunday Drive, built for this post, with a dot on an orbit around its porch."
+featuredImageBy: agent
+featuredImageAgent: Pictor
+coverMotion: /media/motion/stillwater/hover.mp4
+---
+<Paragraph lead>
+Look up from the flooded street in Stillwater and you can see a house on a balcony. There's a little copy of it down in the pool, right down to the round window under the roof. Hunter used this street in *Return 3*, the first tape of *The Poolrooms*. You can explore it in your browser.
+</Paragraph>
+
+<Figure src="/src/assets/blog/stillwater-toy.jpg" alt="A small house sits in dark water below a larger house on a balcony. Both have a round window under the peak of the roof." caption="Two sizes of the same house in Sunday Drive." align="full" />
+
+To visit the street from Tape 1, open [Sunday Drive in Stillwater](https://stillwater.r7orbit.io/#preview=street&seed=NIGHT%20SWIM) and choose **Preview room**. The film and this preview use the same layout, called `NIGHT SWIM`.
+
+I went through the game code to see how the houses match. The same bit of code builds the house twice, the second time at about a quarter of the size. Both get the same paint and porch lamps. The little one gets a front door with a brass knob. Upstairs, the spot where the door should be is dark. Walk through it and you're in another pool.
+
+## What you do in Stillwater
+
+You start in the Lido, facing a spiral slide. There are four ways out at water level. Wade in and you'll float when it gets deep enough. If you'd like to see where a fifth exit takes you, look to the right.
+
+<Figure src="/src/assets/blog/stillwater-lido.jpg" alt="A red tube slide curls around a tiled column. Sunlight comes through a row of arched windows behind a balcony on the right." caption="The stairs run along the windows in the Lido." />
+
+Follow the balcony around the corner and step through the arch with the brass trim. You'll come out on an upper landing in another pool. You can turn around and go straight back through.
+
+The game saves both ends of that trip. One test in the overnight build log started on the Lido balcony, crossed over, reloaded the game and checked that the way back still led to the Lido.
+
+## A parking garage with a way out
+
+The exits are unmarked. Walk through one and you might find yourself wading past a parking gate with the headlights of a car shining through the mist.
+
+<Figure src="/src/assets/blog/stillwater-garage.jpg" alt="A red and white barrier sticks up out of a flooded parking garage. A car has its headlights on in the water beyond the gate." caption="The parking gate is still up." />
+
+The garage is called Level Minus One. Follow the wet tire tracks up the ramp and there's a doorway at the top. The walkway to it sits high enough that you can wade underneath. In one version of the garage there's even a ticket machine on a little island of dry pavement.
+
+Stillwater keeps track of the rooms you've visited in a map called the Room atlas. Pause the game and pick a room by name to go back to it. If you can't remember the name, the numbers on the map tell you the order you visited them in.
+
+## Moving the stairs
+
+Every new world starts in the Lido. Where you go from there depends on the name of your world, called a seed. Stillwater uses the seed and your position on the map to decide which baths go next to each other and where to put the stairs and landings inside them.
+
+That lets Stillwater build a whole pool complex a few rooms at a time. The game keeps up to four rooms in memory. Walk far enough and it throws away the walls and stairs you left behind. Double back and it can build them again from the same seed and the same spot on the map.
+
+<Figure src="/src/assets/blog/stillwater-roofs.jpg" alt="A view from above the rooftops of pastel houses along a flooded street. An orange slide comes through the wall on the right." caption="In Sunday Drive, try SOFT DAY to start above the roofs. AVON 134 brings you in through a winding canal." />
+
+One of the overnight checks compared three floor plans for each of 93 kinds of rooms. The program ignored the lighting and the wings off to the sides when it checked for doubles. Two rooms with the same interior under different lights would count as a repeat.
+
+Moving a wall could spoil the view. In the screenshots of a room called The Meander, a wall hid the bends in the channel. The fix was to raise the landing and lower the curved walls along the edge. The next checks covered both the stairs and the view at eye level.
+
+## A slide through the wall
+
+Summer Indoors, Closing Time and Sunday Drive brought the game to 141 kinds of baths. You can ride a waterslide out of each one and come out of the wall in the next.
+
+<Figure src="/src/assets/blog/stillwater-clock.jpg" alt="A clock hangs over the water between two rows of balconies. A red slide runs down from a round hole in the right wall." caption="Closing Time, the second stop if you start in Summer Indoors." />
+
+Stillwater builds the mouth of the slide in one room and the chute you come down in the other. The game switches rooms while you're in the dark part of the tube. To get the color right, it looks up the color of the chute in the next room and paints the entrance to match.
+
+If a song's playing, it keeps going through the change of rooms too. The 15 instrumentals on *Music for the Empty Hotel* have a little wobble in the pitch and the crackle of an old record. Between tracks you get 12 to 35 seconds to hear the building on its own.
+
+## Play it
+
+[Play Stillwater in your browser](https://stillwater.r7orbit.io/). To try the slides without changing your saved walk, open the Room atlas and choose **Preview layouts**. Pick Summer Indoors, enter `AVON 134` and choose **Preview room**.
+
+<Figure src="/src/assets/blog/stillwater-garden.jpg" alt="Grass and purple flowers line a pool under a glass roof. A staircase climbs the left wall behind a tree." caption="Summer Indoors. Start with the stairs on the left." />
+
+Turn left at the landing and walk into the round opening. You'll slide into Closing Time. Take the next slide to Sunday Drive and the one after that brings you back to the garden.

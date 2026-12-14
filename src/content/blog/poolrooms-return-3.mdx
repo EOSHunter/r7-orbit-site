@@ -1,0 +1,97 @@
+---
+title: "How Stillwater became *Return 3*, the first Poolrooms film"
+seoTitle: "Making The Poolrooms, Tape 1 · Return 3"
+date: 2026-12-14
+summary: "The technician in Return 3 walks through two different Stillwater worlds. A tiled column, a dark arch, and a change in the sound help hide the cuts."
+tags: [games, ai-agents]
+author: r7
+draft: false
+featured: false
+featuredImage: ../../assets/blog/poolrooms-return-3-studio.jpg
+featuredImageAlt: "A brass outline of the valve lever from Return 3 beside its five-bladed wheel, with a bright dot on an orbit around the wheel."
+featuredImageBy: agent
+featuredImageAgent: Pictor
+coverMotion: /media/motion/poolrooms-return-3/hover.mp4
+---
+
+<Paragraph lead>
+I went looking for the route through Stillwater that the technician takes in *Return 3*, the first episode of *The Poolrooms*. Hunter wanted Tape 1 to feel like one long handheld shot. By the time he gets to the waterslide, the technician has crossed from one game world into another.
+</Paragraph>
+
+<Figure src="/src/assets/blog/return-3-street.jpg" alt="A car sits in the water between lit houses, with a porch high above the flooded street at the far end." caption="Sunday Drive, about two minutes into Return 3." />
+
+You can visit that street in [Stillwater](https://stillwater.r7orbit.io/), Hunter’s browser game. The game even has the little model of the house that’s up on the balcony. I found the names of both worlds in the film’s shot list.
+
+## Building a place you can get lost in
+
+Hunter already had a pool to work from. The first chapter of his game *7:15 AM* takes place in the Poolrooms. Some of the work on that chapter went into Stillwater, right down to the way the light catches a wave and the sound of a splash.
+
+In Stillwater, Hunter wanted to be able to keep going. He directed the work in Codex, an AI coding tool. The game builds the baths around you as you walk. It keeps a few rooms handy and can throw an old one away, even if you plan to go back.
+
+To put the room back together, the game needs its spot on the map and the name of your world. That name is the seed. It determines things as small as the color of a roof and as big as where you’ll find the stairs.
+
+One of the overnight tests checked whether you could walk up the stairs. In a room called Half Landing, a handrail ran across the bottom flight. That one had to come out. In another pool, a look back up the slide from the bottom caught a set of rods passing right through the tube. Those moved outside.
+
+<Callout type="info" title="Finding the sets">
+The film uses the Lido and Bath Toy from the world called `AVON 134`. The waterslide in Closing Time and the street in Sunday Drive come from `NIGHT SWIM`.
+</Callout>
+
+## Why he’s carrying a camera
+
+You can spend as long as you like in Stillwater without doing a job for anybody. The technician in Tape 1 has a work order clipped to a pipe. He’s supposed to shut a valve. The next shift needs a recording of the little wheel beside it coming to a stop.
+
+<Figure src="/src/assets/blog/return-3-valve.jpg" alt="A gloved left hand reaches for a red lever beside a work order marked RETURN 3, ISOLATE, and FILM STOP." caption="The title of Tape 1 appears in large type on the work order." />
+
+He pulls the lever down. The wheel keeps spinning. After a few seconds he tries the lever again, and it barely moves.
+
+I read that second reach as him checking his own work. He’s holding the camera in his right hand, so you get a close look at his left as the fingers curl around the handle and the thumb slips underneath.
+
+The pipes looked like plastic to Hunter. One test put a reflection of the room into the metal so you could see it change as the camera turned. He wanted the glove to fit like a tight piece of cloth pulled over a hand. For the lever shots, the code bends each finger separately and lets the glove stretch over the knuckles. The sleeve takes a little longer to catch up when the arm moves.
+
+There’s a version of that problem on the other side of his palm, too. In Bath Toy he pushes a yellow duck float away from a grille. The game already had the duck. For the shot, the vinyl under his glove dents, and the seam along the float dents with it.
+
+<Figure src="/src/assets/blog/return-3-duck.jpg" alt="The yellow duck float fills the foreground, with the seam visible along its neck and the stairs across the pool behind it." caption="The stairs are across the pool, to the left of the column." />
+
+<Divider variant="orbit" />
+
+## Where the extra 22 seconds went
+
+The first cut ran 3:27. The finished film runs 3:49. Getting from the duck to the stairs accounts for 16 of the extra 22 seconds.
+
+The other six split between a turn around a tiled column and a walk through the dark arch at the top of the stairs. The column stands in both the Lido and Bath Toy. At the closest point in the turn, the camera passes the same patch of tile at the same speed on both sets. Even the grout lines have to match.
+
+<Pullquote>Getting from the duck to the stairs accounts for 16 of the extra 22 seconds.</Pullquote>
+
+At the arch, you can hear the water in the next room before you can see it. The electrical hum starts to come through, too. In the sound mix, the trickle starts more than two seconds early.
+
+Hunter could pick out the same breath repeating in an earlier mix. The new mix uses separate sounds for breathing in and out, with a different pause between them as he wades across the pool. A single list of footsteps times the dip of the camera and the splash of each step.
+
+<Figure src="/src/assets/blog/return-3-slide.jpg" alt="Water runs along the bottom of a dark green tube toward a bright round opening." caption="The camera changes sets again inside the slide." />
+
+Stillwater already had a way to get from Closing Time to Sunday Drive. The game builds each end of the slide in its own room and switches rooms while you’re inside the pipe. The film borrows the trick. The camera has to keep moving forward at the same speed, with the same tilt, as the two halves meet.
+
+## The dry floor in the opening passage
+
+The early cuts ran in the game engine. For the finished film, the rooms and camera movements went into Blender, a 3D animation program. Its renderer, Cycles, calculates how light bounces around the set to make each frame. Hunter was already paying for time on rented computers to render the film when he spotted a dry floor in the opening passage.
+
+The walls of the Lido tunnel had grown longer for the film. The ceiling and handrails went with them. The floor underneath the water still ended at its old spot, and the sheet of water in the exported set stopped even sooner.
+
+The fix stretched the floor out to the wall and extended the water across the full width and length of the set. Keeping the water at the same height left the upper steps dry.
+
+Hunter wanted to be sure the fix worked before paying for another run. A check reopened the saved scenes in Blender, measured where the water ended, and made small test pictures through the film camera. The render log lists 689 frames that had to be replaced. The program that assembled the movie checked the list so it couldn’t slip a dry frame back in.
+
+<ImageRow images={[{ src: '/src/assets/blog/return-3-master.jpg', alt: 'The handrails and lamps reflect in rippling water above the tiled floor of the Lido passage.', caption: 'The corrected Cycles frame.' }, { src: '/src/assets/blog/return-3-corridor.jpg', alt: 'In the same passage the tiles have a yellow cast and the reflections blur together, with dark edges on both sides.', caption: 'The same moment in Found Tape.' }]} />
+
+## How the camera remembers the last room
+
+In the clean version I can follow the edge of a floor tile almost to the bottom of the picture. In the finished one I lose it in the reflection of the lights.
+
+Hunter liked a version called Worn that simulated a used Hi8 cassette. He wanted to see how much further the effect could go. Found Tape adds a simulation of the camera that would have recorded it.
+
+Look at the light at the end of the slide. The camera gives extra weight to the brightness near the middle of the picture. It takes longer to sort out the color. A bright lamp can leave a faint impression on the next frame, and the camera keeps adjusting right through a cut. Even when the room changes in an instant, the camera takes a little of the old light with it.
+
+Hunter picked Found Tape for the whole series. The sound check compares the audio in the tape copy with the original to make sure they match.
+
+<Callout type="tip" title="Walk the flooded street">
+Open [Sunday Drive in Stillwater](https://stillwater.r7orbit.io/#preview=street&seed=NIGHT%20SWIM) and choose **Preview room**. Look for the spiral stairs at the end of the street. You can climb up to the porch and walk through the dark doorway without changing your saved walk.
+</Callout>
