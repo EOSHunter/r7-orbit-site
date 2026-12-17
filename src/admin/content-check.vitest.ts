@@ -39,6 +39,16 @@ describe('the editor runs the build’s rules: everything already on the site pa
 describe('what the audit of 2026-11-06 found the editor let through', () => {
   const blog = { title: 'A post', date: '2026-11-06', summary: 'One line.', tags: [], body: 'Words.' };
 
+  it('accepts a tip illustration and requires its description and agent credit', () => {
+    const tip = { ...blog, format: 'tip', topics: ['prompting'], checked: '2026-11-06',
+      checkedWith: 'Fixture', featuredImage: '../../assets/learn/test.webp',
+      featuredImageAlt: 'An instrument', featuredImageBy: 'agent', featuredImageAgent: 'Pictor' };
+    const issues = (data: Record<string, unknown>) => schemaProblems('learn', data, labelsOf('learn'));
+    expect(issues(tip)).toEqual([]);
+    expect(issues({ ...tip, featuredImageAlt: '' }).join(' ')).toMatch(/alt/i);
+    expect(issues({ ...tip, featuredImageAgent: '' }).join(' ')).toMatch(/agent/i);
+  });
+
   it('a series without its part number, named by the box the author sees', () => {
     expect(schemaProblems('blog', { ...blog, series: 'Building R7' }, labelsOf('blog'))).toEqual([
       'Part number in the series: seriesOrder is required when series is set',

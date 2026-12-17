@@ -1,15 +1,15 @@
 ---
 import AuthorPage from '../../../../components/AuthorPage.astro';
+import Profile from '../../../../../overprint/Profile.astro';
+import { loadEdition } from '../../../../../overprint/edition';
 import { postsByAuthor } from '../../../../lib/authors';
-import { getAuthors } from '../../../../lib/authors-queries';
-import { getAllPosts } from '../../../../lib/content-queries';
 import { pageCount } from '../../../../lib/listing';
 
 export async function getStaticPaths() {
-  const [authors, all] = await Promise.all([getAuthors(), getAllPosts()]);
-  return authors.flatMap((author) => {
+  const { all, authors, agents } = await loadEdition();
+  return [...authors.values()].flatMap((author) => {
     const posts = postsByAuthor(all, author.slug);
-    const pages = pageCount(posts.length);
+    const pages = pageCount(agents.find(agent => agent.slug === author.slug)?.pictures.length || posts.length);
     return Array.from({ length: pages - 1 }, (_, i) => ({
       params: { slug: author.slug, page: String(i + 2) },
       props: { author, posts, pages },
@@ -21,4 +21,4 @@ const { author, posts, pages } = Astro.props;
 const page = Number(Astro.params.page);
 ---
 
-<AuthorPage {author} {posts} {page} {pages} />
+{author.kind === 'agent' ? <Profile slug={author.slug} {page} /> : <AuthorPage {author} {posts} {page} {pages} />}

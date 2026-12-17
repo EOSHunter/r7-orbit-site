@@ -1,0 +1,153 @@
+---
+import Frame from './Frame.astro';
+import NewsProof from './NewsProof.astro';
+import Icon from './PressIcon.astro';
+import { loadEdition } from './edition';
+import { toCard } from '../src/lib/post-cards';
+import { longDate, shortDate, titleParts, plainTitle } from '../src/lib/text';
+import { postUrl } from '../src/lib/content';
+import './news-proofs.css';
+
+const edition = await loadEdition();
+const desk = edition.home.data.sections.find(s => s.type === 'news-desk');
+const news = edition.articles.filter(p => p.collection === 'news');
+// These three local stories have deliberately different material: line art, a product graphic and a document.
+const ids = [
+  '2026-12-17-claude-sign-in-with-claude',
+  '2026-12-17-google-gemini-titanium',
+  '2026-12-16-cma-meta-whatsapp-ai-agents',
+];
+const samples = await Promise.all(ids.map(async id => {
+  const post = news.find(p => p.id === id);
+  if (!post) throw new Error('Missing news sample ' + id);
+  const card = await toCard(post);
+  const { sourceUrl } = post.data as { sourceUrl?: string };
+  if (card.kind !== 'news' || !card.cover || !card.coverCredit || !sourceUrl) {
+    throw new Error('Choose a credited news image for ' + id);
+  }
+  return {
+    title: plainTitle(card.title), parts: titleParts(card.title), href: card.href,
+    summary: card.summary, date: longDate(card.date), short: shortDate(card.date), credit: card.coverCredit,
+    cover: card.cover, source: sourceUrl,
+  };
+}));
+const options = [
+  { id: 'editorial', letter: 'A', name: 'Editorial' },
+  { id: 'offset', letter: 'B', name: 'Offset print' },
+  { id: 'marks', letter: 'C', name: 'Press marks' },
+];
+---
+<Frame {edition} current="/news/" title="News images · Local preview">
+  <section class="news-proofs" data-surface="paper" aria-labelledby="proof-title">
+    <div class="op-wrap">
+      <header class="proof-intro">
+        <div>
+          <p class="op-label">Local edition <span>/</span> News desk</p>
+          <h1 class="op-display" id="proof-title">News <span>images</span></h1>
+        </div>
+        <div class="proof-tools">
+          <div class="proof-switch" role="group" aria-label="Preview background">
+            <button class="op-label" type="button" data-surface-choice="paper" aria-pressed="true">News page</button>
+            <button class="op-label" type="button" data-surface-choice="desk" aria-pressed="false">News desk</button>
+          </div>
+          <p class="op-caption">Open an image to see it in context.</p>
+        </div>
+      </header>
+      <div class="print-columns heading-row" aria-hidden="true">
+        {options.map(o => (
+          <div class="option-name"><span class="op-label">{o.letter}</span>{o.name}</div>
+        ))}
+      </div>
+      {samples.map(sample => (
+        <section class="print-columns sample-row" aria-label={sample.title}>
+          {options.map(o => (
+            <div class="proof-cell">
+              <h2 class="option-name"><span class="op-label">{o.letter}</span>{o.name}</h2>
+              <NewsProof {sample} treatment={o.id} name={o.name} />
+            </div>
+          ))}
+          <dialog class="preview-story" aria-label={`Framing preview for ${sample.title}`}>
+            <div class="preview-toolbar">
+              <div class="proof-switch" role="group" aria-label="Image treatment">
+                {options.map(o => (
+                  <button type="button" class="op-label" data-style-choice={o.id} aria-label={o.name}>
+                    {o.letter}<span> / {o.name}</span>
+                  </button>
+                ))}
+              </div>
+              <form method="dialog"><button aria-label="Close preview"><Icon name="close" /></button></form>
+            </div>
+            <div class="preview-stage">
+              <div class="article-sample">
+                <p class="op-label">News &nbsp;/&nbsp; {sample.date}</p>
+                <h2><a href={sample.href}>{sample.parts.map(part => part.em ? <em>{part.text}</em> : part.text)}</a></h2>
+                <p>{sample.summary}</p>
+              </div>
+              <NewsProof {sample} treatment="editorial" />
+              {desk && (
+                <div class="desk-sample dispatch">
+                  <h2>{plainTitle(desk.heading)}</h2>
+                  <ol>
+                    <li><time class="op-label">{sample.short}</time>
+                      <a href={sample.href}>{sample.title}</a><Icon name="jump" /></li>
+                    {news.filter(p => postUrl(p) !== sample.href).slice(0, 3).map(item => (
+                      <li><time class="op-label">{shortDate(item.data.date)}</time>
+                        <a href={postUrl(item)}>{plainTitle(item.data.title)}</a><Icon name="jump" /></li>
+                    ))}
+                  </ol>
+                </div>
+              )}
+            </div>
+          </dialog>
+        </section>
+      ))}
+    </div>
+  </section>
+</Frame>
+
+<script>
+  const comparison = document.querySelector<HTMLElement>('.news-proofs')!;
+  const surfaces = comparison.querySelectorAll<HTMLButtonElement>('[data-surface-choice]');
+  function changeSurface(surface: string) {
+    comparison.dataset.surface = surface;
+    for (const button of surfaces) {
+      button.setAttribute('aria-pressed', String(button.dataset.surfaceChoice === surface));
+    }
+  }
+  const pageUrl = new URL(location.href);
+  if (pageUrl.searchParams.get('view') === 'desk') changeSurface('desk');
+  for (const button of surfaces) button.addEventListener('click', () => {
+    const surface = button.dataset.surfaceChoice!;
+    changeSurface(surface);
+    if (surface === 'desk') pageUrl.searchParams.set('view', 'desk');
+    else pageUrl.searchParams.delete('view');
+    history.replaceState(history.state, '', pageUrl);
+  });
+  for (const row of comparison.querySelectorAll('.sample-row')) {
+    const dialog = row.querySelector('dialog')!;
+    const preview = dialog.querySelector<HTMLElement>('.news-print')!;
+    const choices = dialog.querySelectorAll<HTMLButtonElement>('[data-style-choice]');
+    function show(choice: string) {
+      preview.dataset.trim = choice;
+      for (const button of choices) {
+        button.setAttribute('aria-pressed', String(button.dataset.styleChoice === choice));
+      }
+    }
+    for (const button of choices) button.addEventListener('click', () => show(button.dataset.styleChoice!));
+    for (const link of row.querySelectorAll<HTMLAnchorElement>('[data-enlarge]')) {
+      link.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        show(link.closest('figure')!.dataset.trim!);
+        dialog.showModal();
+        dialog.scrollTop = 0;
+        dialog.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus({ preventScroll: true });
+      });
+    }
+    dialog.addEventListener('click', event => {
+      if (event.target !== dialog) return;
+      const box = dialog.getBoundingClientRect();
+      if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dialog.close();
+    });
+  }
+</script>

@@ -1,0 +1,10 @@
+---
+import type { ComponentProps } from 'astro/types';
+import VlogPage from '../src/components/VlogPage.astro';
+import { proofFor } from './covers';
+type Props = ComponentProps<typeof VlogPage>;
+const { post } = Astro.props;
+const proof = proofFor(Astro.url.pathname);
+const vlog = proof ? { ...post, data: { ...post.data, poster: proof.image.src, cover: proof.image.src, coverAlt: proof.alt, coverMotion: undefined } } : post;
+---
+<VlogPage {...Astro.props} post={vlog} />

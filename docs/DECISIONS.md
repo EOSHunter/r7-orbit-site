@@ -1,5 +1,11 @@
 # Decisions
 
+## Dec 17, 2026. Overprint on the public site
+
+Hunter chose the Overprint design for the public site. Use `overprint/brand/system.css` for its print palette and self-hosted type, `overprint/Frame.astro` for navigation and the search drawer, and `overprint/Head.astro` for metadata. The editor and the games keep their own interfaces. Preserve the original R7 mark. Run `node overprint/brand/export.mjs` to rebuild the site icons and social cards.
+
+News keeps the original editorial images and credits. Blogs, videos, projects and all four Learning Hub formats use distinct art-only compositions by Pictor. The 12 tips use original vector illustrations. Their prompt comparisons remain in the text. The Learning Hub pairs its section links with four paper colors. See [Studio instructions](../overprint/STUDIO.md) for the art index, local review galleries and approval workflow. The standard build serves the public pages and thumbnails. Review tools are development-only.
+
 Things only the author can decide or supply. Each has a recommendation so work can start; change the recommendation here and tell the agents. **Agents: do not invent answers to the "Supply" items; use the placeholders and ask.**
 
 Fill in the "Answer" column as you go. Anything blank uses the recommendation.

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="1024" height="1024" role="img" aria-labelledby="title desc" fill="#14191A">
+  <title id="title">Orbit</title>
+  <desc id="desc">The R7 mark on a cream planet. A yellow satellite traces a dark ring tipped toward the upper right.</desc>
+  <style>
+    @media (max-width: 110px) { .micro { display: none } }
+    @media (max-width: 54px) { .detail { display: none } .edge { stroke-width: 7 }  }
+  </style>
+  <defs>
+    <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="2.5" cy="2.5" r="1.22" fill="#14191A"/></pattern>
+    <path id="spark" d="M0-12Q1.6-1.6 12 0Q1.6 1.6 0 12Q-1.6 1.6-12 0Q-1.6-1.6 0-12Z"/>
+  </defs>
+  <path fill="#FA4224" d="M0 0h256v256H0z"/>
+  <circle cx="139" cy="139" r="92" fill="url(#dots)" class="detail"/>
+  <g fill="#FFFBEF" class="detail">
+    <use href="#spark" transform="translate(36 59) scale(1.083)"/>
+    <use href="#spark" transform="translate(205 205) scale(1.417)"/>
+    <use href="#spark" transform="translate(224 186) scale(0.500)"/>
+    <use href="#spark" transform="translate(53 214) scale(0.500)"/>
+  </g>
+  <g fill="#14191A" class="detail">
+    <use href="#spark" transform="translate(175 30) scale(0.583)"/>
+    <use href="#spark" transform="translate(39 86) scale(0.500)"/>
+    <use href="#spark" transform="translate(217 103) scale(0.500)"/>
+    <use href="#spark" transform="translate(82 229) scale(0.417)"/>
+  </g>
+  <g transform="rotate(-24 128 128)">
+    <g fill="none" stroke="#14191A">
+      <ellipse cx="128" cy="128" rx="119" ry="52" stroke-width="6"/>
+      <ellipse cx="128" cy="128" rx="119" ry="44" stroke-width="2.7" class="detail"/>
+      <ellipse cx="128" cy="128" rx="119" ry="37" stroke-width="1.6" class="micro"/>
+    </g>
+    <circle cx="38" cy="94" r="5"/>
+    <circle cx="129" cy="138" r="85"/>
+    <circle cx="128" cy="128" r="83" fill="#F4EEDB" stroke="#14191A" class="edge" stroke-width="5"/>
+    <path d="M49 134a79 79 0 0 0 158-1Q191 190 124 193Q70 192 49 134Z" fill="url(#dots)" class="detail"/>
+  </g>
+  <g transform="translate(65 75) scale(.205)">
+    <g fill="#14110a">
+      <path d="M598 0H65L166 98.5H351.5L208 242V407.5L324.5 524V273.5L598 0Z"/>
+      <path d="M162 231.5L208 185.5H0C31.7749 216.5 95.9597 279.6 98.5 284C101.04 288.4 141.892 285.833 162 284V231.5Z"/>
+      <path d="M366.5 284L434.5 225L610 407.5H483L366.5 284Z"/>
+    </g>
+  </g>
+  <g transform="rotate(-24 128 128)">
+    <g fill="none" stroke="#14191A">
+      <path d="M9 128a119 52 0 0 0 238 0" stroke="#F4EEDB" stroke-width="10"/>
+      <path d="M9 128a119 52 0 0 0 238 0" stroke-width="6"/>
+      <path class="detail" d="M9 128a119 60 0 0 0 238 0" stroke-width="2.8"/>
+      <path class="micro" d="M9 128a119 67 0 0 0 238 0" stroke-width="1.6"/>
+    </g>
+    <circle cx="230" cy="100" r="17"/>
+    <circle cx="230" cy="96" r="15" stroke="#14191A" stroke-width="4" fill="#FFCF51"/>
+    <path class="detail" d="M222 95q1-7 9-7" fill="none" stroke="#FFFBEF" stroke-width="4"/>
+    <circle cx="52" cy="168" r="8"/>
+  </g>
+</svg>

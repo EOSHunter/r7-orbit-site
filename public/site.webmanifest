@@ -4,8 +4,8 @@
   "description": "News, builds and the things in between: writing, videos, projects and code about building with AI.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#09090a",
-  "theme_color": "#09090a",
+  "background_color": "#F4EEDB",
+  "theme_color": "#F4EEDB",
   "icons": [
     {
       "src": "icon-192.png",

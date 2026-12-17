@@ -35,7 +35,7 @@ const edition = usesOrbitLayout(Astro.url.pathname);
             <ul class="cluster">
               {groups.map(({ format, total }) => (
                 <li>
-                  <a class="chip link" href={`#${LEARN_FORMATS[format].path}-h`}>
+                  <a class="chip link" data-format={format} href={`#${LEARN_FORMATS[format].path}-h`}>
                     <Icon name={LEARN_FORMATS[format].icon} small />
                     {LEARN_FORMATS[format].plural}{' '}
                     <span class="learn-jump-count">{total}</span>

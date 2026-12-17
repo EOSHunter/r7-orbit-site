@@ -1,0 +1,51 @@
+---
+import type { ComponentProps } from 'astro/types';
+import type { NavItem } from '../src/data/nav';
+import type Head from './Head.astro';
+import { loadEdition } from './edition';
+import IconSprite from '../src/components/IconSprite.astro';
+import Frame from './Frame.astro';
+import './interior.css';
+
+type Props = ComponentProps<typeof Head> & { current?: string; nav?: NavItem[] };
+const { current, ...meta } = Astro.props;
+const path = Astro.url.pathname;
+// Keep the pilot's original photo credit separate from the linked illustrator.
+const proofBody = path === '/blog/hive-coding/'
+  ? (await Astro.slots.render('default')).replace(
+      /(<figcaption class="article-hero-credit">[\s\S]*?)(<\/figcaption>)/,
+      '$1. Photo from Max Blade’s YouTube profile.$2',
+    )
+  : null;
+const section = path.split('/')[1] || 'lost';
+const edition = await loadEdition();
+const agents: Record<string, string> = {
+  blog: 'r7',
+  news: 'pulsar',
+  vlogs: 'hubble',
+  projects: 'kepler',
+  repos: 'kepler',
+  apps: 'orion',
+  newsletter: 'mercury',
+  learn: 'vega',
+  search: 'parallax',
+};
+const artwork = edition.agents.find((a) => a.slug === agents[section])?.avatar;
+---
+
+<Frame
+  {edition}
+  {section}
+  {artwork}
+  {...meta}
+  current={current ?? '/' + section + '/'}
+>
+  <Fragment slot="head">
+    <slot name="head" />
+  </Fragment>
+  <IconSprite />
+  {proofBody === null ? <slot /> : <Fragment set:html={proofBody} />}
+  <script>
+    import '../src/scripts/site.js';
+  </script>
+</Frame>

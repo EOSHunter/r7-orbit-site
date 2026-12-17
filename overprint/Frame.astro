@@ -1,0 +1,157 @@
+---
+import { site } from '../src/data/site';
+import { navItems, footerItems, type NavItem } from '../src/data/nav';
+import Finder from './Finder.astro';
+import { sections } from './nav';
+import Head from './Head.astro';
+import type { ComponentProps } from 'astro/types';
+import './navigation.css';
+import type { Edition } from './edition';
+import Icon from './PressIcon.astro';
+import './brand/system.css';
+import './paper.css';
+
+type Props = ComponentProps<typeof Head> & {
+  edition: Edition;
+  current?: string;
+  nav?: NavItem[];
+  section?: string;
+  artwork?: string;
+}
+const { edition, current, section, artwork, nav = navItems, ...meta } = Astro.props;
+const { buttons } = edition.home.data;
+const appLabel = buttons?.find((b) => b.url === '/apps/')?.label;
+
+const groups = sections(edition);
+---
+
+<!doctype html>
+<html lang="en" class:list={{ press: section }}>
+  <head>
+    <Head {...meta} noindex={import.meta.env.DEV || meta.noindex} />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <slot name="head" />
+  </head>
+  <body class="op" id="top">
+    <a class="skip op-btn" href="#main">
+      Skip to content
+    </a>
+    <header class="mast">
+      <div class="op-wrap bar">
+        <a class="imprint" href="/" aria-label={site.name}>
+          <img src="/assets/r7-mark-ink.svg" width="42" height="36" alt="" />
+          {site.name}
+        </a>
+        <nav class="primary" aria-label="Main" id="primary">
+          {nav.map((item) => {
+            const group = groups[item.href];
+            const key = 'menu-' + item.href.split('/')[1];
+            const here = item.href === current;
+            if (!group?.items.length)
+              return (
+                <a href={item.href} aria-current={here ? 'page' : undefined}>
+                  {item.label}
+                </a>
+              );
+            return (
+              <div class="branch">
+                <a href={item.href} aria-current={here ? 'page' : undefined}>
+                  {item.label}
+                </a>
+                <button
+                  class="expand"
+                  type="button"
+                  aria-label={item.label + ' menu'}
+                  aria-controls={key}
+                  aria-expanded="false"
+                >
+                  <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" />
+                  </svg>
+                </button>
+                <div id={key} class="submenu" hidden>
+                  <a class="menu-root" href={item.href}>
+                    {item.href === '/blog/' ? 'All posts' : 'All ' + item.label.toLowerCase()}
+                    <Icon name="arrow" />
+                  </a>
+                  <p class="op-label">{group.label}</p>
+                  {group.items.map((link) => (
+                    <a href={link.href}>
+                      {link.label}
+                      {link.count != null && <span class="op-label">{link.count}</span>}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </nav>
+        <div class="tools">
+          <a
+            href="/search/"
+            class="search-toggle"
+            aria-label="Search the site"
+            aria-expanded="false"
+            aria-controls="search-drawer"
+          >
+            <Icon name="search" />
+            <Icon name="close" />
+          </a>
+          <a class="op-btn mast-play" href="/apps/" aria-label={appLabel}>
+            <Icon name="play" />
+            Play
+          </a>
+          <button type="button" class="toggle" aria-expanded="false" aria-controls="primary" aria-label="Menu">
+            <Icon name="bars" />
+            <Icon name="close" />
+          </button>
+        </div>
+      </div>
+      <section id="search-drawer" aria-label="Site search" hidden>
+        <div class="op-wrap">
+          <Finder />
+        </div>
+      </section>
+    </header>
+    <main
+      id="main"
+      class:list={{ sheets: section }}
+      data-section={section}
+      style={artwork ? { '--desk-art': 'url(' + artwork + ')' } : undefined}
+      tabindex="-1"
+    >
+      <slot />
+    </main>
+    <footer>
+      <div class="op-wrap end">
+        <a class="imprint" href="/">
+          <img width="42" height="36" src="/assets/r7-mark-ink.svg" alt="" />
+          {site.name}
+        </a>
+        <nav aria-label="Footer">
+          {footerItems.map((item) => (
+            <a href={item.href}>{item.label}</a>
+          ))}
+          <a href="/latest/">Latest</a>
+          <a href="/tags/">Tags</a>
+          <a href="/privacy/">Privacy</a>
+        </nav>
+        <a class="text-action" href="#top">
+          Back to top <Icon name="up" />
+        </a>
+      </div>
+    </footer>
+    <dialog id="full-art" aria-label="Enlarged cover">
+      <form method="dialog">
+        <button aria-label="Close cover">
+          <Icon name="close" />
+        </button>
+      </form>
+      <figure>
+        <img alt="" />
+        <figcaption class="op-label"></figcaption>
+      </figure>
+    </dialog>
+    <script src="./interactions.ts"></script>
+  </body>
+</html>

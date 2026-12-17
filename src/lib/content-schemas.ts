@@ -275,7 +275,7 @@ export function postSchemas<R extends z.ZodType, I extends z.ZodType>({
         sources: z.array(z.object({ title: z.string().min(1).max(140), url: z.url() }).strict()).default([]),
         toc: z.boolean().optional(),
         // The entry's picture, as a blog post's: behind the headline, beside the contents and on its card (docs/LEARNING_HUB.md,
-        // "Visuals"). Made for the entry in R7 Orbit Studio; a tip has none (its card is its words).
+        // "Visuals"). A tip may also have its own illustration, with the same credit and alt rules.
         featuredImage: image().optional(),
         featuredImageAlt: z.string().optional(),
         featuredImageBy: z.enum(IMAGE_BY).default('me'),
@@ -289,9 +289,6 @@ export function postSchemas<R extends z.ZodType, I extends z.ZodType>({
             path: ['featuredImageAgent'],
             message: 'featuredImageAgent is required when featuredImageBy is agent (it is shown as "Image by <agent>")',
           });
-        }
-        if (data.featuredImage && format === 'tip') {
-          ctx.addIssue({ code: 'custom', path: ['featuredImage'], message: 'a tip has no picture: its card is its words (docs/LEARNING_HUB.md)' });
         }
         if (data.featuredImage && !String(data.featuredImageAlt ?? '').trim()) {
           ctx.addIssue({ code: 'custom', path: ['featuredImageAlt'], message: 'featuredImageAlt is required with a featuredImage' });

@@ -1,0 +1,81 @@
+---
+import { site } from '../src/data/site';
+import { renderSectionMarkdown } from '../src/lib/section-markdown';
+import { loadEdition } from './edition';
+import { number } from './marks';
+import Frame from './Frame.astro';
+import './people.css';
+import Portrait from './Portrait.astro';
+import Icon from './PressIcon.astro';
+import Workflow from './Workflow.astro';
+
+const edition = await loadEdition();
+const { about, agents, home } = edition;
+const { sections, title } = about.data;
+interface Props { pageTitle?: string; description?: string; }
+const { pageTitle = title, description = about.data.description } = Astro.props;
+const portrait = sections.find((s) => s.type === 'portrait');
+const heading = sections.find((s) => s.type === 'heading');
+const intro = sections.find((s) => s.type === 'text');
+const crew = home.data.sections.find((s) => s.type === 'team');
+if (!portrait) throw new Error('Missing About portrait');
+const [name, ...copy] = portrait.text.split(/\n\n+/);
+const bio = await renderSectionMarkdown(copy.join('\n\n').replaceAll(site.url + '/', '/'));
+---
+
+<Frame {edition} title={pageTitle} {description} current="/about/">
+  <slot slot="head" />
+  <section class="op-wrap feature about-lead" aria-labelledby="author-name">
+    <header>
+      <p class="by op-label">
+        <span class="op-disc"></span>
+        {title} <span>/</span> {site.name}
+      </p>
+      <h1 id="author-name" class="op-display">
+        {name.replace(/^##\s+/, '')}
+        <span aria-hidden="true">.</span>
+      </h1>
+    </header>
+    <Portrait image={portrait.image} alt={portrait.alt} />
+    <div class="biography">
+      <div class="bio-copy" set:html={bio} />
+      <div class="actions">
+        <a class="op-btn" href="#agents">
+          {crew?.moreLabel}
+          <Icon name="down" />
+        </a>
+        <a class="text-action" href="#how">
+          {crew?.eyebrow}
+          <Icon name="jump" />
+        </a>
+      </div>
+    </div>
+  </section>
+  <section id="agents" class="op-wrap roster" aria-labelledby="directory-heading">
+    <header class="section-titlebar">
+      <h2 class="op-display" id="directory-heading">
+        {heading?.text}
+      </h2>
+      <span class="op-label counter" aria-hidden="true">
+        {number(agents.length)} <span class="op-cross"></span>
+      </span>
+    </header>
+    <p class="roster-intro">{intro?.text}</p>
+    <ul class="directory" role="list">
+      {agents.map((agent) => (
+        <li id={'team-' + agent.slug}>
+          <a class="listing" href={agent.path}>
+            <img width="180" height="180" alt="" src={agent.avatar} />
+            <div>
+              <span class="op-label index-no">{number(agent.index + 1)}</span>
+              <h3 class="op-display">{agent.name}</h3>
+              <p>{agent.role}</p>
+            </div>
+            <Icon name="jump" />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+  <Workflow {edition} />
+</Frame>

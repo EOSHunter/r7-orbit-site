@@ -1,4 +1,5 @@
 ---
+import Profile from '../../../../overprint/Profile.astro';
 import AuthorPage from '../../../components/AuthorPage.astro';
 import { imagesByAgent, postsByAuthor } from '../../../lib/authors';
 import { getAuthors } from '../../../lib/authors-queries';
@@ -17,4 +18,4 @@ export async function getStaticPaths() {
 const { author, posts, images, pages } = Astro.props;
 ---
 
-<AuthorPage {author} {posts} {images} page={1} {pages} />
+{author.kind === 'agent' ? <Profile slug={author.slug} page={1} /> : <AuthorPage {author} {posts} {images} page={1} {pages} />}

@@ -1,0 +1,89 @@
+---
+import { proofFor } from './covers';
+import { cardAttrs } from '../src/components/cardAttrs';
+import CardMedia from '../src/components/CardMedia.astro';
+import AgentChip from '../src/components/AgentChip.astro';
+import NewsSignal from '../src/components/NewsSignal.astro';
+import NewsStat from '../src/components/NewsStat.astro';
+import PreviewBadge from '../src/components/PreviewBadge.astro';
+import PlayableBadge from '../src/components/PlayableBadge.astro';
+import StatusMark from '../src/components/StatusMark.astro';
+import { KIND_LABEL, type CardData } from '../src/lib/cards';
+import { getAuthorMap } from '../src/lib/authors-queries';
+import { LEARN_FORMATS } from '../src/lib/learn';
+import { NEWS_TOPIC_KICKERS } from '../src/lib/news-signal';
+import { plainTitle, shortDate, isoDate } from '../src/lib/text';
+import Icon from './PressIcon.astro';
+import Avatar from './Avatar.astro';
+
+interface Props {
+  post: CardData;
+}
+const { post: p } = Astro.props;
+const author = p.author && (await getAuthorMap()).get(p.author);
+const label =
+  p.kind === 'learn'
+    ? LEARN_FORMATS[p.format].label
+    : p.kind === 'news' && p.topic
+      ? NEWS_TOPIC_KICKERS[p.topic]
+      : KIND_LABEL[p.kind];
+const date = p.kind === 'repo' && p.updated ? p.updated : p.date;
+const cover = proofFor(p.href)?.cover ?? ('cover' in p ? p.cover : undefined);
+const attrs = { ...cardAttrs(p), class: 'card imprint-story' };
+const time = p.kind === 'learn' && p.time ? p.time : 'readTime' in p && p.readTime ? p.readTime + ' min read' : null;
+---
+
+<a {...attrs} data-type={p.kind}>
+  {cover ? (
+    <CardMedia {cover}>
+      {p.kind === 'vlog' && (
+        <span class="watch-label">
+          <Icon name="play" />
+          {p.duration}
+        </span>
+      )}
+    </CardMedia>
+  ) : p.kind === 'news' && (p.stat || p.topic) ? (
+    <div class="card-media">
+      {p.stat ? <NewsStat stat={p.stat} /> : p.topic && <NewsSignal topic={p.topic} symbol={p.symbol} seed={p.href} />}
+    </div>
+  ) : null}
+  <div class="story-info">
+    <div class="rail op-label">
+      <b>{label}</b>
+      <time datetime={isoDate(date)}>
+        {p.kind === 'repo' && p.updated ? 'Updated ' : ''}
+        {shortDate(date)}
+      </time>
+      {p.preview && <PreviewBadge label={p.preview} />}
+    </div>
+    <h3>{p.kind === 'repo' ? p.repo : plainTitle(p.title)}</h3>
+    <p>{p.summary}</p>
+    {p.kind === 'learn' && p.tools.length > 0 && <small>{p.tools.join(', ')}</small>}
+    {p.kind === 'news' && p.coverCredit && <small>Image by {p.coverCredit}</small>}
+    {p.kind === 'repo' && (
+      <small>
+        {[p.language, p.stars != null ? p.stars + ' stars' : '', p.forks != null ? p.forks + ' forks' : '']
+          .filter(Boolean)
+          .join(' · ')}
+      </small>
+    )}
+    <div class="story-credit">
+      {author && (
+        <span class="printed-by">
+          <Avatar author={author} lazy />
+          {author.name}
+          {author.kind === 'agent' && <AgentChip />}
+        </span>
+      )}
+      {time && <span>{time}</span>}
+      {p.kind === 'project' && (
+        <>
+          <StatusMark status={p.status} />
+          {p.playable && <PlayableBadge />}
+        </>
+      )}
+    </div>
+  </div>
+  <Icon name="jump" />
+</a>

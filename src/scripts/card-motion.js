@@ -9,7 +9,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
 function attach(video) {
   const media = video.closest('.card-media');
-  const card = video.closest('.card') ?? media;
+  const card = video.closest('.card, [data-motion-card], .toc-picture-open') ?? media;
   if (!media || !card || video.dataset.ready) return;
   video.dataset.ready = '1';
   let wanted = false;

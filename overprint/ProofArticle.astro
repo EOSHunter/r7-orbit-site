@@ -1,0 +1,17 @@
+---
+import type { ComponentProps } from 'astro/types';
+import ArticlePage from '../src/components/ArticlePage.astro';
+import { proofFor } from './covers';
+type Props = ComponentProps<typeof ArticlePage>;
+const { post } = Astro.props;
+const proof = proofFor(Astro.url.pathname);
+const article = proof ? { ...post, data: {
+  ...post.data,
+  featuredImage: proof.image,
+  featuredImageAlt: proof.alt,
+  featuredImageBy: 'agent' as const,
+  featuredImageAgent: 'Pictor',
+  coverMotion: undefined,
+} } : post;
+---
+<ArticlePage {...Astro.props} post={article} />

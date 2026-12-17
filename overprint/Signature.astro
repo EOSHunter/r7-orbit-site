@@ -1,0 +1,17 @@
+---
+import type { Author } from '../src/lib/authors';
+interface Props {
+  person?: Author;
+  current?: string;
+}
+const { person, current } = Astro.props;
+---
+
+{person && (
+  <a class="signature" href={person.path} aria-current={person.slug === current ? 'page' : undefined}>
+    <span class:list={['portrait-mark', { photo: person.kind === 'person' }]}>
+      <img width="32" height="32" alt="" loading="lazy" src={person.avatar} />
+    </span>
+    {person.name}
+  </a>
+)}

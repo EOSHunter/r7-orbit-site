@@ -1,0 +1,18 @@
+---
+import type { ComponentProps } from 'astro/types';
+import ProjectPage from '../src/components/ProjectPage.astro';
+import { proofFor } from './covers';
+
+type Props = ComponentProps<typeof ProjectPage>;
+const { post } = Astro.props;
+const proof = proofFor(Astro.url.pathname);
+// The project template reads its poster, alt and standalone cover from the entry.
+const project = proof ? {
+  ...post,
+  entry: {
+    ...post.entry,
+    data: { ...post.entry.data, cover: proof.image.src, coverAlt: proof.alt },
+  },
+} : post;
+---
+<ProjectPage {...Astro.props} post={project} />

@@ -1,0 +1,10 @@
+---
+import type { ComponentProps } from 'astro/types';
+import CardMedia from '../src/components/CardMedia.astro';
+import { proofFor } from './covers';
+type Props = ComponentProps<typeof CardMedia>;
+const { cover } = Astro.props;
+const proof = proofFor(Astro.url.pathname);
+const displayed = cover && proof ? { ...cover, motion: proof.cover.motion } : cover;
+---
+<CardMedia {...Astro.props} cover={displayed}><slot /></CardMedia>

@@ -1,0 +1,56 @@
+---
+import Icon from './PressIcon.astro';
+interface Props {
+  page?: boolean;
+}
+const { page = false } = Astro.props;
+const name = page ? 'site-index' : 'mast-index';
+---
+
+<div class="lookup" data-mode={page ? 'page' : 'bar'}>
+  <form
+    role="search"
+    action="/search/"
+    method="get"
+    class="query-line"
+    aria-label={page ? 'Site index' : 'Quick search'}
+  >
+    <Icon name="search" />
+    <input
+      id={name}
+      type="search"
+      autocomplete="off"
+      aria-label="Search stories, guides and agents"
+      name="q"
+      placeholder="Search posts and agents"
+    />
+    <button type="submit" aria-label="View search results">
+      <Icon name="arrow" />
+    </button>
+  </form>
+  <div class="result-head">
+    <p class="op-label" role="status" aria-live="polite"></p>
+    <a href="/search/" class="result-action" hidden>
+      View all <Icon name="jump" />
+    </a>
+  </div>
+  <ul role="list" class="result-list"></ul>
+  <button type="button" class="more-results" hidden>
+    Show more <Icon name="down" />
+  </button>
+  <template>
+    <li>
+      <a class="result">
+        <img width="128" height="72" alt="" />
+        <span class="result-copy">
+          <span class="result-meta op-label">
+            <b></b>
+            <span></span>
+          </span>
+          <strong></strong>
+        </span>
+        <Icon name="jump" />
+      </a>
+    </li>
+  </template>
+</div>

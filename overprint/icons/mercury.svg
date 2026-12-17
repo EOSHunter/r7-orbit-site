@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="1024" height="1024" role="img" aria-labelledby="title desc" fill="#14191A">
+  <title id="title">Mercury</title>
+  <desc id="desc">A sealed envelope sweeps along a tilted flight path past a cratered red planet.</desc>
+  <style>
+    @media (max-width: 110px) { .micro { display: none } }
+    @media (max-width: 54px) { .detail { display: none } .edge { stroke-width: 7 }  }
+  </style>
+  <defs>
+    <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="2.5" cy="2.5" r="1.22" fill="#14191A"/></pattern>
+    <pattern id="shade" width="4.4" height="4.4" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="2.2" cy="2.2" r="1.87" fill="#14191A"/></pattern>
+    <path id="spark" d="M0-12Q1.6-1.6 12 0Q1.6 1.6 0 12Q-1.6 1.6-12 0Q-1.6-1.6 0-12Z"/>
+  </defs>
+  <path fill="#FFE3D7" d="M0 0h256v256H0z"/>
+  <circle cx="133" cy="141" r="93" fill="url(#dots)" class="detail"/>
+  <circle cx="128" cy="128" r="90" fill="#FA4224"/>
+  <path d="M50 82Q44 171 139 183Q181 188 213 157A90 90 0 1 1 50 82Z" fill="url(#shade)" class="detail"/>
+  <g class="detail" fill="#982F1B">
+    <ellipse cx="102" cy="65" rx="18" ry="9" transform="rotate(-14 102 65)"/>
+    <ellipse cx="77" cy="89" rx="9" ry="6" transform="rotate(-30 77 89)"/>
+    <ellipse cx="146" cy="190" rx="20" ry="11" transform="rotate(-9 146 190)"/>
+    <ellipse cx="174" cy="176" rx="6" ry="4"/>
+  </g>
+  <g transform="rotate(-21 128 128)">
+    <path d="M49 97Q0 108 9 135C24 181 233 181 246 128Q248 106 212 99" stroke="#14191A" stroke-width="5" fill="none"/>
+    <path d="M11 146C36 197 234 183 246 139" fill="none" stroke="#14191A" stroke-width="2.5" class="detail"/>
+    <circle cx="49" cy="163" r="7" stroke="#14191A" stroke-width="4" fill="#FFCF51"/>
+    <path d="M16 110H114M2 128H99M26 146H120" stroke="#F4EEDB" stroke-width="10" class="detail"/>
+    <path d="M16 110H114M2 128H99M26 146H120" stroke="#14191A" stroke-width="5"/>
+    <path d="M90 76H232V174H90Z"/>
+    <path d="M83 67H225V164H83Z" fill="#FFFBEF" stroke="#14191A" class="edge" stroke-width="5.5"/>
+    <path d="M86 158v-83l64 46Z" fill="url(#dots)" class="detail"/>
+    <path d="M85 162l67-53 71 53" fill="#F4EEDB" stroke="#14191A" stroke-width="4.5"/>
+    <path d="M85 71 145 136Q153 144 162 136L223 71Z"/>
+    <path d="M85 69 146 126Q153 132 160 126L223 69Z" fill="#FFFBEF" stroke="#14191A" stroke-width="5" stroke-linejoin="round"/>
+    <circle cx="154" cy="126" r="20" fill="#214ADB" stroke="#14191A" stroke-width="4"/>
+    <use href="#spark" x="154" y="126" fill="#F4EEDB"/>
+  </g>
+  <g fill="#14191A" class="detail">
+    <use href="#spark" transform="translate(43 51) scale(1.250)"/>
+    <use href="#spark" transform="translate(62 33) scale(0.500)"/>
+    <use href="#spark" transform="translate(220 170) scale(1.167)"/>
+    <use href="#spark" transform="translate(203 193) scale(0.500)"/>
+  </g>
+  <circle cx="215" cy="216" r="3" class="detail"/>
+</svg>

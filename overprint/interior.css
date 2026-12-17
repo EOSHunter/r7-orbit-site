@@ -1,0 +1,328 @@
+@import '../src/styles/design-system/tokens.css' layer(kit);
+@import '../src/styles/design-system/components.css' layer(kit);
+@import '../src/styles/site.css' layer(kit);
+@import './fronts.css';
+@import './reading.css';
+@import './extras.css';
+
+/* Map existing component dimensions and tones to the Overprint palette. */
+html.press {
+  color-scheme: light;
+  --game-bg: var(--bg);
+  --game-one: var(--surface-1);
+  --game-two: var(--surface-2);
+  --game-three: var(--surface-3);
+  --game-void: var(--void);
+  --game-text: var(--text);
+  --game-dim: var(--text-3);
+  --game-brass: var(--brass);
+  --game-muted: var(--text-2);
+}
+.press body.op {
+  --bg: var(--op-paper);
+  --surface-1: var(--op-stock);
+  --surface-2: var(--op-ash);
+  --surface-3: var(--op-office);
+  --void: var(--op-key);
+  --text: var(--op-key);
+  --text-2: var(--op-charcoal);
+  --text-3: var(--op-slate);
+  --text-3-app: var(--op-slate);
+  --brass: var(--op-marine);
+  --brass-bright: var(--op-cobalt);
+  --brass-dim: var(--op-slate);
+  --on-brass: var(--op-stock);
+  --line: var(--op-rule);
+  --line-strong: var(--op-slate);
+  --line-brass: var(--op-marine);
+  --brass-wash-1: var(--op-stock);
+  --brass-wash-2: var(--op-ash);
+  --brass-wash-3: var(--op-office);
+  --r-sm: 0;
+  --r-md: 0;
+  --r-lg: 0;
+  --r-xl: 0;
+  --r-full: 0;
+  --shadow-raise: var(--op-space-4) var(--op-space-4) var(--op-key);
+}
+.press body.op {
+  --font-ui: var(--op-sans);
+  --font-display: var(--op-sans);
+  --font-mono: var(--op-mono);
+  --fine: 1px solid var(--op-slate);
+  --ink-shadow: var(--op-space-4) var(--op-space-4) var(--op-key);
+  --mast-size: clamp(3.25rem, 5.8vw, 6rem);
+  --head-size: clamp(2.3rem, 4vw, 4.5rem);
+  --line-copy: clamp(var(--op-size-ui), 1.2vw, var(--op-size-body));
+}
+.press .primary a[aria-current] {
+  text-decoration: underline;
+  text-decoration-color: var(--op-signal);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.42em;
+}
+.press body > footer {
+  border-top: var(--rule);
+}
+.press .sheets {
+  min-height: 70vh;
+}
+.press .sheets :is(.ascent-stage, .runner-stage) {
+  --bg: var(--game-bg);
+  --surface-1: var(--game-one);
+  --surface-2: var(--game-two);
+  --surface-3: var(--game-three);
+  --void: var(--game-void);
+  --text: var(--game-text);
+  --text-2: var(--game-muted);
+  --text-3: var(--game-dim);
+  --brass: var(--game-brass);
+}
+.sheets [hidden] {
+  display: none !important;
+}
+.sheets .container {
+  width: min(88rem, 100% - 2 * var(--op-gutter));
+  margin-inline: auto;
+  max-width: none;
+  padding-inline: 0;
+}
+.sheets .archive-end {
+  height: var(--op-space-64);
+}
+.sheets .section {
+  padding-block: var(--flow);
+}
+.sheets .ruled {
+  border-top: var(--rule);
+}
+.sheets .section-head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--op-space-16);
+  margin-bottom: var(--op-space-24);
+}
+.sheets .section-title,
+.sheets .empty h2 {
+  font: 400 var(--display)/1.02 var(--op-type);
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+.sheets .eyebrow,
+.sheets .kind,
+.sheets .label-row,
+.sheets .more-link,
+.sheets .t-meta,
+.sheets .chip:is(.ai-written, .ai-agent) {
+  font: 600 var(--op-size-label)/1.35 var(--op-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.045em;
+  color: var(--op-marine);
+}
+.sheets .eyebrow {
+  display: flex;
+  gap: var(--op-space-8);
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: var(--op-space-12);
+}
+.sheets .eyebrow .ico {
+  display: none;
+}
+.sheets .eyebrow::before {
+  content: '';
+  width: 0.82em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--op-signal);
+}
+.sheets .t-lead {
+  font: 400 var(--copy)/1.45 var(--op-sans);
+  letter-spacing: -0.015em;
+  max-width: 57ch;
+  text-wrap: pretty;
+  color: var(--op-key);
+}
+.sheets .t-lead strong {
+  font-weight: 600;
+}
+.sheets .page-head h1,
+.sheets .lost h1 {
+  font: 400 var(--mast-size)/1 var(--op-type);
+  text-transform: uppercase;
+  letter-spacing: 0;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.sheets h1 em {
+  font: inherit;
+  color: var(--op-signal);
+}
+.sheets .ico {
+  display: inline-block;
+  vertical-align: middle;
+}
+.sheets .avatar {
+  width: var(--op-space-32);
+  height: var(--op-space-32);
+  padding: 0;
+  flex: none;
+  border: 0;
+  border-radius: 0;
+}
+.sheets .avatar.photo {
+  border-radius: 50%;
+}
+.sheets .avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sheets .avatar.lg {
+  width: var(--op-space-96);
+  height: var(--op-space-96);
+}
+.sheets .author {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--op-space-8);
+  flex-wrap: wrap;
+}
+.sheets .author-id {
+  display: grid;
+  gap: 0;
+}
+.sheets .author-name {
+  font: 650 var(--op-size-ui)/1.2 var(--op-sans);
+}
+.sheets .author-sub {
+  font: 400 var(--op-size-caption)/1.3 var(--op-sans);
+  color: var(--op-slate);
+}
+.sheets .chip:is(.ai-written, .ai-agent) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--op-space-4);
+  font-size: 0.65rem;
+  border: 0;
+  white-space: nowrap;
+  background: none;
+  padding: 0;
+}
+.sheets .chip:is(.ai-written, .ai-agent) svg {
+  display: none;
+}
+.sheets .card-media {
+  display: block;
+  width: 100%;
+  position: relative;
+  aspect-ratio: 16/9;
+  overflow: hidden;
+  border: var(--rule);
+  background: var(--op-key);
+}
+.sheets .card-media :is(img, video) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  position: absolute;
+  inset: 0;
+}
+.sheets .card-media .card-motion {
+  opacity: 0;
+}
+.sheets .card-media.is-playing .card-motion {
+  opacity: 1;
+}
+.sheets .btn,
+.sheets .input,
+.sheets .chip,
+.sheets .seg button,
+.sheets button.op-btn,
+.sheets .page-btn {
+  font: 600 var(--op-size-ui)/1.25 var(--op-sans);
+  padding: var(--op-space-8) var(--op-space-16);
+  min-height: var(--target);
+  border: var(--rule);
+  border-radius: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--op-space-8);
+  background: transparent;
+  color: var(--op-key);
+  letter-spacing: normal;
+  transition: background var(--op-quick);
+}
+.sheets .chip,
+.sheets .seg button,
+.sheets .btn.sm {
+  min-height: 2.125rem;
+  font-size: var(--op-size-caption);
+  padding: var(--op-space-4) var(--op-space-12);
+  border: var(--fine);
+}
+.sheets .seg {
+  border: 0;
+  gap: var(--op-space-4);
+  flex-wrap: wrap;
+  background: none;
+  padding: 0;
+}
+.sheets .btn.solid,
+.sheets .on,
+.sheets [aria-pressed='true'],
+.sheets button.op-btn {
+  color: var(--op-paper);
+  background: var(--op-key);
+  border-color: var(--op-key);
+}
+.op .sheets :is(.btn, button.op-btn, button.chip, a.chip, .seg button, .page-btn):hover {
+  background: var(--op-ticket);
+  color: var(--op-key);
+  border-color: var(--op-key);
+  transform: none;
+  box-shadow: none;
+}
+.sheets .input {
+  font-weight: 400;
+  background: var(--op-stock);
+  min-width: 0;
+}
+.sheets .input::placeholder {
+  color: var(--op-slate);
+}
+.sheets .search .input {
+  padding-left: var(--op-space-48);
+}
+.sheets .cluster {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--op-space-8);
+  align-items: center;
+}
+.sheets .empty {
+  padding: var(--flow) 0;
+  border-block: var(--rule);
+  background: none;
+}
+.sheets .empty p {
+  margin-top: var(--op-space-16);
+  font-size: var(--op-size-body);
+}
+.sheets :focus-visible {
+  outline: 3px solid var(--op-cobalt);
+  outline-offset: 3px;
+}
+@media (max-width: 740px) {
+  .sheets .section-head {
+    align-items: start;
+    flex-wrap: wrap;
+  }
+  .sheets .section-title {
+    font-size: 2rem;
+  }
+  .sheets .t-lead {
+    font-size: var(--op-size-ui);
+  }
+}

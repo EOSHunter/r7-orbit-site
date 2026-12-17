@@ -1,0 +1,125 @@
+---
+/* Separate ink plates, a coarse screen on the shaded faces, and a misregistered orbit. */
+const keyboard = [
+  [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.8],
+  [1.5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.3],
+  [1.8, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2],
+  [2.3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2.5],
+  [1.25, 1.25, 1.25, 7.3, 1.25, 1.25, 1.25],
+];
+const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+---
+
+<svg class="workstation" viewBox="0 0 710 540" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="mesh" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+      <circle cx="3.5" cy="3.5" r="1.22" fill="var(--op-key)" />
+    </pattern>
+    <pattern id="stipple" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+      <circle cx="2" cy="2" r="1.12" fill="var(--op-key)" />
+    </pattern>
+    <pattern id="shade" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+      <circle cx="2" cy="2" r="1.95" fill="var(--op-key)" />
+    </pattern>
+    <pattern id="tube" width="3" height="4" patternUnits="userSpaceOnUse">
+      <path d="M0 3.5H3" stroke="var(--op-night)" stroke-width="1" opacity=".36" />
+    </pattern>
+    <path id="smile-eye" d="M0 0v-22h9v-10h10v-10h26v10h10v10h9V0H46v-15H36v-8h-9v8h-9V0z" />
+    <path id="pointer" d="M0 0 183 77 105 94 159 166 121 193 68 117 19 175Z" />
+    <path id="reg" stroke="currentColor" stroke-width="2.5" d="M-13 0H13M0 -13V13" />
+    <path
+      id="display"
+      d="M215 146Q328 137 428 145Q448 147 451 166Q460 231 451 292Q448 312 428 313Q326 322 215 313Q195 312 192 292Q184 222 192 166Q195 149 215 146Z"
+    />
+  </defs>
+  <g fill="var(--op-key)">
+    <use href="#reg" x="14" y="15" />
+    <use href="#reg" x="696" y="15" />
+    <use href="#reg" x="14" y="525" />
+    <use href="#reg" x="696" y="525" />
+    <path fill="url(#mesh)" d="M89 121h536v306H89z" />
+    <circle cx="373" cy="251" r="235" fill="var(--op-signal)" />
+    <g transform="rotate(-23 353 269)">
+      {range(8).map((i) => (
+        <ellipse
+          cx="353"
+          cy="269"
+          rx={362 - i * 7}
+          ry={126 - i * 7}
+          stroke="var(--op-key)"
+          stroke-width="3.6"
+          fill="none"
+        />
+      ))}
+      <circle cx="29" cy="213" r="15" />
+      <circle cx="691" cy="314" r="10" />
+    </g>
+    <g transform="rotate(-7 345 269)" stroke="var(--op-key)" stroke-width="4.5" stroke-linejoin="round">
+      <!-- Pedestal and side panel -->
+      <path d="M195 382h296l30 41-32 15H181v-28Z" />
+      <path d="M182 392h283v30H182z" fill="var(--op-paper)" />
+      <path d="M182 394h283v23H182z" fill="url(#stipple)" stroke="none" />
+      <path d="M481 81l51 35 15 21v226l-11 21-53 26H212l-36-29Z" />
+      <path d="M472 74l61 44q7 6 7 21v214q0 13-10 18l-54 27Z" fill="var(--op-paper)" />
+      <path d="M472 74l61 44q7 6 7 21v214q0 13-10 18l-54 27Z" fill="url(#shade)" />
+      <path d="M503 99v287M527 119v250" stroke-width="2.8" fill="none" />
+      {range(8).map((i) => (
+        <path d={`M510 ${265 + i * 11}l24 -6`} stroke-width="6" />
+      ))}
+      <!-- Paper housing, recessed bezel, CRT glass -->
+      <rect x="151" y="72" width="343" height="330" rx="19" fill="var(--op-paper)" stroke-width="6" />
+      <rect x="159" y="80" width="327" height="313" rx="14" fill="none" stroke-width="1.6" />
+      <path d="M159 388h328l-5 9H163Z" stroke="none" fill="url(#stipple)" />
+      <path
+        d="M190 103H455q16 0 16 16v197q0 18-17 18H190q-16 0-16-18V119q0-16 16-16Z"
+        fill="url(#stipple)"
+        stroke-width="3"
+      />
+      <path d="M177 110l21 27h248l21-28q-3-5-12-5H190q-10 0-13 6Z" fill="url(#shade)" stroke-width="1.5" />
+      <path d="M176 327l23-24h249l19 25q-3 5-11 5H187q-7 0-11-6Z" fill="var(--op-stock)" stroke-width="1.5" />
+      <rect x="182" y="121" width="279" height="203" rx="28" />
+      <use href="#display" fill="var(--op-cobalt)" stroke-width="2" />
+      <use href="#display" fill="url(#tube)" stroke="none" />
+      <path d="M203 185l2-17q3-11 16-12l40-2" fill="none" stroke="var(--op-ice)" opacity=".85" stroke-width="4" />
+      <g fill="var(--op-stock)" stroke="none" class="expression">
+        <use href="#smile-eye" x="234" y="221" />
+        <use href="#smile-eye" x="346" y="221" />
+        <path d="M281 244h17v10h11v7h26v-7h11v-10h17v19h-11v10h-12v6h-36v-6h-12v-10h-11Z" />
+      </g>
+      <!-- Floppy drive, status light and original one-ink R7 badge -->
+      <image href="/assets/r7-mark-ink.svg" x="177" y="351" width="36" height="31" />
+      <rect x="333" y="357" width="134" height="10" stroke="none" />
+      <rect x="333" y="367" width="134" height="3" fill="url(#stipple)" stroke="none" />
+      <circle cx="313" cy="362" r="5" fill="var(--op-signal)" stroke-width="2" />
+      {range(7).map((i) => (
+        <path d={`M${240 + i * 6} 355v22`} stroke-width="2.5" />
+      ))}
+      <path d="M191 405H115C45 405 53 460 105 460" fill="none" stroke-width="7" />
+      <!-- A separate keyboard on the same baseline as the computer -->
+      <path d="M106 425h335l8 57-8 23H37l-5-22Z" stroke-width="5" />
+      <path d="M31 476l410-16v26l-8 10H31Z" fill="var(--op-paper)" />
+      <path d="M31 476l410-16v26l-8 10H31Z" fill="url(#stipple)" />
+      <path d="M107 416h318l15 65H31Z" fill="var(--op-paper)" />
+      <g transform="matrix(1 0 -.69 .49 118 424)" stroke-width="2.6">
+        {keyboard.map((row, j) => (
+          <g transform={`translate(${-2 * j} ${20 * j}) scale(${1 + j * 0.027} 1)`}>
+            {row.map((w, i) => (
+              <g transform={`translate(${row.slice(0, i).reduce((a, b) => a + b, 0) * 20} 0)`}>
+                <rect y="4" width={w * 20 - 3} height="15" />
+                <rect
+                  width={w * 20 - 3}
+                  height="15"
+                  fill={i === 0 && j === 0 ? 'var(--op-signal)' : 'var(--op-stock)'}
+                />
+              </g>
+            ))}
+          </g>
+        ))}
+      </g>
+    </g>
+    <g transform="translate(444 286) rotate(6)">
+      <use href="#pointer" transform="translate(9 10)" stroke="var(--op-key)" stroke-width="5" />
+      <use href="#pointer" fill="var(--op-ticket)" stroke="var(--op-key)" stroke-width="5" />
+    </g>
+  </g>
+</svg>

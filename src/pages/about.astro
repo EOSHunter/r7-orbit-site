@@ -1,17 +1,15 @@
 ---
 import { getEntry } from 'astro:content';
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Sections from '../components/Sections.astro';
+import About from '../../overprint/About.astro';
 import { site } from '../data/site';
 import { headTitleFor } from '../lib/seo';
-import { absoluteUrl, titleParts } from '../lib/text';
-import '../styles/orbit-hubs.css';
+import { absoluteUrl } from '../lib/text';
 
 // The page's words, pictures and their order are src/content/pages/about.md (edited in /admin, "Pages"). The Person structured
 // data below still comes from site.json: the name and bio there are the author's profile, not the page text.
 const page = await getEntry('pages', 'about');
 if (!page) throw new Error('src/content/pages/about.md is missing: the About page is built from it.');
-const { title, seoTitle, description, sections } = page.data;
+const { title, seoTitle, description } = page.data;
 const base = Astro.site ?? new URL(site.url);
 const pageUrl = absoluteUrl(Astro.url.pathname, base.href);
 
@@ -47,12 +45,6 @@ const jsonLd = {
 };
 ---
 
-<BaseLayout title={headTitleFor(title, seoTitle)} description={description} current="/about/">
+<About pageTitle={headTitleFor(title, seoTitle)} {description}>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '<')} />
-  <div class="container wide">
-    <header class="page-head">
-      <h1>{titleParts(title).map((part) => (part.em ? <em>{part.text}</em> : part.text))}</h1>
-    </header>
-  </div>
-  <Sections sections={sections} source="about.md" headingIds />
-</BaseLayout>
+</About>

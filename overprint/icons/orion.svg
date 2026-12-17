@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="1024" height="1024" role="img" aria-labelledby="title desc" fill="#14191A">
+  <title id="title">Orion</title>
+  <desc id="desc">A wired gamepad floats below Orion’s belt. A red and a yellow button sit opposite the directional pad.</desc>
+  <style>
+    @media (max-width: 110px) { .micro { display: none } }
+    @media (max-width: 54px) { .detail { display: none } .edge { stroke-width: 7 }  }
+  </style>
+  <defs>
+    <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="2.5" cy="2.5" r="1.22" fill="#14191A"/></pattern>
+    <path id="spark" d="M0-12Q1.6-1.6 12 0Q1.6 1.6 0 12Q-1.6 1.6-12 0Q-1.6-1.6 0-12Z"/>
+  </defs>
+  <path fill="#CAD8FC" d="M0 0h256v256H0z"/>
+  <circle cx="121" cy="128" r="98" fill="url(#dots)" class="detail"/>
+  <circle cx="130" cy="124" r="96" fill="#214ADB"/>
+  <path d="M116 130C95 88 156 103 155 74C154 52 127 66 125 42Q124 28 141-4" fill="none" stroke="#14191A" stroke-width="7"/>
+  <path d="M115 130C94 88 155 103 154 74C153 52 126 66 124 42Q123 28 140-4" fill="none" stroke="#F4EEDB" stroke-width="1.8" class="micro"/>
+  <path d="M42 27 69 65 86 73 104 80 73 105M69 65l16-38M104 80l96-44 14 38" fill="none" stroke="#FFFBEF" stroke-width="2" class="detail"/>
+  <g fill="#FFCF51" stroke="#14191A" stroke-width="2.8" class="detail">
+    <circle cx="69" cy="65" r="5.5"/><circle cx="86" cy="73" r="5.5"/><circle cx="104" cy="80" r="5.5"/>
+  </g>
+  <g fill="#14191A" class="detail">
+    <use href="#spark" transform="translate(43 28) scale(1.000)"/>
+    <use href="#spark" transform="translate(85 26) scale(0.667)"/>
+    <use href="#spark" transform="translate(199 37) scale(1.333)"/>
+    <use href="#spark" transform="translate(221 201) scale(0.917)"/>
+    <use href="#spark" transform="translate(123 224) scale(0.500)"/>
+  </g>
+  <g fill="#FFFBEF" class="detail">
+    <use href="#spark" transform="translate(213 74) scale(0.750)"/>
+    <use href="#spark" transform="translate(66 103) scale(0.583)"/>
+    <use href="#spark" transform="translate(160 192) scale(0.917)"/>
+    <use href="#spark" transform="translate(137 203) scale(0.417)"/>
+  </g>
+  <g transform="translate(5 1) scale(.96) rotate(-16 128 148)" stroke="#14191A">
+    <path id="pad" d="M74 100H180C202 100 216 115 219 137L225 174Q228 197 211 205Q191 215 175 195L157 173H99L81 195Q63 215 44 205Q27 197 30 174L36 137C39 115 52 100 74 100Z" stroke-width="7" transform="translate(2 9)"/>
+    <use href="#pad" transform="translate(-2 -9)" fill="#F4EEDB" stroke-width="5" class="edge"/>
+    <path d="M34 160q6 21 30 13l22-10h82l22 10q21 8 30-9l4 21q-14 39-45 10l-21-22H99L80 195q-29 28-46-3Z" class="detail" fill="url(#dots)" stroke="none"/>
+    <path d="M36 161Q37 180 57 181l29-14h83l26 13q20 4 26-16" class="micro" fill="none" stroke-width="2"/>
+    <path d="M62 116h19v17h17v19H81v17H62v-17H45v-19h17Z" stroke="none"/>
+    <path d="M65 119h12M48 136h11M84 136h11" stroke="#FFFBEF" stroke-width="2" class="micro"/>
+    <circle cx="170" cy="148" r="14" fill="#FFCF51" stroke-width="4.5"/>
+    <circle cx="201" cy="130" r="14" fill="#FA4224" stroke-width="4.5"/>
+    <path d="M107 147h14m7 0h14" stroke-linecap="round" stroke-width="6" class="detail"/>
+    <g stroke="none" class="detail"><path d="M108 112h32v9h-32Z"/>
+    <path d="M121 113v7M127 113v7" stroke="#F4EEDB" stroke-width="2"/></g>
+  </g>
+</svg>

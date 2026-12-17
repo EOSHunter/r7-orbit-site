@@ -1,20 +1,8 @@
 ---
-// The public homepage. Intro text, links, news, spotlight and workflow come from home.md.
-import HomeEdition from '../components/home/HomeEdition.astro';
-import BaseLayout from '../layouts/BaseLayout.astro';
+import Home from '../../overprint/Home.astro';
 import { site } from '../data/site';
-import { loadSitePage } from '../lib/site-pages-queries';
 import { jsonLdString, websiteLd } from '../lib/seo';
-
-const home = await loadSitePage('home');
-const { title, description } = home.data;
 ---
-
-<BaseLayout title={title} {description} home current="/#latest">
+<Home>
   <script slot="head" type="application/ld+json" set:html={jsonLdString(websiteLd(site))} />
-  <HomeEdition {home} />
-</BaseLayout>
-
-<script>
-  import '../scripts/hero-fx';
-</script>
+</Home>

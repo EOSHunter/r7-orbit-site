@@ -1,22 +1,6 @@
 ---
-import BlogCard from './BlogCard.astro';
-import LearnCard from './LearnCard.astro';
-import NewsCard from './NewsCard.astro';
-import ProjectCard from './ProjectCard.astro';
-import RepoCard from './RepoCard.astro';
-import VlogCard from './VlogCard.astro';
+import Story from '../../overprint/Story.astro';
 import type { CardData } from '../lib/cards';
-
-interface Props {
-  post: CardData;
-}
-
-const { post } = Astro.props;
+interface Props { post: CardData }
 ---
-
-{post.kind === 'news' && <NewsCard post={post} />}
-{post.kind === 'blog' && <BlogCard post={post} />}
-{post.kind === 'vlog' && <VlogCard post={post} />}
-{post.kind === 'project' && <ProjectCard post={post} />}
-{post.kind === 'repo' && <RepoCard post={post} />}
-{post.kind === 'learn' && <LearnCard post={post} />}
+<Story {...Astro.props} />

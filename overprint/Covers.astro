@@ -1,0 +1,114 @@
+---
+import Frame from './Frame.astro';
+import { loadEdition } from './edition';
+import { proofFor } from './covers';
+import { plainTitle } from '../src/lib/text';
+import { toCards } from '../src/lib/post-cards';
+import { number } from './marks';
+import Icon from './PressIcon.astro';
+import './covers.css';
+
+const edition = await loadEdition();
+const stories = edition.all.filter(p => ['blog', 'vlogs', 'projects', 'learn'].includes(p.collection));
+const cards = await toCards(stories);
+const gallery = cards.flatMap(card => {
+  const print = proofFor(card.href);
+  return print ? [{ card, print, old: 'cover' in card ? card.cover : undefined }] : [];
+});
+---
+
+<Frame {edition} title="Cover proofs" current="/cover-proofs/">
+  <section class="op-wrap proof-book" data-view="wide" aria-labelledby="book-title">
+    <header class="book-header">
+      <div>
+        <p class="op-label">Pictor / Local edition</p>
+        <h1 id="book-title" class="op-display">Cover proofs</h1>
+      </div>
+      <div class="book-tools">
+        <div role="group" aria-label="Show covers">
+          <button class="op-label" data-size="wide" aria-pressed="true">Wide</button>
+          <button class="op-label" data-size="square" aria-pressed="false">Square</button>
+          <button class="op-label" data-size="old" aria-pressed="false">Previous</button>
+        </div>
+        <label class="op-label">
+          <select aria-label="Filter covers">
+            <option value="all">All ({gallery.length})</option>
+            <option value="blog">Blog ({gallery.filter(g => g.card.kind === 'blog').length})</option>
+            <option value="vlog">Vlogs ({gallery.filter(g => g.card.kind === 'vlog').length})</option>
+            <option value="project">Projects ({gallery.filter(g => g.card.kind === 'project').length})</option>
+            <option value="learn">Learning ({gallery.filter(g => g.card.kind === 'learn').length})</option>
+            <option value="tip">Tips ({gallery.filter(g => g.card.kind === 'learn' && g.card.format === 'tip').length})</option>
+          </select>
+        </label>
+      </div>
+    </header>
+    {gallery.length < cards.length && <p class="op-caption">{gallery.length} of {cards.length} covers ready for review.</p>}
+    <ol class="book-grid" role="list">
+      {gallery.map(({ card, print, old }, i) => (
+        <li data-kind={card.kind} data-format={card.kind === 'learn' ? card.format : undefined}>
+          <article>
+            <figure>
+              <button class="book-cover card-media" type="button" data-art={i} aria-haspopup="dialog" aria-label={'Enlarge ' + plainTitle(card.title)}>
+                <img src={print.medium ?? print.image.src} width="1600" height="900" loading={i < 3 ? 'eager' : 'lazy'}
+                  alt={print.alt} data-wide={print.medium ?? print.image.src} data-full={print.image.src} data-square={print.square}
+                  data-old={old?.src} data-previous-alt={old?.alt} data-alt={print.alt} />
+                {print.cover.motion && <video class="card-motion" muted playsinline preload="none" disablepictureinpicture aria-hidden="true"
+                  tabindex="-1" width="800" height="450" data-mp4={print.cover.motion.mp4} data-webm={print.cover.motion.webm} />}
+              </button>
+              {!old && <p class="op-caption no-original" hidden>No previous cover</p>}
+              <figcaption hidden>{plainTitle(card.title)}</figcaption>
+            </figure>
+            <div class="book-line op-label">
+              <span>{number(i + 1)} &nbsp;/&nbsp; {card.kind === 'learn' ? card.format : card.kind}</span>
+              <a href={'http://127.0.0.1:4777/?proofs=' + print.id + '&mode=art'}>Studio <Icon name="jump" /></a>
+            </div>
+            <h2><a href={card.href}>{plainTitle(card.title)}</a></h2>
+            <details class="op-caption">
+              <summary>Image credit</summary>
+              <p>{print.credit}</p>
+              <p>{print.alt}</p>
+            </details>
+          </article>
+        </li>
+      ))}
+    </ol>
+  </section>
+</Frame>
+
+<script>
+  import '../src/scripts/card-motion.js';
+  const book = document.querySelector<HTMLElement>('.proof-book')!;
+  const sizes = book.querySelectorAll<HTMLButtonElement>('[data-size]');
+  for (const button of sizes) button.addEventListener('click', () => {
+    const size = button.dataset.size!;
+    book.dataset.view = size;
+    for (const tab of sizes) tab.setAttribute('aria-pressed', String(tab === button));
+    for (const card of book.querySelectorAll('.book-cover')) card.classList.toggle('card-media', size === 'wide');
+    for (const img of book.querySelectorAll('img[data-wide]')) {
+      if (!(img instanceof HTMLImageElement)) continue;
+      const cover = img.closest('button')!;
+      const empty = cover.parentElement?.querySelector<HTMLElement>('.no-original');
+      cover.hidden = size === 'old' && !img.dataset.old;
+      if (empty) empty.hidden = !cover.hidden;
+      if (cover.hidden) continue;
+      img.src = img.dataset[size]!;
+      img.alt = size === 'old' ? img.dataset.previousAlt! : img.dataset.alt!;
+    }
+  });
+  const filter = book.querySelector('select')!;
+  const url = new URL(location.href);
+  const kind = url.searchParams.get('kind');
+  if (kind && [...filter.options].some(option => option.value === kind)) filter.value = kind;
+  function showKind() {
+    for (const item of book.querySelectorAll('li')) {
+      item.hidden = filter.value !== 'all' && item.dataset.kind !== filter.value && item.dataset.format !== filter.value;
+    }
+  }
+  showKind();
+  filter.addEventListener('change', () => {
+    showKind();
+    if (filter.value === 'all') url.searchParams.delete('kind');
+    else url.searchParams.set('kind', filter.value);
+    history.replaceState(history.state, '', url);
+  });
+</script>

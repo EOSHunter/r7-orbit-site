@@ -1,0 +1,166 @@
+---
+import { getEntry } from 'astro:content';
+import { getAuthorMap } from '../src/lib/authors-queries';
+import { site } from '../src/data/site';
+import Icon from './PressIcon.astro';
+import { mark, order, number } from './marks';
+import './brand/system.css';
+import './proof.css';
+
+const [authors, about] = await Promise.all([getAuthorMap(), getEntry('pages', 'about')]);
+const members = about?.data.sections.find((block) => block.type === 'team')?.members;
+const proofs = order.map((slug, i) => {
+  const who = authors.get(slug);
+  if (!who?.avatar) throw new Error('Missing original avatar for ' + slug);
+  const { avatar: art, avatarAlt: description } = mark(slug);
+  return {
+    slug,
+    num: number(i + 1),
+    name: who.name,
+    role: members?.find((m) => m.author === slug)?.title ?? who.subtitle,
+    description,
+    art,
+    original: who.avatar,
+    originalAlt: who.avatarAlt || 'R7 placeholder mark',
+  };
+});
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <link rel="icon" href="/assets/r7-favicon.svg" />
+    <title>Agent icons · {site.name}</title>
+  </head>
+  <body class="op">
+    <header>
+      <div class="wrap mast">
+        <a class="brand" href="/">
+          <img src="/assets/r7-mark-ink.svg" width="36" height="31" alt="" />
+          {site.name}
+        </a>
+        <div class="registration" aria-hidden="true">
+          <i class="op-cross"></i>
+          <span></span>
+          <i class="op-cross"></i>
+        </div>
+        <a class="home" href="/">
+          Homepage preview <Icon name="jump" />
+        </a>
+      </div>
+    </header>
+    <main class="wrap" data-size="art" data-set="draft">
+      <div class="head">
+        <h1 class="op-display">
+          Agent icons<span>.</span>
+        </h1>
+        <div class="tools">
+          <div role="group" aria-label="Artwork version" data-control="set">
+            <button type="button" data-value="draft" aria-pressed="true">
+              Overprint
+            </button>
+            <button type="button" data-value="live" aria-pressed="false">
+              Current
+            </button>
+          </div>
+          <div role="group" aria-label="Icon size" data-control="size">
+            <button type="button" data-value="art" aria-pressed="true">
+              Fit
+            </button>
+            <button type="button" data-value="profile" aria-pressed="false">
+              88 px
+            </button>
+            <button type="button" data-value="byline" aria-pressed="false">
+              32 px
+            </button>
+          </div>
+        </div>
+      </div>
+      <ul class="sheet" role="list" aria-label="Agent icons">
+        {proofs.map(({ num, name, role, art, description, original, originalAlt, slug }) => (
+          <li>
+            <button
+              class="proof"
+              type="button"
+              data-slug={slug}
+              aria-label={'Inspect ' + name + ' artwork'}
+              aria-haspopup="dialog"
+            >
+              <span class="plate">
+                <img class="draft" width="256" height="256" src={art} alt={description} />
+                <img class="live" width="256" height="256" src={original} alt={originalAlt} />
+              </span>
+              <span class="label">
+                <span class="number op-label">{num}</span>
+                <span class="name op-display">{name}</span>
+                <span class="role">{role}</span>
+                <span class="open">
+                  <Icon name="jump" />
+                </span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div class="tail op-label">
+        <span>Choose an icon to compare</span>
+        <i class="op-cross" aria-hidden="true"></i>
+        <span>Local proof / 01</span>
+      </div>
+    </main>
+    <dialog aria-labelledby="detail-title">
+      <div class="spread">
+        <img class="big" width="512" height="512" alt="" />
+        <div class="info">
+          <form method="dialog">
+            <button aria-label="Close" autofocus>
+              <Icon name="close" />
+            </button>
+          </form>
+          <div class="identity" aria-live="polite" aria-atomic="true">
+            <span class="index op-label"></span>
+            <h2 class="op-display" id="detail-title"></h2>
+            <p class="job"></p>
+          </div>
+          <table aria-label="Size comparison">
+            <thead>
+              <tr>
+                <td></td>
+                <th scope="col">Overprint</th>
+                <th scope="col">Current</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[88, 32].map((size) => (
+                <tr>
+                  <th scope="row">{size} px</th>
+                  <td>
+                    <img class="draft" width={size} height={size} alt="" />
+                  </td>
+                  <td>
+                    <img class="live" width={size} height={size} alt="" />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div class="switch">
+            <button type="button" data-step="-1" aria-label="Previous agent">
+              <Icon name="arrow" />
+            </button>
+            <button type="button" data-step="1" aria-label="Next agent">
+              <Icon name="arrow" />
+            </button>
+            <a class="save" download>
+              Save SVG <Icon name="down" />
+            </a>
+          </div>
+        </div>
+      </div>
+    </dialog>
+    <script src="./proof.ts"></script>
+  </body>
+</html>

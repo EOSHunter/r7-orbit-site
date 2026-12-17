@@ -119,11 +119,11 @@ cutoff, which model a free plan gets), the entry leaves the detail out rather th
     the orbit line and dot, approved by the author one by one. It is the entry's `featuredImage` (as on a blog post: behind
     the headline, beside the contents, on the card, "Image by Pictor", the hover clip), in `src/assets/learn/`. Its own
     picture, never reused (docs/IMAGES.md). No tool logos, brand marks or screenshots of other companies' marketing.
-    **Tips have no picture**: their card is the tip, and the schema refuses a `featuredImage` on a tip.
+    **Updated Dec 17, 2026.** Tips also accept credited illustrations. The first 12 use purpose-drawn cutouts in Studio. Their prompt comparisons remain intact. See `overprint/STUDIO.md` for the artwork index and formats.
     Files: the still at `src/assets/learn/<slug>-studio.jpg` (1920×1080), the hover clip at
     `public/media/motion/learn/<slug>/hover.mp4` with its `hover.webm`. The first 13 were approved on 2026-12-08: one
     shared camera (front left), lamp light and floor ring whose dots carry the entry's meaning, defined in the studio's
-    `authored/learn-hub/family.py` (studio branch `content/learn-images`). A new entry's picture uses the same family.
+    `authored/learn-hub/family.py` (studio branch `content/learn-images`). Overprint keeps each of these objects and reworks the composition in ink and paper.
   - **Drawn visuals in the body**, from the design system, no picture files: `PromptCompare` (every tip), `Flow` (steps
     or a loop), `TokenStrip`, `ContextMeter`, `CompareCards` (docs/ARTICLE_COMPONENTS.md; markup in
     `src/lib/learn-visuals.ts`). One or two an entry, replacing the prose they draw. Entries are `.mdx` for this, and the

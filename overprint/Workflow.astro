@@ -1,0 +1,74 @@
+---
+import type { Edition } from './edition';
+import { number } from './marks';
+import Icon from './PressIcon.astro';
+import Signature from './Signature.astro';
+interface Props {
+  edition: Edition;
+  home?: boolean;
+  current?: string;
+}
+const { edition, home, current } = Astro.props;
+const { roster, authors } = edition;
+const intro = edition.home.data.sections.find((s) => s.type === 'team');
+---
+
+<section id="how" aria-labelledby="process-heading">
+  <div class="op-wrap">
+    <div class="section-head">
+      <div>
+        {home && <p class="eyebrow">{intro?.eyebrow}</p>}
+        <h2 class="section-title" id="process-heading">
+          {home ? intro?.heading : roster.stepsHeading}
+        </h2>
+      </div>
+      {(home || current) && (
+        <a class="text-action" href="/about/#agents">
+          {intro?.moreLabel}
+          <Icon name="jump" />
+        </a>
+      )}
+    </div>
+    {home ? (
+      <div class="makers">
+        <ol class="steps" role="list">
+          {roster.steps?.map((step, i) => (
+            <li>
+              <span class="index-no op-label">{number(i + 1)}</span>
+              <h3 class="op-display">{step.label}</h3>
+              <p>{step.note}</p>
+            </li>
+          ))}
+        </ol>
+        <nav class="crew" aria-label="Agent profiles">
+          {edition.agents.map((agent) => (
+            <a href={agent.path} title={agent.role}>
+              <img width="168" height="168" src={agent.avatar} loading="lazy" alt="" />
+              <span class="op-label">
+                {agent.name}
+                <Icon name="jump" />
+              </span>
+            </a>
+          ))}
+        </nav>
+      </div>
+    ) : (
+      <ol class="team-flow" role="list">
+        {roster.steps?.map((step, i) => (
+          <li class:list={['team-step', { 'is-here': step.people.some((p) => p.author === current) }]}>
+            <span class="team-step-n">{number(i + 1)}</span>
+            <p class="team-step-label">{step.label}</p>
+            <p class="team-step-note">{step.note}</p>
+            <ul class="team-step-who" role="list">
+              {step.people.map((p) => (
+                <li>
+                  <Signature person={authors.get(p.author)} current={current} />
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ol>
+    )}
+  </div>
+</section>

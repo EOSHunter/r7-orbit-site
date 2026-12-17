@@ -1,0 +1,10 @@
+---
+import type { ComponentProps } from 'astro/types';
+import AppCard from '../src/components/AppCard.astro';
+import { proofFor } from './covers';
+
+type Props = ComponentProps<typeof AppCard>;
+const { app } = Astro.props;
+const proof = proofFor(app.href);
+---
+<AppCard {...Astro.props} app={proof ? { ...app, cover: proof.cover } : app} />

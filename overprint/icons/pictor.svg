@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="1024" height="1024" role="img" aria-labelledby="title desc" fill="#14191A">
+  <title id="title">Pictor</title>
+  <desc id="desc">A painter’s easel holds a blue canvas with a ringed planet. A vermilion brushstroke turns into a shooting star.</desc>
+  <style>
+    @media (max-width: 110px) { .micro { display: none } }
+    @media (max-width: 54px) { .detail { display: none } .edge { stroke-width: 7 }  }
+  </style>
+  <defs>
+    <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="2.5" cy="2.5" r="1.22" fill="#14191A"/></pattern>
+    <path id="spark" d="M0-12Q1.6-1.6 12 0Q1.6 1.6 0 12Q-1.6 1.6-12 0Q-1.6-1.6 0-12Z"/>
+  </defs>
+  <path fill="#FFCF51" d="M0 0h256v256H0z"/>
+  <circle cx="121" cy="128" r="95" fill="url(#dots)" class="detail"/>
+  <circle cx="120" cy="124" r="88" fill="#FA4224"/>
+  <g transform="rotate(-6 114 126)" stroke="#14191A" stroke-width="5" stroke-linejoin="round">
+    <path d="M108 100H126L134 222H116Z"/>
+    <path d="M75 123H96L51 233H30ZM145 123H166L205 233H184Z" fill="#F4EEDB"/>
+    <path d="M84 123H96L51 233H40ZM153 123H166L205 233H194Z" fill="#14191A" stroke="none"/>
+    <path d="M109 21H129V68H109Z" fill="#F4EEDB"/>
+    <path d="M45 62H201V178H45Z"/>
+    <path d="M38 54H194V169H38Z" fill="#F4EEDB" stroke-width="5" class="edge"/>
+    <path d="M47 63h138v97H47Z" fill="#214ADB" stroke="none"/>
+    <path d="M97 45h42v15H97Z" fill="#FFFBEF"/>
+    <circle cx="118" cy="52" r="3.5" stroke="none"/>
+    <g stroke="none">
+      <circle cx="116" cy="112" r="36"/>
+      <circle cx="114" cy="109" r="35" fill="#FA4224"/>
+      <path d="M79 103q9 40 65 20a34 34 0 0 1-65-20Z" fill="url(#dots)" class="detail"/>
+      <path d="M79 106C21 166 213 101 147 94" transform="rotate(-4 114 112)" stroke="#14191A" stroke-width="13" fill="none"/>
+      <path d="M79 106C21 166 213 101 147 94" transform="rotate(-4 114 112)" stroke="#FFCF51" stroke-width="7.5" fill="none"/>
+      <use href="#spark" x="66" y="86" fill="#FFFBEF"/>
+      <use href="#spark" x="165" y="137" fill="#FFFBEF"/>
+      <circle cx="142" cy="77" r="3.5" fill="#FFFBEF" class="detail"/>
+    </g>
+    <path d="M28 179H205V190H28Z"/>
+    <path d="M25 168H202V182H25Z" fill="#FFFBEF"/>
+  </g>
+  <!-- The brush crosses both the lower rail and the edge of the canvas. -->
+  <g transform="translate(190 134) rotate(32)" stroke="#14191A" stroke-width="4">
+    <path d="M-11-13 11-13Q7 58 3 95Q0 110-4 97Q-10 38-11-13Z" fill="#FFFBEF"/>
+    <path d="M-13-41h26v29h-26Z" fill="#FFCF51"/>
+    <path d="M-12-21H12" class="detail"/>
+    <path d="M-12-41q-16-19 12-55q0 20 12 31q12 9 0 24Z" fill="#FA4224" stroke-width="5"/>
+    <path d="M-7-49Q-11-57-4-68" fill="none" stroke="#FFFBEF" stroke-width="3" class="detail"/>
+  </g>
+  <g fill="#14191A" class="detail">
+    <use href="#spark" transform="translate(39 39) scale(1.083)"/>
+    <use href="#spark" transform="translate(178 24) scale(0.667)"/>
+    <use href="#spark" transform="translate(220 185) scale(1.083)"/>
+  </g>
+</svg>

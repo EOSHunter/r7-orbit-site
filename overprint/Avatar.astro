@@ -1,0 +1,27 @@
+---
+import { initials, type Author } from '../src/lib/authors';
+import { mark } from './marks';
+interface Props {
+  author: Author;
+  large?: boolean;
+  head?: boolean;
+  lazy?: boolean;
+}
+const { author, head, large, lazy } = Astro.props;
+const { avatar, avatarAlt } = author.kind === 'agent' ? mark(author.slug) : author;
+const size = head ? 168 : large ? 88 : 32;
+---
+
+<span class:list={['avatar', author.kind === 'agent' ? 'art' : 'photo', { lg: large || head }]}>
+  {avatar ? (
+    <img
+      src={avatar}
+      alt={large || head ? (avatarAlt ?? '') : ''}
+      loading={lazy ? 'lazy' : 'eager'}
+      width={size}
+      height={size}
+    />
+  ) : (
+    initials(author.name)
+  )}
+</span>

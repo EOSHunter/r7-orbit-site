@@ -887,7 +887,7 @@ const learnFields: CmsField[] = [
   imageField(
     'featuredImage',
     'Picture',
-    `Basics, tutorials and tool guides: the picture made for this entry in R7 Orbit Studio, wide (16:9) and at least 1600px across. A tip has none. ${IMAGE_FORMATS_HINT}`,
+    `Use the illustration made for this entry in R7 Orbit Studio, wide (16:9) and at least 1600px across. Tips can also have illustrations. ${IMAGE_FORMATS_HINT}`,
     { media_folder: LEARN_FEATURED_MEDIA_FOLDER, public_folder: LEARN_FEATURED_PUBLIC_FOLDER },
   ),
   imageAlt('featuredImageAlt', 'Picture alt text', 'featuredImage', 'picture'),

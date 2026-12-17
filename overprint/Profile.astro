@@ -1,0 +1,90 @@
+---
+import { site } from '../src/data/site';
+import { footerItems } from '../src/data/nav';
+import { AGENT_LABEL, AGENT_KIND_LABEL } from '../src/lib/authors';
+import { authorProfilePageLd } from '../src/lib/authors';
+import { breadcrumbLd, jsonLdString, profileUrls } from '../src/lib/seo';
+import { pageCount, pageUrl } from '../src/lib/listing';
+import { loadEdition } from './edition';
+import { number } from './marks';
+import Frame from './Frame.astro';
+import './people.css';
+import Archive from './Archive.astro';
+import Workflow from './Workflow.astro';
+import Icon from './PressIcon.astro';
+
+interface Props {
+  slug: string;
+  page: number;
+}
+const { slug, page } = Astro.props;
+const edition = await loadEdition();
+const { agents } = edition;
+const agent = agents.find((a) => a.slug === slug);
+if (!agent) throw new Error('Unknown agent');
+const title = page > 1 ? agent.name + ', page ' + page : agent.name;
+const pages = pageCount(agent.pictures.length || agent.posts.length);
+const ld = [
+  authorProfilePageLd(agent, Astro.site?.href ?? site.url, profileUrls(site.links)),
+  breadcrumbLd(site, [{ name: agent.name, path: agent.path }, ...(page > 1 ? [{ name: 'Page ' + page }] : [])]),
+];
+const newsletter = slug === 'mercury' && footerItems.find((item) => item.href === '/newsletter/');
+const hasWork = agent.pictures.length > 0 || agent.posts.length > 0;
+---
+
+<Frame {edition} {title} description={agent.bio} noindex={!hasWork}>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={jsonLdString(ld)} />
+    {page > 1 && <link rel="prev" href={pageUrl(agent.path, page - 1)} />}
+    {page < pages && <link rel="next" href={pageUrl(agent.path, page + 1)} />}
+  </Fragment>
+  <section class="op-wrap feature profile" aria-labelledby="agent-name">
+    <header>
+      <div class="by op-label">
+        <a href="/about/#agents">
+          <Icon name="arrow" />
+          All agents
+        </a>
+        <span>/</span>
+        <span>
+          {number(agent.index + 1)} of {number(agents.length)}
+        </span>
+      </div>
+      <h1 id="agent-name" class="op-display">
+        {agent.name}
+        <span aria-hidden="true">.</span>
+      </h1>
+      <p class="credit-line">
+        <b>{agent.subtitle}</b>
+        <span class="op-label">{agent.posts.length ? AGENT_LABEL : AGENT_KIND_LABEL}</span>
+      </p>
+    </header>
+    <div class="print-bed" data-agent={agent.slug}>
+      <div class="register" aria-hidden="true">
+        <i class="op-cross"></i>
+        <i class="op-cross"></i>
+        <i class="op-cross"></i>
+        <i class="op-cross"></i>
+      </div>
+      <div class="stack">
+        <img width="400" height="400" alt={agent.avatarAlt} src={agent.avatar} />
+      </div>
+    </div>
+    <div class="biography">
+      <p class="bio-copy">{agent.bio}</p>
+      {newsletter && (
+        <a class="text-action letter-link" href={newsletter.href}>
+          {newsletter.label} <Icon name="jump" />
+        </a>
+      )}
+      <nav class="agent-picks" aria-label="Agent profiles">
+        {agents.map((a) => (
+          <a href={a.path} aria-current={agent.slug === a.slug ? 'page' : undefined} aria-label={a.name} title={a.name}>
+            <img width="52" height="52" src={a.avatar} alt="" />
+          </a>
+        ))}
+      </nav>
+    </div>
+  </section>
+  {hasWork ? <Archive {agent} {page} plates={edition.plates} /> : <Workflow {edition} current={agent.slug} />}
+</Frame>

@@ -1,0 +1,230 @@
+---
+import { site } from '../src/data/site';
+import { authorSlugOf } from '../src/lib/authors';
+import { postUrl, readTime } from '../src/lib/content';
+import { isoDate, shortDate, longDate, plainTitle, titleParts } from '../src/lib/text';
+import { toCard } from '../src/lib/post-cards';
+import { loadEdition } from './edition';
+import { number } from './marks';
+import Frame from './Frame.astro';
+import './people.css';
+import Signature from './Signature.astro';
+import Workflow from './Workflow.astro';
+import Computer from './Computer.astro';
+import Icon from './PressIcon.astro';
+
+const edition = await loadEdition();
+const { home, articles, lessons, authors, plates } = edition;
+const { sections, title } = home.data;
+const desk = sections.find((s) => s.type === 'news-desk');
+const team = sections.find((s) => s.type === 'team');
+const projects = sections.find((s) => s.type === 'building');
+const news = articles.filter((p) => p.collection === 'news').slice(0, desk?.count ?? 5);
+
+const stories = plates.filter((plate) => plate.post);
+const featured = news.find(p => 'cover' in p.data && p.data.cover && 'coverCredit' in p.data && p.data.coverCredit);
+const leadCard = featured && await toCard(featured);
+const photo = leadCard?.kind === 'news' ? leadCard.cover : undefined;
+const credit = leadCard?.kind === 'news' ? leadCard.coverCredit : undefined;
+const source = [...authors.values()].find(a => a.name === credit)?.path ??
+  (featured?.data as { sourceUrl?: string } | undefined)?.sourceUrl;
+
+const lead = home
+  .text('lead')
+  .split(/(?<=\.)\s+/)
+  .slice(0, 2)
+  .join(' ');
+
+const intro = titleParts(title);
+---
+
+<Frame {edition} title={title} description={home.data.description} home>
+  <slot name="head" slot="head" />
+  <section class="op-wrap opener" aria-labelledby="opening-title">
+    <div class="cover-heading">
+      <p class="op-label by">
+        <span class="op-disc"></span>
+        <a href="/about/">{site.author.name}</a>
+        <span>/</span>Field notes
+      </p>
+      <h1 id="opening-title" class="op-display">
+        {intro.map((part) => (part.em ? <span>{part.text}</span> : part.text))}
+      </h1>
+    </div>
+    <div class="press-art">
+      <Computer />
+    </div>
+    <div class="intro">
+      <p>{lead}</p>
+      <div class="actions">
+        <a class="op-btn" href="#latest">
+          Explore stories <Icon name="down" />
+        </a>
+        {team && (
+          <a class="text-action" href="#how">
+            {team.eyebrow} <Icon name="jump" />
+          </a>
+        )}
+      </div>
+    </div>
+  </section>
+  <section class="op-wrap journal" id="latest" aria-labelledby="story-h">
+    <header class="section-titlebar">
+      <h2 id="story-h" class="op-display">
+        Featured stories
+      </h2>
+      <a class="text-action" href="/blog/">
+        All posts <Icon name="jump" />
+      </a>
+    </header>
+    <div class="story-grid">
+      {stories.map(
+        ({ wide, square, alt, post, section, motion }, i) =>
+          post && (
+            <article class="entry">
+              <figure data-motion-card>
+                <div class="cover card-media">
+                  <picture>
+                    <source media="(max-width: 640px)" srcset={square} width="1080" height="1080" />
+                    <img src={wide} alt={alt} width="1600" height="900" />
+                  </picture>
+                  {motion && <video class="card-motion" muted playsinline preload="none" disablepictureinpicture aria-hidden="true"
+                    tabindex="-1" width="800" height="450" data-mp4={motion.mp4} data-webm={motion.webm} />}
+                </div>
+                <button
+                  class="zoom"
+                  type="button"
+                  aria-label={`Enlarge ${section} cover`}
+                  aria-haspopup="dialog"
+                  data-art={i}
+                >
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6" />
+                  </svg>
+                </button>
+              </figure>
+              <div class="op-label metadata">
+                <span>{section}</span>
+                <time datetime={isoDate(post.data.date)}>{longDate(post.data.date)}</time>
+              </div>
+              <h3>
+                <a href={postUrl(post)}>{plainTitle(post.data.title)}</a>
+              </h3>
+              <p class="byline">
+                <Signature person={authors.get(authorSlugOf(post))} /> <span>/</span> {readTime(post)} min read
+              </p>
+            </article>
+          ),
+      )}
+    </div>
+  </section>
+  {desk && news.length > 0 && (
+    <section class="news" id="news-desk" aria-labelledby="desk-h">
+      <div class="op-wrap">
+        <header class="section-titlebar">
+          <h2 id="desk-h" class="op-display">
+            {plainTitle(desk.heading)}
+          </h2>
+          <a class="text-action" href={desk.moreUrl}>
+            {desk.moreLabel} <Icon name="jump" />
+          </a>
+        </header>
+        <div class="wire">
+          {leadCard && photo && credit && (
+            <figure class="editorial-lead">
+              <a href={leadCard.href} aria-label={plainTitle(leadCard.title)}>
+                <img src={photo.src} srcset={photo.srcset} sizes="(max-width: 740px) 92vw, 45vw"
+                  width={photo.width} height={photo.height} loading="lazy" alt={photo.alt} />
+              </a>
+              <figcaption>
+                <a href={source} rel="noopener">Image by {credit} <Icon name="jump" /></a>
+              </figcaption>
+            </figure>
+          )}
+          <div class="dispatch">
+            <h3 class="op-label">{desk.wireHeading}</h3>
+            <ol role="list">
+              {news.map((post) => (
+                <li>
+                  <time class="op-label" datetime={isoDate(post.data.date)}>
+                    {shortDate(post.data.date)}
+                  </time>
+                  <a href={postUrl(post)}>{plainTitle(post.data.title)}</a>
+                  <Icon name="jump" />
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
+  <div class="op-wrap index-pair">
+    {projects && (
+      <section aria-labelledby="build-h">
+        <header class="section-titlebar">
+          <h2 id="build-h" class="op-display">
+            Projects
+          </h2>
+          <a class="text-action" href="/projects/">
+            All projects <Icon name="jump" />
+          </a>
+        </header>
+        <ol role="list">
+          {projects.items.map((p, i) => (
+            <li>
+              <span class="op-label">{number(i + 1)}</span>
+              <div>
+                <h3>
+                  <a href={p.url}>{p.title}</a>
+                </h3>
+                <p>{p.text}</p>
+              </div>
+              <Icon name="jump" />
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
+    <section aria-labelledby="learn-h">
+      <header class="section-titlebar">
+        <h2 id="learn-h" class="op-display">
+          Learn
+        </h2>
+        <a class="text-action" href="/learn/">
+          All guides <Icon name="jump" />
+        </a>
+      </header>
+      <ol role="list">
+        {lessons.slice(0, 4).map((post, i) => (
+          <li>
+            <span class="op-label">{number(i + 1)}</span>
+            <div>
+              <h3>
+                <a href={postUrl(post)}>{plainTitle(post.data.title)}</a>
+              </h3>
+              <p>{readTime(post)} min read</p>
+            </div>
+            <Icon name="jump" />
+          </li>
+        ))}
+      </ol>
+    </section>
+  </div>
+
+  <Workflow {edition} home />
+</Frame>
+<script>
+  import '../src/scripts/card-motion.js';
+</script>
+
+<style>
+  .entry .cover.card-media { width: 100%; aspect-ratio: 16/9; }
+  @media (max-width: 640px) {
+    .entry .cover.card-media { aspect-ratio: 1; }
+    .entry .card-motion { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .entry .card-motion { display: none; }
+  }
+</style>

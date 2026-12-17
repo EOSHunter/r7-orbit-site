@@ -1,0 +1,43 @@
+---
+interface Props {
+  image: string;
+  alt: string;
+}
+const { image, alt } = Astro.props;
+---
+
+<svg class="portrait-print" viewBox="0 0 800 760" role="img" aria-label={alt}>
+  <defs>
+    <!-- The photograph stays intact. The upper silhouette and wooden rail form the edge of the print. -->
+    <clipPath id="cut-paper">
+      <path d="M0 520 190 514 192 501 175 492 185 464 200 423 218 369 240 327 267 311 307 299 324 286 334 284 343 269 354 262 350 246 Q320 214 322 174 L321 154 329 143 338 132 346 124 359 118 381 112 393 108 410 100 432 101 Q457 104 452 127 L463 143 470 157 Q481 171 474 178 L472 185 481 198 479 204 477 205 479 217 477 224 478 237 476 253 Q475 269 448 276 L471 289 Q521 289 550 320 L558 341 569 404 579 439 594 493 553 509 548 525 Q579 534 594 545 L800 605 V746 H0 Z" />
+    </clipPath>
+    <pattern id="toner" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+      <circle cx="4" cy="4" r="2.55" fill="var(--op-key)" />
+    </pattern>
+    <pattern id="fade" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
+      <circle cx="4" cy="4" r="1.38" fill="var(--op-paper)" />
+    </pattern>
+    <path id="cursor" d="M56 670 V613 H161 L35 487 81 441 207 567 V462 H264 V670Z" />
+    <path id="sparkle" d="M0-57Q5-5 50 0Q5 5 0 57Q-5 5-50 0Q-5-5 0-57Z" />
+  </defs>
+  <path d="M15 48H59M37 26V70M748 48H792M770 26V70" fill="none" stroke="currentColor" stroke-width="4" />
+  <circle cx="379" cy="354" r="322" fill="var(--op-signal)" />
+  {[0, 1, 2, 3, 4, 5].map((i) => (
+    <circle cx="431" cy="389" r={322 - i * 15} fill="none" stroke="currentColor" stroke-width="8" />
+  ))}
+  <path d="M0 259Q93 237 196 332L298 568H0Z" fill="url(#toner)" />
+  <g clip-path="url(#cut-paper)">
+    <image href={image} width="800" height="800" />
+    <rect width="800" height="800" fill="var(--op-key)" opacity=".64" style="mix-blend-mode:lighten" />
+    <rect width="800" height="800" fill="url(#toner)" opacity=".31" />
+    <path d="M0 93 377 614 582 760H0Z" fill="url(#fade)" opacity=".38" />
+  </g>
+  <g transform="translate(12 749) scale(.8 -.8) translate(0 -320)">
+    <use href="#cursor" fill="var(--op-key)" transform="translate(10 -12)" />
+    <use href="#cursor" fill="var(--op-cobalt)" stroke="var(--op-paper)" stroke-width="9" />
+  </g>
+  <use href="#sparkle" x="608" y="258" fill="var(--op-ticket)" stroke="currentColor" stroke-width="5" />
+  <use href="#sparkle" transform="translate(555 191) scale(.55)" fill="var(--op-paper)" />
+  <use href="#sparkle" transform="translate(683 305) scale(.38)" fill="var(--op-key)" />
+</svg>

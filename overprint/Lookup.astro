@@ -1,0 +1,9 @@
+---
+import Finder from './Finder.astro';
+interface Props {
+  page?: boolean;
+}
+const { page = true } = Astro.props;
+---
+
+<Finder {page} />
