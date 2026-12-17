@@ -18,6 +18,8 @@ import ShareRow from './ShareRow.astro';
 import TableOfContents from './TableOfContents.astro';
 import WaitlistForm from './WaitlistForm.astro';
 import { articleComponents } from './article/mdx';
+import ArticleDivider from '../../overprint/ArticleDivider.astro';
+import ArticleStat from '../../overprint/ArticleStat.astro';
 import { site } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { assistNote, authorSlugOf } from '../lib/authors';
@@ -40,6 +42,7 @@ import { render } from 'astro:content';
 import ImageZoom from './ImageZoom.astro';
 import '../styles/markdown.css';
 import '../styles/orbit-reading.css';
+import '../../overprint/article.css';
 
 interface Props {
   post: SitePost<'blog'> | SitePost<'news'> | SitePost<'learn'>;
@@ -146,6 +149,7 @@ const zoomLink = fullPicture && featured
 ---
 
 <BaseLayout
+  articlePrint
   title={data.seoTitle ? headTitleFor(data.title, data.seoTitle) : headTitle(data.title)}
   description={data.summary}
   ogType="article"
@@ -313,7 +317,7 @@ const zoomLink = fullPicture && featured
           ) : (
             Content && (
               <article class="prose" id="article">
-                <Content components={articleComponents} />
+                <Content components={{ ...articleComponents, Divider: ArticleDivider, StatDial: ArticleStat }} />
               </article>
             )
           )

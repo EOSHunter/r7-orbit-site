@@ -1,0 +1,57 @@
+---
+import { uniqueId } from '../src/lib/article';
+import { statDialProblems } from '../src/lib/article-brand';
+import type { ComponentProps } from 'astro/types';
+import type StatDial from '../src/components/article/StatDial.astro';
+type Props = ComponentProps<typeof StatDial>;
+const { value, unit, caption, source } = Astro.props;
+const problems = statDialProblems(value, caption);
+if (problems.length) throw new Error('StatDial: ' + problems.join(' '));
+const dot = uniqueId('print-dot');
+const size = Math.min(
+  136,
+  Math.round(272 / Math.max(1, value.replace(/[.,]/g, '').length + (/[.,]/.test(value) ? 0.25 : 0))),
+);
+---
+
+<figure class="art-stat">
+  <div class="press-art" aria-hidden="true">
+    <svg class="orbit-count" viewBox="0 0 300 218">
+      <defs>
+        <pattern id={dot} width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
+          <circle cx="2.5" cy="2.5" r="1.55" fill="var(--op-key)" />
+        </pattern>
+      </defs>
+      <circle cx="154" cy="111" r="89" fill={`url(#${dot})`} />
+      <circle cx="144" cy="103" r="88" fill="var(--op-ticket)" />
+      <ellipse
+        cx="146"
+        cy="112"
+        rx="145"
+        ry="35"
+        transform="rotate(-20 146 112)"
+        fill="none"
+        stroke="var(--op-key)"
+        stroke-width="5"
+      />
+      <circle cx="144" cy="103" r="85" fill="var(--op-ticket)" />
+      <path
+        d="M38 34l3 10 12 4-12 3-3 11-3-11-11-3 11-4ZM244 149l4 14 14 4-14 4-4 14-4-14-14-4 14-4Z"
+        fill="var(--op-cobalt)"
+      />
+      <text x="145" y={100 + size * 0.4} class="stat-digit" style={{ fontSize: size + 'px' }}>
+        {value}
+      </text>
+      <g transform="rotate(-20 146 112)" fill="none">
+        <path d="M1 112a145 35 0 0 0 290 0" stroke="var(--op-paper)" stroke-width="12" />
+        <path d="M1 112a145 35 0 0 0 290 0" stroke="var(--op-key)" stroke-width="5" />
+        <circle cx="239" cy="139" r="13" fill="var(--op-signal)" stroke="var(--op-key)" stroke-width="4" />
+      </g>
+    </svg>
+    {unit && <span class="print-unit">{unit}</span>}
+  </div>
+  <figcaption>
+    <span class="art-stat-caption">{caption}</span>
+    {source && <span class="art-stat-source">{source}</span>}
+  </figcaption>
+</figure>

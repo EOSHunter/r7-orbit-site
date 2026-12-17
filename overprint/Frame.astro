@@ -16,9 +16,10 @@ type Props = ComponentProps<typeof Head> & {
   current?: string;
   nav?: NavItem[];
   section?: string;
+  articlePrint?: boolean;
   artwork?: string;
 }
-const { edition, current, section, artwork, nav = navItems, ...meta } = Astro.props;
+const { edition, current, section, artwork, articlePrint, nav = navItems, ...meta } = Astro.props;
 const { buttons } = edition.home.data;
 const appLabel = buttons?.find((b) => b.url === '/apps/')?.label;
 
@@ -115,7 +116,7 @@ const groups = sections(edition);
     </header>
     <main
       id="main"
-      class:list={{ sheets: section }}
+      class:list={{ sheets: section, 'article-print': articlePrint }}
       data-section={section}
       style={artwork ? { '--desk-art': 'url(' + artwork + ')' } : undefined}
       tabindex="-1"

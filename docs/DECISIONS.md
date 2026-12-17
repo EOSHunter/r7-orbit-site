@@ -348,3 +348,7 @@ Fill in the "Answer" column as you go. Anything blank uses the recommendation.
 Hunter chose Orbit for the homepage, hubs and reading pages. The compact header, original launch artwork, separate news desk and agent timeline use the existing design tokens. The styleguide fixtures and CMS previews retain their own layouts.
 
 The public homepage has a fixed reading order in `src/components/home/HomeEdition.astro`. Home in the editor still supplies the headline, lead, links, current builds, news desk, video spotlight and team heading. The workflow uses the steps from About so both pages show the same agents. The featured game, journal and guide selections live in `src/components/home/edition.ts` and resolve against published entries. The home preview in the editor still lists the older blocks in file order. Review the built homepage to see the public arrangement.
+
+## Overprint articles (2026-12-17)
+
+Blog, news and Learn pages share the Overprint article styles in `overprint/article.css`. The reader renders the orbit divider and the number illustration as inline SVG. Their existing MDX names and fields still work. The number belongs in the caption too, since screen readers skip the illustration. The emphasis ring sits outside the words, and a loop label starts one spacing step (16px) below the steps. The editor and the private comparison pages stay separate from this reader.

@@ -7,7 +7,7 @@ import IconSprite from '../src/components/IconSprite.astro';
 import Frame from './Frame.astro';
 import './interior.css';
 
-type Props = ComponentProps<typeof Head> & { current?: string; nav?: NavItem[] };
+type Props = ComponentProps<typeof Head> & { current?: string; nav?: NavItem[]; articlePrint?: boolean };
 const { current, ...meta } = Astro.props;
 const path = Astro.url.pathname;
 // Keep the pilot's original photo credit separate from the linked illustrator.

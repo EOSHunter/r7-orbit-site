@@ -1,0 +1,24 @@
+---
+import Divider from '../src/components/article/Divider.astro';
+import type { ComponentProps } from 'astro/types';
+type Props = ComponentProps<typeof Divider>;
+const { variant = 'rule' } = Astro.props;
+---
+
+{variant === 'orbit' ? (
+  <div class="art-divider" role="separator" data-variant="orbit">
+    <svg class="planet" aria-hidden="true" focusable="false" viewBox="0 0 104 60" fill="none">
+      <g transform="rotate(-21 52 30)" stroke="var(--op-key)" stroke-width="3">
+        <ellipse cx="52" cy="30" rx="45" ry="10" />
+        <circle cx="52" cy="30" r="22" fill="var(--op-signal)" />
+        <path d="M32 39 Q60 44 74 24 Q75 46 55 52 Q40 54 32 39" fill="var(--op-key)" stroke="none" />
+        <path d="M7 30a45 10 0 0 0 90 0" stroke="var(--op-paper)" stroke-width="8" />
+        <path d="M7 30a45 10 0 0 0 90 0" />
+        <circle cx="83" cy="37" r="5.2" fill="var(--op-ticket)" />
+      </g>
+      <path d="m16 5 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z M89 37l2 8 8 2-8 2-2 8-2-8-8-2 8-2Z" fill="var(--op-cobalt)" />
+    </svg>
+  </div>
+) : (
+  <Divider variant={variant} />
+)}

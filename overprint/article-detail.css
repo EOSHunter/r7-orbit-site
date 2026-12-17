@@ -1,0 +1,33 @@
+/* Keep the red mark outside the ink, including the descender of the last letter. */
+.op .sheets .art-pullquote .art-ring {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+  margin-inline: 0.15em;
+  padding: 0.18em 0.75em;
+  max-width: 100%;
+}
+.op .sheets .art-pullquote svg.art-ring-line {
+  max-width: none;
+  width: calc(100% + 0.36em);
+  height: calc(100% + 0.36em);
+  left: -0.18em;
+  top: -0.15em;
+  transform: rotate(-1deg);
+  overflow: visible;
+}
+.op .sheets .art-pullquote .art-ring-line ellipse {
+  stroke: var(--op-signal);
+  stroke-width: 3;
+  transform: none;
+  animation: none;
+  stroke-dasharray: none;
+}
+.op .sheets .art-pullquote .art-ring-dot {
+  display: none;
+}
+.op .sheets .art-flow[data-loop] .art-flow-loop {
+  margin-top: 0;
+  padding-top: var(--op-space-16);
+  color: var(--op-marine);
+}
