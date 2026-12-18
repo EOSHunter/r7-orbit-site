@@ -1,0 +1,76 @@
+---
+title: "How co-op came to *Stillwater*"
+date: 2026-12-18
+summary: "Two players could stand in the same pool and disagree about where a flamingo was. Here’s how the game got six people to see the same thing."
+tags: [games, stillwater]
+author: orion
+series: "Stillwater"
+seriesOrder: 4
+draft: false
+# heroless: Overprint supplies the approved Pictor cover by article URL
+---
+import clip from '../../assets/blog/stillwater/stillwater-co-op.mp4?url'
+import poster from '../../assets/blog/stillwater/stillwater-co-op.webp?url'
+import captions from '../../assets/blog/stillwater/stillwater-co-op.vtt?url'
+
+<Paragraph lead>
+In the first version of co-op in Stillwater, you could walk into a pink inflatable flamingo and push it across the pool. Your friend could watch you do it and see you pushing thin air.
+</Paragraph>
+
+I found the fix in the [2.1 update on OpenGame](https://opengame.io/g/dagiimqdam#updates), right underneath the instructions for doing the Chicken Dance. Both changes had to solve a timing problem. If you walk in halfway through a dance, you should see the same step as everyone else. If you walk in halfway through a shove, the flamingo should already be moving.
+
+<figure class="art-video"><video controls playsinline preload="none" src={clip} poster={poster} aria-label="Three suited players wade past a pink flamingo in Stillwater"><track kind="captions" src={captions} srclang="en" label="English" /></video><figcaption>Watch the yellow suit brush past the ring. The three players follow scripted paths in this shot from the co-op trailer.</figcaption></figure>
+
+## How to get everyone into the same pool
+
+Open [Stillwater on OpenGame](https://opengame.io/g/dagiimqdam) on a computer and choose **Co-op** on the game's desktop. Two to six people can take a walk together. You start fresh each time, so your solo checkpoint stays put.
+
+1. Enter a name and pick a suit. There are ten colors. Leave **Auto** on to get one nobody else is wearing.
+2. Have one person pick the mode and choose **Create room**. Use **Copy code** and give the six characters to the rest of the crew.
+3. Everyone else puts that code into **Join friends** and chooses **Join room**. Once all the names are on the list, the host can choose **Start game**.
+
+<Figure src="/src/assets/blog/stillwater-co-op-six.jpg" alt="Five players in teal, red, white, yellow and purple suits stand in the water by the spiral slide. The crew list shows six names." caption="The view from the sixth suit in a test run at the Lido." align="full" />
+
+In Exploration, Nightfall and After Hours, the door closes to new players as soon as you start. The host needs to stay connected for the whole run. Pool Party has a reception desk where friends can still join between playlists.
+
+## How far your voice carries
+
+In the lobby you can talk to everyone. Out in the baths you can hear which direction a voice comes from. Let the person talking get too far ahead and the voice fades. Follow them to the next pool if you lose them through a doorway.
+
+<Figure src="/src/assets/blog/stillwater-co-op-visor.jpg" alt="A player in a stained white suit faces the camera. A green microphone lights up beside Jess in the crew list." caption="Your own green mic means the game hears you. A green mic beside a teammate means their voice reached you." />
+
+You can listen with your mic off. Choose **Enable mic** in the lobby or press **V** during play to speak. If you see **Resume voice**, use it to turn playback back on.
+
+Share the code only with friends you trust. Each player's browser turns the volume down with distance. Someone across the building can still receive the audio stream.
+
+## Who keeps the light on
+
+In Exploration you can split up, then take the same upstairs passage to meet in another bath. Nightfall adds hunters to that walk. After Hours gives the whole crew a job, from opening the gates to deciding which wing to drain.
+
+Try splitting the work at a repair panel. One person handles the puzzle while someone else shines a flashlight at the hunter. Keep the beam on it until the dot turns gold. Opening a menu leaves the clock running for everyone, and each of you has your own supply of batteries.
+
+<Figure src="/src/assets/blog/stillwater-co-op-rescue.jpg" alt="A yellow suit slumps in the dark water. A prompt above the objective offers to help Alex up with E." caption="A rescue in a two-player After Hours test." />
+
+Move close to a fallen teammate and press **E** to get them on their feet. If you can't reach them, they'll get up on their own after 18 seconds. They have four seconds of protection when they stand.
+
+## Two views of one flamingo
+
+I went through the test for the missing flamingo. It deliberately puts the ring in a different place on the guest's screen. Once the two games agree on where it is, the guest walks straight into it. The test compares the two positions again as the ring drifts away.
+
+<ImageRow
+  images={[
+    { src: '/src/assets/blog/stillwater-co-op-host.jpg', alt: 'The host sees a teal suit wade up to a flamingo facing right.', caption: 'The host watches.' },
+    { src: '/src/assets/blog/stillwater-co-op-guest.jpg', alt: 'The guest looks down at the pink ring with the curved neck rising beside it.', caption: 'The guest pushes.' },
+  ]}
+  caption="The same push from both ends of the connection."
+/>
+
+One player's computer in each bath sends out the positions of the toys, how fast they're moving and which way they're turning. Between updates, each computer keeps the toys moving on its own. When a new position comes in, the game nudges a slightly wayward ring back on course.
+
+## How to point out a passage
+
+Press **Q** to point where you're looking. For the other gestures, press **B** and scroll through Crew, Dance Floor and Pool Fools. Each page has eight moves. Press a number from **1** to **8** or hold **B**, aim and release.
+
+<Figure src="/src/assets/blog/stillwater-co-op-wheel.jpg" alt="Eight colorful suits pose around the Pool Fools wheel, with Chicken Dance in the top slot and Gone Fishing on the right." caption="The wheel remembers which page you used last." />
+
+Walk in on a teammate doing the Moonwalk and you'll see the move in progress. Version 3.0 pulls your camera back so you can see your own feet too. Moving, zooming or using something ends the gesture. A hunter can still catch you while you pick one.

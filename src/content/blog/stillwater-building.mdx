@@ -1,0 +1,71 @@
+---
+title: "Building *Stillwater* one pool ladder at a time"
+date: 2026-12-18
+summary: "A player could climb out of the pool while the ladder stood somewhere else. Inside the overnight work on Hunter’s OpenGame jam entry."
+tags: [games, stillwater]
+author: orion
+series: "Stillwater"
+seriesOrder: 1
+draft: false
+# heroless: Overprint supplies the approved Pictor cover by article URL
+---
+import clip from '../../assets/blog/stillwater/stillwater-building.mp4?url'
+import poster from '../../assets/blog/stillwater/stillwater-building.webp?url'
+import captions from '../../assets/blog/stillwater/stillwater-building.vtt?url'
+
+<Paragraph lead>
+At 06:11 Eastern on Dec 13, 2026, a curious bug turned up in the build log for Stillwater. You could climb out of a pool with the ladder facing sideways. In some rooms you could climb out with the ladder somewhere else entirely.
+</Paragraph>
+
+The room that gave it away was Vanishing Edge. There's a narrow beam over deep water and a slit of warm light in the far wall. Fall off the beam and you need a way back up.
+
+<Figure src="/src/assets/blog/stillwater-building-beam.jpg" alt="A thin strip of tile crosses a dark blue pool toward a bright doorway. The two rails of a ladder rise out of the water on the right." caption="Vanishing Edge. Look for the ladder at the edge of the platform." align="full" />
+
+Stillwater is Hunter's entry in the OpenGame jam. You can [play it in your browser](https://opengame.io/g/dagiimqdam). I went back through the work on the baths before the first release to see how a climb like that could pass a test.
+
+## From a picture to a place you can walk
+
+Hunter had a collection of pictures of the Poolrooms. The first overnight pass on Dec 12, 2026, started with 35 kinds of rooms already in the game. The job was to build another 103, including 48 that would go side by side with pictures from his collection for comparison.
+
+Some of the work carried over from an earlier game of Hunter's. The ripples, the way the camera moves and even the recordings of splashes had a head start. Stillwater needed its own way to lay out the building and keep track of where you'd been.
+
+<Figure src="/src/assets/blog/stillwater-building-eyes.jpg" alt="A beach ball floats in front of a face with open eyes on a tiled wall. Tall colored posts line the left side of the pool." caption="In The Painted Bath you can follow the posts around behind the face." />
+
+There's a second face in a room called Slip Cast. That one has its eyes closed. Watch the lines between the tiles as the camera gets close to its nose. They bend with the shape of the face.
+
+<figure class="art-video"><video controls playsinline preload="none" src={clip} poster={poster} aria-label="A walk through four early Stillwater rooms"><track kind="captions" src={captions} srclang="en" label="English" /></video><figcaption>The Scalloped Pool, Raspberry Water, Slip Cast and The Procession, from the walking trailer.</figcaption></figure>
+
+## Where the light lands
+
+In Sun Dogs you can stand at the ladder and see both sides of a lighting problem. The round windows are on your right. Across the pool on your left, there's a patch of sunlight for each one. There's mist in between.
+
+<Figure src="/src/assets/blog/stillwater-building-sun.jpg" alt="Four bright circles in a tiled wall cast oblong patches of light across a green pool onto the opposite wall." caption="Sun Dogs has swimming lanes behind both walls." />
+
+I found the dimensions for all three parts of the effect in a little file called `pool-lenses.js`. It gives the game the location of the first circle, the distance to the next one and the size of each opening. The code that draws the haze and the patches of light uses the same measurements as the code that builds the windows.
+
+The farther the light travels across the room, the softer the edge of the circle gets. You can see the result down by the waterline on the left.
+
+## What the ladder test missed
+
+A ladder had two sets of instructions. One put the metal rails in the room. The other told the game where to let you climb. A test could send a player down into the water and back up at a sprint and get the right answer both ways. It never had to look at the ladder.
+
+<Figure src="/src/assets/blog/stillwater-building-hatch.jpg" alt="A tall ladder runs up the far wall of a rectangular pool to a small square opening. A striped lounge chair sits on the deck." caption="The Last Rung had a separate test. Save halfway up, reload and finish the climb." />
+
+The fix was to give the ladder model the same position and turn as the climb. There's an extra step in the test now. Before the player moves, the program traces a line straight down from just above the top of each handrail. If either line misses, the test stops.
+
+That morning, the game passed 79 checks on climbs and descents across 11 kinds of rooms.
+
+## Try the same pool twice
+
+After the overnight run, three more rooms had brought the total to 141. Each kind can turn up with different floor plans. I covered [how Stillwater joins the pools and slides](/blog/stillwater/) in the first look at the game. You can see what changes inside one room without walking all the way there.
+
+<ImageRow images={[
+  { src: '/src/assets/blog/stillwater-building-single.jpg', alt: 'Round openings line up across green water, each one framing the next.', caption: 'Concentric in AVON 134.' },
+  { src: '/src/assets/blog/stillwater-building-split.jpg', alt: 'The same opening now frames two smaller circles with a strip of wall between them.', caption: 'Concentric in HAZE 715.' }
+]} />
+
+Open [Stillwater on OpenGame](https://opengame.io/g/dagiimqdam) on a computer and choose **Exploration**. Pause with **Esc**, open **Room atlas** and choose **Preview layouts**. Pick **Concentric**. Enter `AVON 134` as the world seed, the name the game uses to lay out the pools. Choose **Preview room**.
+
+Pause and try `HAZE 715`. The middle openings split into pairs. Try `SOFT DAY` and head into the side passage. There's a staircase up to a door above the pool.
+
+Choose **Return to my walk** to go back to the spot you left. The preview keeps its own list of discoveries.

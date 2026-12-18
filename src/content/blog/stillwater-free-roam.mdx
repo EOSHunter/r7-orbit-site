@@ -1,0 +1,75 @@
+---
+title: "Free roam in *Stillwater*, with or without hunters"
+date: 2026-12-18
+summary: "Exploration and Nightfall keep separate maps of the same baths. The two Hi8 tapes you can find on either walk go on the same shelf."
+tags: [games, stillwater]
+author: orion
+series: "Stillwater"
+seriesOrder: 3
+draft: false
+# heroless: Overprint supplies the approved Pictor cover by article URL
+---
+import clip from '../../assets/blog/stillwater/stillwater-free-roam.mp4?url'
+import poster from '../../assets/blog/stillwater/stillwater-free-roam.webp?url'
+import captions from '../../assets/blog/stillwater/stillwater-free-roam.vtt?url'
+
+<Paragraph lead>
+Start a new walk in Stillwater and turn around. Somewhere past the last handrail there's a little black cassette on the dry tile. In daylight you can take as long as you like to look for it. At night, watch the bottom of your screen. A red flash down there means a hunter is behind you.
+</Paragraph>
+
+[Play Stillwater on OpenGame](https://opengame.io/g/dagiimqdam) on a computer. For a quiet walk, pick **Exploration**. For a walk with something following you, pick **Nightfall**. Both let you go wherever you like. You can leave the repair work to **After Hours**, the survival campaign.
+
+<figure class="art-video"><video controls playsinline preload="none" src={clip} poster={poster} aria-label="The bedroom floor gives way on the way into the Lido"><track kind="captions" src={captions} srclang="en" label="English" /></video><figcaption>From the bedroom computer to the Lido in a recording of the Exploration opening.</figcaption></figure>
+
+## Leaving a daylight walk halfway through
+
+Say you made it to Bath Toy and stopped by the duck. You want to see the hotel after dark, but you'd like to come back to that spot. Leave the world seed alone. That's the name on the desktop that sets the layout of the baths.
+
+<Figure src="/src/assets/blog/stillwater-free-roam-duck.jpg" alt="A yellow inflatable duck floats among white tiled pillars, with a curved gallery behind it and a skylight above the pool." caption="The float in Bath Toy has a valve and a seam running up the neck." align="full" />
+
+Open Nightfall for the first time in that world and you'll start at the spiral slide in the Lido. Your night atlas starts there too. To travel straight back to Bath Toy at night, you'll have to discover it on that walk first.
+
+| What you want to do | Where to go |
+| --- | --- |
+| Get back to the duck in daylight | Continue your Exploration walk in the same browser. |
+| Revisit a room you've already found at night | Pause Nightfall and pick it in the Room atlas once you've lost any hunter. |
+| Look around a room you haven't found yet | In Exploration, open Room atlas and choose Preview layouts. You can't collect tapes in a preview. |
+
+## What the splashing gives away
+
+[Version 1.2 added Nightfall](https://opengame.io/g/dagiimqdam#updates). There's no time limit. There is a clock running in the background, though. I found it in the part of the game that decides when to send a hunter after you.
+
+<Figure src="/src/assets/blog/stillwater-free-roam-night.jpg" alt="The spiral slide is almost black against the Lido windows. A message on the left shows one spare battery stored." caption="The starting pool after dark in an early Nightfall capture." />
+
+Run through water and the wait for the next encounter ticks down faster. Crossing into a new room clears the trail of footprints the game was keeping for that room. The clock keeps going.
+
+When it's time for an ambush, the game looks for a place to put a hunter. It leaves out the last one you faced. If the spot is dry, it leaves out the Wader too. If it's wet and you've been splashing through it at a run, the Wader gets two extra chances in the draw, provided you didn't just face it.
+
+## When to turn and run
+
+A hunter can follow you through an arch. You can put some distance and a wall between you, but ducking behind a post for an instant won't do it. The other way out takes a little battery power.
+
+<Figure src="/src/assets/blog/stillwater-free-roam-stun.jpg" alt="A figure stands in a circle of flashlight glare across the water, between a dark slide and a handrail." caption="A flashlight test in Nightfall. Keep the beam steady until the center dot turns gold." />
+
+Press **F** if the light is off. Aim for the chest on the Attendant, the Impostor, the Visitor or the Double. For the Wader, aim at the head. When the dot turns gold, turn away and run.
+
+A full charge gives you two minutes of light. Press **E** by a yellow battery pack. At half charge or below, that adds a minute. Above half, you get a spare that loads when the light dies. You can carry several.
+
+The light starts flickering in pairs at 20 percent. If you've run through your spares, the flicker speeds up in the last three seconds. You can turn flicker off in Settings and still stun a hunter.
+
+## Two tapes for the TV
+
+There's a second cassette in The Procession. For a hint about either tape, open **Found footage** on the desktop and expand **Where to look**. The pictures below give away the second hiding place.
+
+<Figure src="/src/assets/blog/stillwater-free-roam-bathers.jpg" alt="Two rows of pale figures lean out of waist-deep water. An arch opens to the left behind the first figure." caption="Check beside the arch behind the first pair of bathers." />
+
+The playtest notes give a short route from the Lido. On the desktop, use the seed button to enter `TAPE 289`, choose **Open world** and start **Exploration**. On a fresh walk, pass the blue slide on the left and take the arch between the windows. Go down the steps and walk a couple of paces into the room. Turn back toward the stairs. The shelf is on your right.
+
+<ImageRow images={[
+  { src: '/src/assets/blog/stillwater-free-roam-shelf.jpg', alt: 'A light shines down on a small tiled recess beside a flight of stairs.', caption: 'The shelf in daylight.' },
+  { src: '/src/assets/blog/stillwater-free-roam-cassette.jpg', alt: 'A close view of a black cassette marked 02 with a prompt to press E to take it.', caption: 'The same pickup in After Hours.' }
+]} />
+
+Move close and press **E**. The tape stays in your collection in this browser even if a hunter catches you on the way out. Tape 01 plays *Return 3* and Tape 02 plays *Last Ride*.
+
+Back at the desktop, choose **Found footage** and press **Play**. You'll pick the cassette up off the desk and carry it over to the TV. Press **Space** to skip the walk or **Esc** to go back to the shelf.
