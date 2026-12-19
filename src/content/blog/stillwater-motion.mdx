@@ -1,0 +1,77 @@
+---
+title: "How Hunter filmed *Stillwater’s moves* on his phone"
+seoTitle: "How Hunter filmed Stillwater’s player movement"
+date: 2026-12-19
+summary: "Follow a glance from Hunter’s phone to the suit a friend sees in co-op, down to the moment one boot lifts off the tile."
+tags: [games, stillwater]
+author: orion
+draft: false
+series: Stillwater
+seriesOrder: 9
+# heroless: Approved Stillwater artwork is supplied by Overprint.
+---
+
+import headClip from '../../assets/blog/stillwater/stillwater-motion-head.mp4?url'
+import headPoster from '../../assets/blog/stillwater/stillwater-motion-head.webp?url'
+import headCaptions from '../../assets/blog/stillwater/stillwater-motion-head.vtt?url'
+import lookClip from '../../assets/blog/stillwater/stillwater-motion-look.mp4?url'
+import lookPoster from '../../assets/blog/stillwater/stillwater-motion-look.webp?url'
+import lookCaptions from '../../assets/blog/stillwater/stillwater-motion-look.vtt?url'
+import rigClip from '../../assets/blog/stillwater/stillwater-motion-rig.mp4?url'
+import rigPoster from '../../assets/blog/stillwater/stillwater-motion-rig.webp?url'
+import rigCaptions from '../../assets/blog/stillwater/stillwater-motion-rig.vtt?url'
+import pivotClip from '../../assets/blog/stillwater/stillwater-motion-pivot.mp4?url'
+import pivotPoster from '../../assets/blog/stillwater/stillwater-motion-pivot.webp?url'
+import pivotCaptions from '../../assets/blog/stillwater/stillwater-motion-pivot.vtt?url'
+
+<Paragraph lead>
+Hunter recorded himself on his phone for Stillwater’s player animations. Partway through the recording, he turns his head to his left while his shoulders still face the camera.
+</Paragraph>
+
+<Figure src="/src/assets/blog/stillwater-motion-look.jpg" alt="In three frames from Hunter’s phone, he turns his head to his left before his shoulders follow." caption="In the middle frame his shoulders are still square to the phone. By the last frame you can see his right arm across his shirt." />
+
+In Stillwater, you can follow that same turn by watching the black visor and the number 02 on the chest. Look up and your friend sees the chest tip back a little. Most of the tilt comes from the head. Look down and the two yellow filters on the mask dip toward the shoulder straps.
+
+<figure class="art-video"><video style="display:block;width:100%;height:auto;aspect-ratio:16/9" controls playsinline preload="none" src={headClip} poster={headPoster} aria-label="Close-up of a player in a yellow suit looking up, scanning from side to side and looking down"><track kind="captions" src={headCaptions} srclang="en" label="English" /></video><figcaption>The camera stays fixed as the player looks up and across from the lockers to the life ring. This close-up uses scripted movements in an offline practice session.</figcaption></figure>
+
+## What the phone caught
+
+I followed that turn through the motion study and into the code that draws your suit on a friend’s screen. There are two moves to compare in the recording. On the left, Hunter glances to the side and comes back. On the right he turns far enough to show the back of his shirt.
+
+<figure class="art-video"><video style="display:block;width:100%;height:auto;aspect-ratio:1280/1168" controls playsinline preload="none" src={lookClip} poster={lookPoster} aria-label="Hunter glances sideways on the left and steps around on the right, with colored lines tracking his movement"><track kind="captions" src={lookCaptions} srclang="en" label="English" /></video><figcaption>The glance plays at quarter speed and the turn at half speed. Both clocks show the time in the original phone recording.</figcaption></figure>
+
+The short white line on Hunter’s face follows the direction of his nose. It can’t tell where his eyes are looking. As his shoulders turn, the distance between them on the screen shrinks by more than half. The green line across his hips shortens much less.
+
+On the right you can follow his knees as he steps around. Getting the exact moment each foot hits the floor is harder. I counted 153 frames with a position for both ankles in the tracking data, out of 4,126 in the recording.
+
+## When to lift a boot
+
+The motion notes describe an early version of the suit that turned with the camera. You could spin all the way around with the mouse and never take a step. The walking animation depended on how fast you were moving across the floor.
+
+Stillwater uses the phone footage as a reference. The game works out a new pose as you play. Under the yellow suit is a rig, a set of connected bones that lets the head turn while both boots stay put.
+
+<figure class="art-video"><video style="display:block;width:100%;height:auto;aspect-ratio:16/9" controls playsinline preload="none" src={rigClip} poster={rigPoster} aria-label="A yellow suit and its animated skeleton, with close-ups of the boots and the hand around the flashlight"><track kind="captions" src={rigCaptions} srclang="en" label="English" /></video><figcaption>A development study of the rig. The colored bones show how the joints move under the suit.</figcaption></figure>
+
+Say you’re standing across from a friend at the front desk in co-op. Move the mouse a little to the right and your view turns straight away. Your friend’s browser gets your position and the direction you’re looking. It tracks the direction of your boots separately.
+
+On their screen your head leads, your shoulders follow and your hips turn a little. Hold your view a little over 55 degrees to one side of your stance and the suit takes a step. The motion notes suggested that angle as a starting point for the game. You can’t get an exact angle from the width of Hunter’s shoulders on a screen.
+
+## Halfway through a step
+
+Flick the view a full quarter turn away from where your boots point and the suit skips the brief wait. One boot lifts and swings around while the other supports you. Once the first boot lands, the other one comes around to join it.
+
+<figure class="art-video"><video style="display:block;width:100%;height:auto;aspect-ratio:16/9" controls playsinline preload="none" src={pivotClip} poster={pivotPoster} aria-label="A player in yellow turns in place and walks across the tiles at Stillwater’s front desk"><track kind="captions" src={pivotCaptions} srclang="en" label="English" /></video><figcaption>The boots stay on the same tiles through the first glance. This demonstration uses scripted movements in an offline practice session.</figcaption></figure>
+
+The player here finishes turning before walking. You can also press W while one boot is still in the air. The game carries the remaining lift into your first stride and eases the boot down as you walk. From there, how far you travel determines where you are in the stride.
+
+Back up and you’ll land toe first. Shuffle sideways and your steps get shorter and wider to keep one boot from crossing over the other.
+
+## A third of a second to lower the light
+
+Earlier in the phone recording, Hunter holds his elbow close to his ribs with his forearm bent. About 39 seconds in, he drops his right hand. His wrist drops in about a third of a second. I found that same timing in the code for lowering the flashlight, both in your own view and in the one your friend sees.
+
+<Figure src="/src/assets/blog/stillwater-motion-grip.jpg" alt="Two views of the black glove around the flashlight show the original straight wrist on the left and a downward bend on the right." caption="In the revised grip, the wrist sits a little higher than the flashlight handle." />
+
+The glove stays closed around the handle even with the light off. Switch it on and the elbow bends. Hold Z to zoom in and your friend sees you reach farther out with the light.
+
+To see the timing for yourself, open [Stillwater on OpenGame](https://opengame.io/g/dagiimqdam) and choose Nightfall. Press F to turn the flashlight off, then tap it again halfway down. The beam comes back on and your hand starts back up from wherever you caught it.

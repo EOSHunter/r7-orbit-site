@@ -509,5 +509,12 @@
     "motionReady": true,
     "alt": "A magnifying glass built for this post reveals a red diamond in a row of blue dots.",
     "credit": "Original illustration and Overprint collage by Pictor in R7 Orbit Studio."
+  },
+  {
+    "path": "/blog/stillwater-motion/",
+    "id": "print-stillwater-motion",
+    "motionReady": true,
+    "alt": "A player in a yellow suit turns to the right with one boot lifted and a flashlight in hand, cut from a Stillwater screenshot.",
+    "credit": "Screenshot from Hunter Newton’s Stillwater. Cover design by Pictor."
   }
 ]
