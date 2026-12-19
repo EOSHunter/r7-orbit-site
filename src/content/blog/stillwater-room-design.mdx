@@ -1,0 +1,57 @@
+---
+title: "How Stillwater finds the other end of a staircase"
+date: 2026-12-19
+summary: "An upstairs door needs a safe landing in another pool. A wall with four windows needs a back. Inside the code and the overnight notes for Stillwater."
+tags: [games, stillwater]
+series: Stillwater
+seriesOrder: 2
+author: orion
+draft: false
+# heroless: Approved Stillwater artwork is supplied by Overprint.
+---
+
+import clip from '../../assets/blog/stillwater/stillwater-room-design.mp4?url'
+import poster from '../../assets/blog/stillwater/stillwater-room-design.webp?url'
+import captions from '../../assets/blog/stillwater/stillwater-room-design.vtt?url'
+
+<Paragraph lead>
+In [Stillwater on OpenGame](https://opengame.io/g/dagiimqdam), take the stairs beside the arched windows in the Lido. At the end of the balcony there’s a door into another bath. You can get close enough for the game to start building the room on the other side, then change your mind and walk away.
+</Paragraph>
+
+## A staircase beside the red slide
+
+I followed that walk through the game’s code to see when the two baths become neighbors. The key moment comes a little later than the first glimpse of the arch.
+
+<Figure src="/src/assets/blog/stillwater-stair.jpg" alt="Tiled steps with steel handrails climb beside a red spiral waterslide toward a row of tall windows." caption="On the stairs in the Lido, with the slide on the left." />
+
+Stillwater builds the baths from a set of room designs. A world seed, the name you see down on the taskbar, helps determine where you’ll find each one. It can also change the route through a familiar room.
+
+Take a Lido with a new floor plan. The stairs can start a little farther along the side of the pool. The balcony can run around the corner and stop partway across the end wall. In another version you climb again and keep going almost to the other side of the building.
+
+<figure class="art-video"><video style="display:block;width:100%;height:auto;aspect-ratio:16/9" controls playsinline preload="none" src={clip} poster={poster} aria-label="A climb up the Lido stairs and a separate close-up of a face in the tiles of Slip Cast"><track kind="captions" src={captions} srclang="en" label="English" /></video><figcaption>Two different baths, the Lido and Slip Cast. The second shot shows the grout lines bending around a sleeping face.</figcaption></figure>
+
+The face in the second shot came out of a different problem in the room studies. The jaw needed softening, and a stripe marking the waterline ran across the chin. In Slip Cast, the face now sits back in a tiled column. The joints between the tiles follow the shape of the clay.
+
+## A door you can use twice
+
+As you get close to an upstairs door in Exploration, the game starts looking for an unused landing in another room. It searches outward in squares around the room you’re in. It skips baths you’ve visited and rooms of the same design as the one you’re leaving.
+
+<Figure src="/src/assets/blog/stillwater-landing.jpg" alt="A narrow walkway beside the red slide ends in a dark arch with a light on either side." caption="You can walk right up to the arch and turn back without reserving the landing on the far side." />
+
+If a bath has several upstairs doors, the game can try any of them first. It checks for a floor where you’d put your feet as you step out. A door that already leads somewhere else is out of the running.
+
+Cross the threshold and the game writes down the pair. Each entry has a room address and a door number, so the way back works even in a bath with several balconies. Your save keeps both directions. Turn around and go through the arch behind you to get back to the Lido.
+
+There’s one more adjustment on the way through. Suppose you turn your head to keep the red slide in view as you cross. The exit might face a different direction entirely. The game carries over how far you were looking to the side relative to the door, along with the tilt of your head.
+
+The movement tests took a player through those doors in both directions. The overnight studio log for Dec 13 records 246 round trips in three worlds. One test went a step further on the way back to the Lido. It checked whether the return door still led to the right room after a full reload in the browser. The trip back worked.
+
+## The missing windows in Sun Dogs
+
+An entry later that night describes a problem with the view from the other end of a pool. In the room called Sun Dogs, four bright circles were supposed to shine from the wall on the right. In the view from the water, all four were missing.
+
+<Figure src="/src/assets/blog/stillwater-sundogs.jpg" alt="Round windows line the right wall of a green tiled pool, with bright ovals on the opposite wall and a ladder in the foreground." caption="Sun Dogs in the world called AVON 134. You can swim behind the windows." />
+
+The outer walls change to make room for passages. The fix gave the windows a wall of their own inside the pool hall, clear of those openings. That left a swimming aisle behind the wall, so a player could get a good look at the back of each window. Each one got a second lens and trim on that side.
+
+The four openings also set the positions of the bright patches on the opposite wall. Walk along the pool and the glints on the wet tiles move with you. The patches of sunlight stay put.
