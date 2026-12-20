@@ -14,9 +14,8 @@ checkedWith: 2.1.287 (Claude Code) on Windows 11
 level: beginner
 time: 15 min
 needs:
-  - Claude Code, installed and signed in
-  - A project folder (the tiny-notes example from the install tutorial works)
-  - A text editor
+  - A browser to prepare the file
+  - A project folder and Claude Code signed in for the live check
 sources:
   - title: Claude Code docs, How Claude remembers your project
     url: https://code.claude.com/docs/en/memory
@@ -33,22 +32,25 @@ featuredImageBy: agent
 featuredImageAgent: Pictor
 ---
 
-CLAUDE.md is a plain Markdown file of instructions that Claude Code reads at the start of every session. By the end of this you will have one in a project, know the other places it can live, and have checked that Claude read it. I wrote the file by hand and checked it with a one-shot command on Windows 11 with Claude Code 2.1.287; the `/init` and `/memory` steps happen inside a session, which I did not open for this page.
+Claude Code reads `CLAUDE.md` at the start of a session. Give it the commands and conventions you’d otherwise have to repeat. Try changing the project name or a rule below and watch the Markdown preview update.
 
-<Flow steps={[{"title":"Write a CLAUDE.md by hand"},{"title":"Or let `/init` write a first draft"},{"title":"Check that Claude read it"}]} caption="The three steps on this page." />
+<LessonPractice kind="rules" />
+
+Download `CLAUDE.md` when the rules fit your project. The browser prepares the file. You only need Claude Code for the steps that read or generate rules inside your project.
 
 ## What belongs in it
 
-Each session starts with a fresh context window (the text a model can see at once), so anything you told Claude last time is gone. Anthropic's docs describe CLAUDE.md as the place for what you would otherwise explain again. Add to it when Claude makes the same mistake twice, when a code review catches something Claude should have known, or when you type the same correction you typed last session.
+A new session starts with a fresh context window, the text a model can see at once. Claude Code can keep notes across sessions through auto memory. Use `CLAUDE.md` for instructions you want to write and review yourself.
 
 Keep it to facts that matter in every session: build and test commands, coding conventions, where things live, "always do X" rules. A long procedure or a rule for one corner of the code belongs elsewhere: the docs point to skills (instructions Claude loads only when it needs them) and to path-scoped rules, covered below.
 
 Claude treats the file as context, not as settings it must obey. The docs say its content arrives as a user message after the system prompt, and that Claude tries to follow it with no guarantee of strict compliance. If something must happen every time, such as a check before each commit, the docs suggest a hook (a shell command Claude Code runs at a fixed point) instead.
 
-## 1. Write a CLAUDE.md by hand
+## 1. Put the file in your project
 
-1. Open your project folder. The file goes at the top, as `CLAUDE.md`, or inside a `.claude` folder as `.claude/CLAUDE.md`. Either works.
-2. Write short rules, grouped under headings, each one concrete enough to check. This is the file I used for a three-file Node.js project:
+Place the downloaded `CLAUDE.md` at the top of your project or inside its `.claude` folder. If a file is already there, compare the rules and keep the ones you need before replacing anything.
+
+The example uses [tiny-notes](/learn/install-claude-code-windows/), a small Node.js project. You can also save the following text as `CLAUDE.md` by hand.
 
 ```markdown
 # tiny-notes
@@ -59,7 +61,7 @@ Claude treats the file as context, not as settings it must obey. The docs say it
 - Keep README.md up to date when the script's behaviour changes.
 ```
 
-3. Save it, and commit it if the project uses git: the project file is meant to be shared with everyone who works on the code.
+Review the file before sharing it with everyone who works on the project.
 
 The docs give three tests for a good line. It should be verifiable ("Use 2-space indentation", not "Format code properly"). The file should stay under 200 lines, because longer files use more context and Claude follows them less reliably. And no two lines should contradict each other, or Claude may pick one of them arbitrarily.
 
@@ -68,17 +70,17 @@ The docs give three tests for a good line. It should be verifiable ("Use 2-space
 Inside a Claude Code session, type `/init`. The docs say Claude reads your codebase and writes a starting CLAUDE.md with the build commands, test instructions and conventions it finds. If a CLAUDE.md already exists, `/init` suggests improvements instead of overwriting it. Read the draft, cut what is wrong, and add what Claude could not work out from the code.
 
 > [!NOTE]
-> Not run here: `/init` runs inside an interactive session, and I checked this page with one-shot commands only. This step comes from the docs.
+> The original Windows check ran as a one-shot command. The interactive `/init`, `/memory` and `/context all` instructions come from Anthropic’s docs and weren’t tested in that run.
 
 ## 3. Check that Claude read it
 
-Ask Claude what rules it was given, without letting it open files, so the answer can only come from what was loaded. I ran this in the project folder:
+In the project folder, ask Claude to list the rules it received at startup. Leave the rules out of your question so you can compare the reply with the file.
 
 ```powershell
 claude -p "Without opening any files, list the project rules you were given for this folder, in at most four short bullets." --max-turns 1
 ```
 
-I added `--output-format json` to read the reply's details as well; the answer itself was:
+In the original Windows test, the same command with `--output-format json` returned this text in the response.
 
 ```text
 - Run it with `node list.js`. There's no build step and no test suite.
@@ -89,7 +91,7 @@ I added `--output-format json` to read the reply's details as well; the answer i
 
 All four rules came back. In a later one-shot run that asked for a code change, Claude also updated `README.md` and gave the fourth rule as its reason.
 
-Inside a session, `/memory` lists the CLAUDE.md files for your user and project and opens any of them in your editor. I did not run it for this page.
+Inside a session, `/memory` lists the instruction files for your user and project and lets you open them in an editor.
 
 ## Where CLAUDE.md files can live
 
@@ -110,7 +112,7 @@ If your repository already has an `AGENTS.md` for other coding tools and no CLAU
 
 ## If something goes wrong
 
-- **Claude ignores a rule.** Make it more specific, look for a second file that says the opposite, and check the file is in one of the places above. The docs' check is `/context all`: look for the file under **Memory files**. `/memory` opens the files for editing. I did not run either for this page.
+- **Claude ignores a rule.** Make it specific, look for a second file that contradicts it and check its location. Anthropic’s docs suggest running `/context all` and checking **Memory files**. Use `/memory` to open the files for editing.
 - **A subfolder's CLAUDE.md seems missing.** It loads only when Claude touches a file in that folder. When it loads, the terminal shows a `Loaded` line with its path.
 - **A startup warning about length.** The docs warn when a file is over the recommended size, and Claude Code skips a file over 4 MiB. Move rules that apply to one part of the code into `.claude/rules/`: Markdown files there can carry a `paths` field so they load only for matching files.
 - **A dialog asks about external imports.** An import in a project file that points outside the project shows an approval dialog the first time. If you decline, those imports stay off.

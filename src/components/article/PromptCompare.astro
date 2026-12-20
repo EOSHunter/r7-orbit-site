@@ -2,6 +2,7 @@
 // A weaker prompt and a better one, side by side (docs/ARTICLE_COMPONENTS.md). Made-up prompts are examples: the caption says so.
 // Markup in src/lib/learn-visuals.ts, shared with the editor's preview.
 import '../../styles/article.css';
+import '../../styles/lesson-practice.css';
 import { promptCompareHtml, promptCompareProblems } from '../../lib/learn-visuals';
 
 interface Props {
@@ -20,3 +21,50 @@ if (problems.length) throw new Error(`PromptCompare: ${problems.join(' ')}`);
 ---
 
 <Fragment set:html={promptCompareHtml({ before, after, beforeLabel, afterLabel, caption })} />
+<details class="prompt-edit" hidden data-pagefind-ignore>
+  <summary>Edit and copy the prompt</summary>
+  <label>
+    Your version
+    <textarea rows="6">{after}</textarea>
+  </label>
+  <div class="prompt-buttons">
+    <button type="button" data-copy-prompt>
+      Copy prompt
+    </button>
+    <button type="button" data-reset-prompt>
+      Reset
+    </button>
+    <span role="status"></span>
+  </div>
+</details>
+<script>
+  document.querySelectorAll<HTMLDetailsElement>('.prompt-edit[hidden]').forEach((editor) => {
+    const input = editor.querySelector('textarea')!;
+    const status = editor.querySelector<HTMLElement>('[role=status]')!;
+    const copy = editor.querySelector<HTMLButtonElement>('[data-copy-prompt]')!;
+    const reset = editor.querySelector<HTMLButtonElement>('[data-reset-prompt]')!;
+    const refresh = () => {
+      copy.disabled = !input.value.trim();
+      status.textContent = copy.disabled ? 'Enter a prompt or reset the example.' : '';
+    };
+    input.addEventListener('input', refresh);
+    copy.addEventListener('click', async () => {
+      const text = input.value;
+      try {
+        await navigator.clipboard.writeText(text);
+        if (input.value === text) status.textContent = 'Copied.';
+      } catch {
+        input.focus();
+        input.select();
+        status.textContent = 'Text selected. Use your device’s Copy command.';
+      }
+    });
+    reset.addEventListener('click', () => {
+      input.value = input.defaultValue;
+      refresh();
+      input.focus();
+    });
+    refresh();
+    editor.hidden = false;
+  });
+</script>

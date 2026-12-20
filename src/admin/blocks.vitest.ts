@@ -241,6 +241,7 @@ describe('attribute helpers', () => {
 describe('the Learning Hub visuals', () => {
   it('round-trip: each block writes what it reads', () => {
     const cases: [string, BlockData][] = [
+      ['LessonPractice', { kind: 'rules' }],
       ['PromptCompare', { before: 'fix it', after: 'Fix the bug in list.js.\nKeep the change small.', afterLabel: 'Clearer', caption: 'Example prompts, written for this page.' }],
       ['Flow', { steps: [{ title: 'Gather context' }, { title: 'Take action', text: 'Edit `list.js`' }], loop: true, loopLabel: 'until the check passes' }],
       ['ContextMeter', { label: 'One window', parts: [{ label: 'Rules', size: 1, kind: 'fixed' }, { label: 'Chat', size: 3, kind: 'chat' }] }],
@@ -262,7 +263,7 @@ describe('the Learning Hub visuals', () => {
     let seen = 0;
     for (const f of files) {
       const text = readFileSync(`${dir}/${f}`, 'utf8');
-      for (const [tag] of text.matchAll(/<(?:PromptCompare|Flow|TokenStrip|ContextMeter|CompareCards)\b[^\n]*/g)) {
+      for (const [tag] of text.matchAll(/<(?:LessonPractice|PromptCompare|Flow|TokenStrip|ContextMeter|CompareCards)\b[^\n]*/g)) {
         const id = /^<(\w+)/.exec(tag)![1];
         const block = byId(id);
         const match = block.pattern.exec(`${tag}\n\nText after.`);

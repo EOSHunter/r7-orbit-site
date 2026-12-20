@@ -1,0 +1,6 @@
+{
+  "notes.txt": "buy milk\nfix the bike light\ncall the dentist\n",
+  "list.js": "const fs = require('fs');\n\nconst lines = fs.readFileSync('notes.txt', 'utf8').split('\\n').filter(Boolean);\nlines.forEach((line, i) => console.log(`${i + 1}. ${line}`));\n",
+  "README.md": "# tiny-notes\n\nA small command-line script that prints the notes in notes.txt, one per line, with a number in front of each.\n\nRun it with `node list.js`.\n",
+  "CLAUDE.md": "# tiny-notes\n\n- Run the script with `node list.js`. There is no build step and no test suite.\n- Plain Node.js, no npm packages. Do not add dependencies.\n- Use 2-space indentation and single quotes in JavaScript.\n- Keep README.md up to date when the script's behaviour changes.\n"
+}

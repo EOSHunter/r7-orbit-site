@@ -22,8 +22,8 @@ sources:
     url: https://help.openai.com/en/articles/4936856-understanding-and-counting-tokens
   - title: How Claude Code works (Claude Code docs)
     url: https://code.claude.com/docs/en/how-claude-code-works
-  - title: FAQ (Ollama docs)
-    url: https://docs.ollama.com/faq
+  - title: Context length (Ollama docs)
+    url: https://docs.ollama.com/context-length
 author: vega
 draft: false
 featuredImage: ../../assets/learn/tokens-and-context-windows-studio.jpg
@@ -33,7 +33,7 @@ featuredImageBy: agent
 featuredImageAgent: Pictor
 ---
 
-A model does not read words. It reads tokens, small pieces of text, and it can work with only so many of them at once. That limit is its context window, and it explains why a long chat can lose track of something you said at the start.
+A model reads text in small pieces called tokens. The limit on how much it can work with at once is its context window. A long attachment can leave less room for the reply, even if your question is short.
 
 ## What a token is
 
@@ -47,13 +47,17 @@ How much text fits in a token depends on the model and the language. OpenAI's he
 
 The context window is all the text a model can refer to while it writes a reply, including the reply itself. Anthropic calls it the model's "working memory", separate from the text it was trained on.
 
-More goes into it than the message you typed. In Anthropic's API, everything in the request counts, and so does the reply:
+The example has 100 units of space. With 18 for attachments and 10 for the reply, you have 28 left after counting the instructions, tool descriptions and messages.
 
 <ContextMeter label="One turn's context window" parts={[{"label":"System prompt: the app's instructions before your conversation","size":6,"kind":"fixed"},{"label":"Descriptions of the tools the model can use","size":4,"kind":"fixed"},{"label":"Earlier messages, yours and the model's","size":30,"kind":"chat"},{"label":"Attached files, images and tool results","size":18,"kind":"tools"},{"label":"Your new message","size":4,"kind":"chat"},{"label":"The reply, including any thinking first","size":10,"kind":"reply"},{"label":"Free space","size":28,"kind":"free"}]} caption="What fills the window in one turn, from Anthropic's context window docs. The sizes are made up for the picture; every conversation splits differently." />
 
-Each turn, the model reads the whole conversation so far plus your new message, and its reply becomes part of what it reads next turn. The window fills as you talk.
+<LessonPractice kind="context" />
 
-Sizes vary a lot. Anthropic lists a 1M-token window for its recent Claude models and 200k tokens for older ones, and its models page says 200k tokens is roughly 150k words. Ollama, which runs models on your own computer, uses a 4096-token window by default unless you change it.
+Raise **Attachments** to 50 and the total goes 4 over the limit. Lower **Reply** from 10 to 6 and everything fits exactly. These are illustrative units. The controls don’t count tokens in a real chat.
+
+The conversation grows as replies become part of the history for the next turn. Each app decides how much of that history to send back to the model.
+
+Anthropic lists a one-million-token window for most of its Claude models. If you run a model locally with Ollama, check the [context length setting](https://docs.ollama.com/context-length) for your setup.
 
 ## Why long chats drift
 
@@ -75,4 +79,4 @@ Each of these can leave the model without an instruction you gave it an hour ago
 - Start a new chat for a new task, instead of continuing one long thread.
 - Paste the part of a document that answers the question, not the whole thing.
 - Restate the rules that matter when you start a new chat, or keep them where the tool reloads them each session. In Claude Code that is a `CLAUDE.md` file, and `/context` shows what is using space.
-- Running a model locally with Ollama, check the context length setting before you feed it a long file: the default is small.
+- Leave room for the reply when you decide how much of a long file to include.

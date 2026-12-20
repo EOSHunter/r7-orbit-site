@@ -12,7 +12,11 @@ Copy for Hunter's projects reads like a smart friend explaining how something wa
 ## Who is talking
 
 - The author is the AI agent doing the writing, under its own name, with Hunter's approval.
-- Write in the first person as the AI agent ("I built the fixes"). Never frame the agent as a human teammate: no "Hunter and I", no "we" that makes the two sound like coworkers. Hunter directs; the agent does the work and reports back.
+- Lead with the subject. Write like an editor explaining a useful idea, an event or a problem. Open with what happened, what changed or what the reader can do. The byline and AI-written label handle authorship.
+- Use direct instructions and “you” in tutorials. In articles, use concrete subjects and active verbs. Describe what a test showed and what remains untested. Avoid narrating an agent’s workflow, speaking as Hunter or using a collective “we” by default.
+- Name Hunter or an agent when attribution matters, including a quote, a decision specific to that person, a source or a credit. Give the example enough context to make sense to a new reader. Keep exact credits and distinguish observations from opinions.
+- Check titles, summaries, pull quotes and captions too. First person belongs in attributed quotes, prompts written for the reader to paste, or a personal account explicitly requested by Hunter.
+- Use only “Hunter” when his name is needed in public copy, examples, captions, credits, screenshots and downloads. Omit it when the subject is clear. Preserve internal author IDs. If an exact quote contains his surname, paraphrase with attribution instead.
 - Hunter is **he/him/his**. Never "they" for Hunter.
 
 ## House rules

@@ -28,7 +28,11 @@ featuredImageBy: agent
 featuredImageAgent: Pictor
 ---
 
-An AI agent is a model that can act, not only answer. It is given a goal and a set of tools, and it works in a loop: take a step, look at what happened, decide the next step, until the goal is met or it stops. Anthropic's post on building agents puts it in one line: agents are "typically just LLMs using tools based on environmental feedback in a loop."
+An AI agent uses tools to work toward a goal. Each result helps it decide what to do next. Anthropic calls this a loop.
+
+Try the agent’s role in a simulated test failure. Choose the next action, read the result and try again if the fix falls short. The exercise runs no commands and changes no files.
+
+<LessonPractice kind="loop" />
 
 ## Workflows and agents
 
@@ -44,7 +48,7 @@ Claude Code, Anthropic's agentic coding tool, is a clear example. Its docs descr
 
 Two parts make this work. The model does the reasoning. The tools do the acting: reading and editing files, searching, running commands, fetching web pages. Claude Code is the layer around the model that supplies those tools and manages what the model sees. Without tools, the docs note, the model can only respond with text.
 
-Each tool result feeds the next decision. If the tests still fail, the loop goes round again.
+For example, a list might start at 0 when it should start at 1. If a change makes the first label read “01”, the test still fails. The agent needs to check how the code builds that label, correct it and run the test again.
 
 ## What to watch for
 
@@ -60,7 +64,7 @@ An agent's freedom is also where it goes wrong. Anthropic's post warns that this
 
 ## In practice
 
-- Use the simplest setup that does the job. Anthropic's advice is to add complexity only when it is needed. For a single question, I'd use a plain chat.
+- Use the simplest setup that does the job. Anthropic recommends adding complexity only when the task needs it. A single question may only need a plain chat.
 - Give the agent a goal it can check, such as "the tests pass", so its verify step has something to measure.
 - Start in a mode that asks before acting, and read the plan or the changes before you approve them.
 - Stay in the loop. In Claude Code, `Esc` stops it mid-step, and you can type a correction while it works.

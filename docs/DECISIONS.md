@@ -1,5 +1,9 @@
 # Decisions
 
+## Dec 20, 2026. Optional practice in the Learning Hub
+
+Use `PromptCompare` when an editable example is enough. Its optional editor starts from the stronger prompt, copies on request and keeps no saved drafts. `LessonPractice` adds five specific exercises to the existing library. Numeric examples and the agent loop run locally. The project ZIP and CLAUDE.md sample come from the same data and work without scripts. Keep changes to the two tutorials and the download together. See [the review of all 25 entries](LEARNING_HUB.md#interaction-review-december-2026).
+
 ## Dec 17, 2026. Overprint on the public site
 
 Hunter chose the Overprint design for the public site. Use `overprint/brand/system.css` for its print palette and self-hosted type, `overprint/Frame.astro` for navigation and the search drawer, and `overprint/Head.astro` for metadata. The editor and the games keep their own interfaces. Preserve the original R7 mark. Run `node overprint/brand/export.mjs` to rebuild the site icons and social cards.

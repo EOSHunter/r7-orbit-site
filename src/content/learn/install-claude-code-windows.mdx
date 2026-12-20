@@ -27,6 +27,8 @@ sources:
     url: https://code.claude.com/docs/en/troubleshoot-install
   - title: Claude Code docs, CLI reference
     url: https://code.claude.com/docs/en/cli-reference
+  - title: Run Node.js scripts from the command line (Node.js)
+    url: https://nodejs.org/learn/command-line/run-nodejs-scripts-from-the-command-line
 author: vega
 draft: false
 featuredImage: ../../assets/learn/install-claude-code-windows-studio.jpg
@@ -36,9 +38,9 @@ featuredImageBy: agent
 featuredImageAgent: Pictor
 ---
 
-At the end of this you will have Claude Code, Anthropic's coding agent for the terminal, installed on Windows and checked, and you will have watched it change a three-line script while following a note you left for it. I ran steps 2 to 4 on Windows 11 with Claude Code 2.1.287, and step 6 as a one-shot command. Step 5 is interactive, so it comes from Anthropic's Quickstart. Step 1 is the install command from Anthropic's docs; Claude Code was already on the machine I used, so I did not run it again.
+Install Claude Code, Anthropic’s coding agent for the terminal, then try a small change in a sample project. You can download the project in step 3. You’ll need [Node.js](https://nodejs.org/learn/command-line/run-nodejs-scripts-from-the-command-line) to run its script.
 
-<Flow steps={[{"title":"Install Claude Code"},{"title":"Check the install"},{"title":"Make a tiny project"},{"title":"Leave Claude a note in CLAUDE.md"},{"title":"Sign in and start a session"},{"title":"Ask for a first change"}]} caption="The six steps on this page." />
+<Flow steps={[{"title":"Install Claude Code"},{"title":"Check the install"},{"title":"Open tiny-notes"},{"title":"Check the project rules"},{"title":"Sign in and start a session"},{"title":"Ask for a first change"}]} caption="The six steps on this page." />
 
 ## Before you start
 
@@ -59,7 +61,7 @@ irm https://claude.ai/install.ps1 | iex
 It shows no progress while it downloads, so give it a moment. The docs also offer WinGet, Windows' own package manager: `winget install Anthropic.ClaudeCode`. A WinGet install does not update itself; you run `winget upgrade Anthropic.ClaudeCode` from time to time. The PowerShell and CMD installers update in the background.
 
 > [!NOTE]
-> This step is the install from the docs; I did not re-run it here. The machine I used already had Claude Code, so steps 2 to 6 start from a working install.
+> The original test used Windows 11 with Claude Code 2.1.287 already installed. The installation instructions come from Anthropic’s docs.
 
 ## 2. Check the install
 
@@ -69,13 +71,13 @@ Open a new terminal window, so it picks up the new program, and ask for the vers
 claude --version
 ```
 
-On my machine it printed:
+The original test printed this version.
 
 ```text
 2.1.287 (Claude Code)
 ```
 
-Your number will be newer or older; any version number means the install worked. For a fuller check, run `claude doctor`. It reads your setup without starting a session. Mine printed, in part:
+Your version may differ. For a fuller check, run `claude doctor`. It reads your setup without starting a session. The test output included these lines.
 
 ```text
 Claude Code doctor
@@ -87,11 +89,19 @@ Search: OK (bundled)
 No installation issues found.
 ```
 
-The `Running` line names how Claude Code was installed. On this machine that was npm; after the PowerShell installer, yours may name a different method.
+The `Running` line identifies the original npm installation. A PowerShell installation may show a different method.
 
-## 3. Make a tiny project
+## 3. Open the sample project
 
-Claude Code works on the folder you start it in, so give it something small. Make a folder called `tiny-notes` and save three files in it with any text editor.
+Download `tiny-notes.zip` and extract it outside any other code project. A new folder in Downloads works well. The archive contains one `tiny-notes` folder with four files.
+
+<LessonPractice kind="project" />
+
+Open PowerShell in the folder that contains `list.js`. With Node.js installed, run `node list.js`. You should see `1. buy milk`, `2. fix the bike light` and `3. call the dentist`. Keep this window open for step 5.
+
+### Optional setup by hand
+
+If you’re using the ZIP, skip ahead to step 4. Otherwise, create an empty `tiny-notes` folder outside any other code project. Save these three files there and run the same check.
 
 `notes.txt`, one note per line:
 
@@ -120,11 +130,9 @@ A small command-line script that prints the notes in notes.txt, one per line, wi
 Run it with `node list.js`.
 ```
 
-Run `node list.js` in the folder. You should see `1. buy milk`, `2. fix the bike light` and `3. call the dentist`.
+## 4. Check the project rules
 
-## 4. Leave Claude a note in CLAUDE.md
-
-A `CLAUDE.md` file in the project folder holds the rules you want Claude to follow every time; Claude Code reads it at the start of each session. Save this as `CLAUDE.md` next to the other three files:
+Claude Code reads the project’s `CLAUDE.md` file at the start of a session. The ZIP includes the following rules. If you made the project by hand, save them as `CLAUDE.md` next to `list.js`.
 
 ```markdown
 # tiny-notes
@@ -139,17 +147,16 @@ The last line is there so you can see it work in step 6. The tutorial [Give Clau
 
 ## 5. Sign in and start a session
 
-In PowerShell, go to the folder and start Claude Code:
+Start Claude Code in the PowerShell window you opened in the folder containing `list.js`.
 
 ```powershell
-cd tiny-notes
 claude
 ```
 
 The first time, Claude Code asks you to log in and finishes the sign-in in your browser. After that, its prompt appears with the version, the model and the folder above it. Type `/help` for the commands, and `/exit` to leave.
 
 > [!WARNING]
-> Not run here: steps 5 and 6 as written are interactive, and I checked this page with one-shot commands only. The sign-in and the session prompt are described from the Quickstart in Anthropic's docs.
+> The interactive sign-in and session steps come from Anthropic’s Quickstart. The original test used the one-shot command below for step 6 and didn’t test interactive sign-in.
 
 ## 6. Ask for a first change
 
@@ -161,7 +168,7 @@ In list.js, print 'No notes yet.' when notes.txt has no notes. Keep the change s
 
 The docs say Claude Code finds the file and shows you the change. If it asks before making the change, select **Yes** to approve.
 
-I sent the same request as a one-shot command, which runs without a session and lets Claude read and edit files without asking (the third tutorial explains the flags):
+The original test sent the same request as a one-shot command. The `--allowedTools` option preapproved the Read and Edit tools for that run.
 
 ```powershell
 claude -p "In list.js, print 'No notes yet.' when notes.txt has no notes. Keep the change small." --allowedTools "Read,Edit" --max-turns 5
@@ -179,6 +186,7 @@ Check the change yourself. Empty the notes file with `Clear-Content notes.txt`, 
 
 ## If something goes wrong
 
+- **`require is not defined in ES module scope`** when you run `node list.js`. Node.js can [pick up a JavaScript setting from a parent folder](https://nodejs.org/api/packages.html#type). Copy the whole `tiny-notes` folder outside the other project, open PowerShell in the copy and run `node list.js` again.
 - **`'claude' is not recognized`** after the install: the install folder is not on your PATH yet. The PowerShell installer puts `claude.exe` in `%USERPROFILE%\.local\bin`. This should print `True`:
 
   ```powershell

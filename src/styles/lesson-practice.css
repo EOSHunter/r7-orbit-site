@@ -1,0 +1,213 @@
+.practice[hidden],
+.prompt-edit[hidden] {
+  display: none !important;
+}
+.practice-body,
+.practice-step,
+.practice-body fieldset,
+.practice-body label,
+.prompt-edit label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--op-space-12);
+  min-width: 0;
+}
+.practice-body,
+.practice-next {
+  padding: var(--lab-padding);
+}
+.practice-body label,
+.prompt-edit label {
+  gap: var(--op-space-4);
+  font-weight: 600;
+}
+.practice-body fieldset {
+  border: var(--lab-line);
+  padding: var(--op-space-12);
+  margin: 0;
+}
+.practice-body legend {
+  font: var(--op-size-h3)/1.1 var(--op-type);
+  padding-inline: var(--op-space-8);
+}
+.batch-grid {
+  display: grid;
+  gap: var(--op-space-12);
+}
+@container (min-width: 28rem) {
+  .batch-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.practice input:not([type='range']),
+.practice textarea,
+.prompt-edit textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: var(--target, 2.75rem);
+  padding: var(--op-space-8) var(--op-space-12);
+  border: 2px solid var(--op-key);
+  background: var(--op-paper);
+  color: var(--op-key);
+  border-radius: 0;
+  font: 400 var(--op-size-ui)/1.5 var(--op-sans);
+  resize: vertical;
+}
+.practice input[type='number'] {
+  max-width: 12rem;
+}
+.practice .budget-field {
+  grid-template-columns: 1fr auto;
+}
+.practice input[type='range'] {
+  grid-column: 1/-1;
+  cursor: pointer;
+  accent-color: var(--op-cobalt);
+  width: 100%;
+  min-height: var(--target, 2.75rem);
+  margin: 0;
+}
+.budget-strip {
+  display: flex;
+  height: var(--op-space-24);
+  overflow: hidden;
+  border: var(--lab-line);
+  background: var(--op-paper);
+}
+.budget-strip span {
+  flex-shrink: 0;
+  background: var(--op-key);
+}
+.budget-strip span:nth-child(2) {
+  background: var(--op-cobalt);
+}
+.budget-key {
+  display: grid;
+  gap: var(--op-space-4);
+  font-size: var(--op-size-caption);
+}
+.budget-key span,
+.practice .budget-field span {
+  display: flex;
+  align-items: center;
+  gap: var(--op-space-8);
+}
+.budget-key span::before,
+.budget-field span::before {
+  content: '';
+  flex: none;
+  width: var(--op-space-12);
+  height: var(--op-space-12);
+  background: var(--op-key);
+  border: 1px solid var(--op-key);
+}
+.budget-key span:nth-child(2)::before {
+  background: var(--op-cobalt);
+}
+.budget-field[data-part='reply'] span::before {
+  background: var(--op-pool);
+}
+.budget-field[data-part='attachments'] span::before {
+  background: var(--op-ticket);
+}
+.budget-strip [data-share='attachments'] {
+  background: var(--op-ticket);
+}
+.budget-strip [data-share='reply'] {
+  background: var(--op-pool);
+}
+.practice .lab-source:empty {
+  display: none;
+}
+.practice-question {
+  font-weight: 600;
+}
+.practice textarea {
+  field-sizing: content;
+  min-height: 10rem;
+  max-height: 26rem;
+}
+.practice button[data-answer],
+.op .sheets.article-print .practice .practice-action,
+.prompt-edit .prompt-buttons button,
+.prompt-edit summary {
+  display: inline-flex;
+  align-items: center;
+  font: 650 var(--op-size-ui)/1.35 var(--op-sans);
+  text-align: left;
+  border: 2px solid var(--op-key);
+  background: var(--op-paper);
+  color: var(--op-key);
+  padding: var(--op-space-8) var(--op-space-12);
+  min-height: var(--target, 2.75rem);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.op .sheets.article-print .practice .practice-action,
+.prompt-edit summary,
+.prompt-edit .prompt-buttons button:first-child {
+  justify-self: start;
+  background: var(--op-ticket);
+}
+.practice button[data-selected='pass'] {
+  background: var(--op-mint);
+}
+.practice button[data-selected='retry'] {
+  background: var(--op-blush);
+}
+.practice button[data-answer]:hover,
+.op .sheets.article-print .practice .practice-action:hover,
+.prompt-edit :is(button, summary):hover {
+  color: var(--op-stock);
+  background: var(--op-key);
+}
+.practice :is(button, input, textarea, a):focus-visible,
+.prompt-edit :is(summary, button, textarea):focus-visible {
+  outline: 3px solid var(--op-cobalt);
+  outline-offset: 3px;
+}
+.practice .lab-reset:focus-visible {
+  outline-color: var(--op-ticket);
+}
+.prompt-edit {
+  font: 400 var(--op-size-ui)/1.5 var(--op-sans);
+  margin-block: var(--op-space-12);
+}
+.prompt-edit summary::before {
+  content: '+';
+  margin-right: var(--op-space-8);
+}
+.prompt-edit[open] summary::before {
+  content: '−';
+}
+.prompt-edit label {
+  margin-block: var(--op-space-12);
+}
+.prompt-edit textarea {
+  field-sizing: content;
+  min-height: 8rem;
+  max-height: 24rem;
+}
+.prompt-edit .prompt-buttons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--op-space-12);
+}
+.prompt-edit .prompt-buttons button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+@media screen {
+  .art-context:has(+ [data-practice='context'][data-ready]) {
+    display: none;
+  }
+}
+@media print {
+  .practice,
+  .prompt-edit {
+    display: none;
+  }
+}

@@ -1,6 +1,6 @@
 ---
 name: orbit-team
-description: Hands writing and image work for r7orbit.io to the right Orbit agent, each running as its own subagent, then has Parallax fact-check the result separately before anything reaches Hunter. Use whenever Hunter asks for a news item, a post about a game, a project/app/game/repo page or build log, a vlog page or video script, the weekly newsletter, an essay/how-to/notes piece, an edit of an agent's draft, a post's featured image, or a fact-check, and whenever he names an agent ("have Orion write...", "get Mercury to do this week's issue", "Parallax, check this").
+description: Hands writing and image work for r7orbit.io to the right Orbit agent, each running as its own subagent, then has Parallax fact-check the result separately before anything reaches Hunter. Use whenever Hunter asks for a Learning Hub lesson or exercise (/learn/), a news item, a post about a game, a project/app/game/repo page or build log, a vlog page or video script, the weekly newsletter, an essay/how-to/notes piece, an edit of an agent's draft, a post's featured image, or a fact-check, and whenever he names an agent ("have Orion write...", "get Mercury to do this week's issue", "Parallax, check this").
 ---
 
 # Orbit team: who does the work
@@ -19,7 +19,7 @@ The steps of making a page (inputs, front matter, files, verify, report) stay in
 | A blog post about a game (playing it, a review, a launch post)                                 | `orion`                 | `src/content/blog/<slug>.mdx`                                       |
 | A project, app or game **page**, a repo page, a build log entry                                | `kepler`                | `src/content/projects/` or `src/content/repos/`                     |
 | A vlog page, or a script for a video                                                           | `hubble`                | `src/content/vlogs/<slug>.md`; a script is a draft file, not a page |
-| A Learning Hub entry (basics, tutorial, tip, tool guide)                                       | `vega`                  | `src/content/learn/<slug>.md`                                       |
+| A Learning Hub entry (basics, tutorial, tip, tool guide)                                       | `vega`                  | `src/content/learn/<slug>.mdx`                                       |
 | The weekly newsletter issue                                                                    | `mercury`               | `newsletter/issues/<send date>.md`                                  |
 | An essay, a how-to, notes, anything with no agent of its own; or editing another agent's draft | `r7`                    | The kind's own folder                                               |
 | The featured image and hover clip for a post                                                   | `pictor`                | Files in R7 Orbit Studio, for Hunter to approve                     |
@@ -48,6 +48,14 @@ Don't put your own draft, outline or opinion of the piece in the brief: the agen
 ## 3. Let the agent write
 
 The agent loads its own guide and the `orbit-voice` skill, writes the file, runs `npm run check:layout` on it (site pages), and returns: the file path, a **claims table** (claim, line, source), each picture's origin, and the questions it could not answer. Keep its agent id: fixes go back to the same agent with `SendMessage`, not to a fresh one.
+
+### Learning Hub exercises
+
+Include [Vega’s interaction decision](../add-content/agents/vega.md#when-to-make-a-lesson-interactive) in the brief for new and revised lessons. When practice adds value, build it in the same task. Vega owns the words and MDX. The orchestrator owns the controls, supporting files, editor integration and tests. Agree on the example and expected result before finalizing the steps.
+
+Reuse a suitable component in the current checkout or build the smallest one that teaches the point. Follow Overprint, support keyboard use and narrow screens, and keep the lesson useful without JavaScript. Default to local processing. Make saving or transferring work explicit.
+
+Before review, exercise the main action, a boundary or failure case, and recovery. Check the preview at 375 and 1280 pixels with the console open. Compare copied or downloaded content with the preview. Extract any ZIP and verify its files and links. Report simulated behavior separately from live tool tests. Give Vega the results for the final instructions and include the implementation paths and test evidence with the claims for Parallax.
 
 ## 4. Parallax checks it (always)
 

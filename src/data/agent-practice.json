@@ -1,0 +1,82 @@
+[
+  {
+    "situation": "A test says a list of two notes starts at 0. The first note should be numbered 1. What should the agent do first?",
+    "choices": [
+      {
+        "label": "Change the test to expect 0",
+        "feedback": "That would hide the problem. The first note still needs to start at 1.",
+        "correct": false
+      },
+      {
+        "label": "Read the failure and the code that numbers notes",
+        "feedback": "The test expected “1. Buy milk” and got “0. Buy milk”. The code prints the position in the list, which starts at 0.",
+        "correct": true
+      },
+      {
+        "label": "Rewrite the whole list script",
+        "feedback": "The failure points to the numbering. Look at that part before changing anything else.",
+        "correct": false
+      }
+    ]
+  },
+  {
+    "situation": "The first position is 0, the next is 1. The code prints that position beside each note. How should the agent fix the display?",
+    "choices": [
+      {
+        "label": "Increase the displayed position by 1",
+        "feedback": "That should turn positions 0 and 1 into labels 1 and 2. The change still needs a test.",
+        "correct": true
+      },
+      {
+        "label": "Start every line with 1",
+        "feedback": "The first label would be right, but the second note needs a different number.",
+        "correct": false
+      },
+      {
+        "label": "Skip the note at position 0",
+        "feedback": "That would drop “Buy milk” from the list. Keep both notes.",
+        "correct": false
+      }
+    ]
+  },
+  {
+    "situation": "The change looks right. The last test result still shows a failure from before the edit. What next?",
+    "choices": [
+      {
+        "label": "Report the fix as complete",
+        "feedback": "The last result describes the old code. Get a result for the new code first.",
+        "correct": false
+      },
+      {
+        "label": "Change the wording of the notes",
+        "feedback": "The notes are the inputs to this test. Keep them the same so you can compare the results.",
+        "correct": false
+      },
+      {
+        "label": "Run the same test again",
+        "feedback": "The test still fails. The first number is now 01 instead of 1.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "situation": "The code joined the text “0” and “1” to make “01”. The test expects “1” and “2”. How should the agent recover?",
+    "choices": [
+      {
+        "label": "Remove the leading zero from the first label",
+        "feedback": "That could fix “01”, but the second label would still be “11”. Find the cause both labels share.",
+        "correct": false
+      },
+      {
+        "label": "Add the numbers before turning them into text, then rerun the test",
+        "feedback": "The test now passes. Both notes are present and numbered 1 and 2. Report that result and limit the claim to the test you ran.",
+        "correct": true
+      },
+      {
+        "label": "Rerun the unchanged code until it passes",
+        "feedback": "The same two pieces of text still join into “01”. Use the failed result to change how the number is calculated.",
+        "correct": false
+      }
+    ]
+  }
+]

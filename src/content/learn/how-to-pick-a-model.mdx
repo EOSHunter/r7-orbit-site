@@ -29,7 +29,13 @@ featuredImageBy: agent
 featuredImageAgent: Pictor
 ---
 
-Anthropic and OpenAI each offer several models at once, from fast and low-cost to more capable and slower. No single one is right for every job. The way to choose is to decide what the job needs, start with a sensible guess, and test it on your own work.
+Suppose you need to sort ten customer emails and at least nine must get the right label. In this fictional example, model A gets eight right for $0.04 per batch. Model B gets nine right for $0.10. Only B meets the minimum.
+
+<LessonPractice kind="models" />
+
+Change A’s **Correct** count to 9. Now both qualify and A costs less. Set A’s **Cost in dollars** to 0.10 for a tie. Raise **Minimum correct** to 10 and neither qualifies.
+
+The exercise compares the numbers you enter. It uses sample prices and runs no models.
 
 ## The questions to ask
 
@@ -63,7 +69,7 @@ Both guides end in the same place: try the models on what you will really ask th
 - **Run the same inputs through each model.** OpenAI's guide says to keep the lightest setting that meets your quality bar.
 - **Compare what matters.** Anthropic lists accuracy, overall quality and how each model handles the unusual cases. Then weigh what you saw against the cost.
 
-For example, a test set for an assistant that sorts customer emails (made up for this page) could be ten real emails with the right label written next to each, including two that are hard to call.
+For the email example, choose ten messages you have permission to use. Include a few that could go either way. Decide on the right label for each before you compare the answers.
 
 > [!TIP]
 > Keep your test set. OpenAI's guide suggests revisiting your settings whenever a new model comes out, and a saved set turns that into a quick rerun.

@@ -9,6 +9,19 @@ course. There are no lessons to finish, no quizzes and no accounts.
 The hub lists every published entry by format, newest first. Keep every card visible until each format has a separate
 listing readers can follow to older entries. The tool registry in `src/lib/learn.ts` includes Codex.
 
+## Interaction review, December 2026
+
+For future lessons, use [Vega’s exercise guidance](../.claude/skills/add-content/agents/vega.md#when-to-make-a-lesson-interactive) and [the component catalogue](ARTICLE_COMPONENTS.md). Keep practice optional. Readers can leave at any point and take their work with them.
+
+The 25 entries that preceded the design series fall into four groups.
+
+| Entries | What the reader can do |
+| --- | --- |
+| `ask-for-the-plan-first`, `give-it-a-way-to-check`, `paste-the-exact-error`, `say-what-to-do`, `show-an-example`, `start-fresh-when-off-track` | Adapt the stronger prompt to a real task. Preserve the original comparison and allow reset. |
+| `astra-audio`, `astra-design`, `astra-video-bug`, `codex-project-instructions`, `codex-review-a-change`, `codex-trace-a-feature`, `claude`, `why-models-make-things-up` | Edit the example and copy it into the relevant tool. Readers supply their own context. The page makes no model request. |
+| `tokens-and-context-windows`, `how-to-pick-a-model`, `what-an-ai-agent-is`, `claude-md-project-rules`, `install-claude-code-windows` | Adjust a budget, compare results, recover from a failed test, write a rules file or unpack a project. Each exercise removes a specific calculation or setup step or lets readers try a decision safely. |
+| `what-an-llm-is`, `open-weight-vs-closed-models`, `chatgpt`, `gemini`, `claude-code-guide`, `claude-code-headless` | Keep the definitions, comparison and reference pages readable. The command tutorial already offers runnable examples. Tool permissions and live results depend on the reader’s environment. |
+
 ## The pitch
 
 You arrive at `/learn/` and find something useful in under a minute: a basic explained, a tutorial to follow, or a tip to
@@ -112,7 +125,8 @@ cutoff, which model a free plan gets), the entry leaves the detail out rather th
 - **Approval.** Entries go through the editor's pull requests like every post. Nothing is live until the author approves it.
   Entries are credited to Vega, whose byline carries the **AI-written** label (no `aiAssist` field, as for every agent),
   so an entry is never presented as the author's own writing.
-- **Voice.** `docs/VOICE_AND_COPY.md` and the `hunter-voice` skill: plain, specific, no hype words. Tutorials are written
+- **Interactive lessons.** Follow [Vega’s decision guide](../.claude/skills/add-content/agents/vega.md#when-to-make-a-lesson-interactive) for all four formats. Let readers try a decision, see its effect or leave with something usable when that helps them learn. Keep simple explanations short. See [the available blocks](ARTICLE_COMPONENTS.md) and [implementation checks](../.claude/skills/orbit-team/SKILL.md#learning-hub-exercises).
+- **Voice.** `docs/VOICE_AND_COPY.md` and the `orbit-voice` skill: plain, specific, no hype words. Tutorials are written
   after the steps are run, not from memory.
 - **Visuals (decided 2026-12-08: "less text heavy").** Two kinds, together:
   - **A picture per entry** for basics, tutorials and tool guides, made for that entry by Pictor in R7 Orbit Studio, with

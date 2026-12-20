@@ -5,6 +5,7 @@ import Callout from './Callout.astro';
 import CodeBlock from './CodeBlock.astro';
 import CompareCards from './CompareCards.astro';
 import ContextMeter from './ContextMeter.astro';
+import LessonPractice from './LessonPractice.astro';
 import Divider from './Divider.astro';
 import Figure from './Figure.astro';
 import Flow from './Flow.astro';
@@ -30,6 +31,7 @@ export const articleComponents = {
   CodeBlock,
   CompareCards,
   ContextMeter,
+  LessonPractice,
   Divider,
   Figure,
   Flow,

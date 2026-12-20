@@ -6,6 +6,7 @@ export { default as Callout } from './Callout.astro';
 export { default as CodeBlock } from './CodeBlock.astro';
 export { default as CompareCards } from './CompareCards.astro';
 export { default as ContextMeter } from './ContextMeter.astro';
+export { default as LessonPractice } from './LessonPractice.astro';
 export { default as Divider } from './Divider.astro';
 export { default as Figure } from './Figure.astro';
 export { default as Flow } from './Flow.astro';

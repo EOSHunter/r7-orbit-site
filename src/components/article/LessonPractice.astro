@@ -1,0 +1,170 @@
+---
+import '../../styles/card-playground.css';
+import '../../styles/lesson-practice.css';
+import files from '../../data/tiny-notes.json';
+import steps from '../../data/agent-practice.json';
+import { textZip } from '../../lib/text-zip';
+
+const titles = {
+  models: 'Compare two models',
+  context: 'Fit a reply in 100 units',
+  loop: 'What should the agent do next?',
+  rules: 'Write your project rules',
+  project: 'Start with tiny-notes',
+};
+interface Props {
+  kind: keyof typeof titles;
+}
+const { kind } = Astro.props;
+if (!Object.hasOwn(titles, kind)) throw Error('Unknown LessonPractice kind');
+const sample = files['CLAUDE.md'];
+const archive =
+  kind === 'project' &&
+  Buffer.from(textZip(new Map(Object.entries(files).map(([file, text]) => ['tiny-notes/' + file, text])))).toString(
+    'base64',
+  );
+---
+
+<section
+  class="card-lab practice"
+  aria-label={titles[kind]}
+  data-practice={kind}
+  hidden={kind !== 'project' && kind !== 'rules'}
+  data-pagefind-ignore
+>
+  <div class="lab-heading">
+    <div>
+      <div class="op-label">
+        {kind === 'loop' ? 'Simulation' : kind === 'project' ? 'Practice files' : 'Try the example'}
+      </div>
+      <div class="lab-title">{titles[kind]}</div>
+    </div>
+    {kind !== 'project' && (
+      <button type="button" class="lab-reset" hidden>
+        Reset
+      </button>
+    )}
+  </div>
+  {kind === 'project' ? (
+    <div class="practice-body">
+      <div>One folder with notes.txt, list.js, README.md and CLAUDE.md.</div>
+      <a class="practice-action" download="tiny-notes.zip" href={'data:application/zip;base64,' + archive}>
+        Download tiny-notes.zip
+      </a>
+    </div>
+  ) : (
+    <form class="practice-body" autocomplete="off" hidden>
+      {kind === 'context' && (
+        <>
+          <div>Try increasing attachments to 50. How much room is left for the reply?</div>
+          <div class="budget-key">
+            <span>Instructions and tools · 10</span>
+            <span>Earlier messages and your question · 34</span>
+          </div>
+          <div class="budget-strip" aria-hidden="true">
+            <span style="width:10%"></span>
+            <span style="width:34%"></span>
+            <span data-share="attachments"></span>
+            <span data-share="reply"></span>
+          </div>
+          {['Attachments', 'Reply'].map((label, i) => (
+            <label class="budget-field" data-part={i ? 'reply' : 'attachments'}>
+              <span>{label}</span>
+              <strong aria-hidden="true"></strong>
+              <input name={label.toLowerCase()} type="range" min="0" max="100" step="1" value={i ? 10 : 18} />
+            </label>
+          ))}
+          <div class="op-caption">Illustrative units. The bar stops at 100. Blank space is room to spare.</div>
+        </>
+      )}
+      {kind === 'models' && (
+        <>
+          <div>
+            Two fictional models sorted the same ten emails. Set a minimum score, then compare the cost of the batches
+            that pass.
+          </div>
+          <label>
+            Minimum correct out of 10
+            <input type="number" name="minimum" min="0" max="10" required value="9" />
+          </label>
+          <div class="batch-grid">
+            {['A', 'B'].map((id, i) => (
+              <fieldset>
+                <legend>Model {id}</legend>
+                <label>
+                  Correct out of 10
+                  <input type="number" name={'correct' + id} min="0" max="10" required value={i ? 9 : 8} />
+                </label>
+                <label>
+                  Cost in dollars
+                  <input type="number" name={'cost' + id} min="0" step="0.01" required value={i ? '0.10' : '0.04'} />
+                </label>
+              </fieldset>
+            ))}
+          </div>
+        </>
+      )}
+      {kind === 'rules' && (
+        <>
+          <label>
+            Project name
+            <input name="project" required value="tiny-notes" />
+          </label>
+          <label>
+            Rules, one per line
+            <textarea
+              rows="8"
+              name="rules"
+              required
+            >{sample.split('\n').slice(2).map(s => s.replace(/^- /,'')).join('\n').trim()}</textarea>
+          </label>
+          <div class="op-label">CLAUDE.md preview</div>
+          <div class="lab-source" data-preview></div>
+        </>
+      )}
+      {kind === 'loop' && (
+        <>
+          <div class="op-caption">Fictional test run. No files or commands run here.</div>
+          {steps.map((step, i) => (
+            <div class="practice-step" hidden={i !== 0}>
+              <div class="op-label">
+                Step {i + 1} of {steps.length}
+              </div>
+              <div class="practice-question" tabindex="-1">
+                {step.situation}
+              </div>
+              {step.choices.map((choice) => (
+                <button type="button" data-answer={choice.correct ? 'yes' : 'no'} data-feedback={choice.feedback}>
+                  {choice.label}
+                </button>
+              ))}
+            </div>
+          ))}
+        </>
+      )}
+    </form>
+  )}
+  {kind !== 'project' && <div class="lab-status" role="status" aria-atomic="true" hidden></div>}
+  {kind === 'loop' && (
+    <div class="practice-next" hidden>
+      <button type="button" class="practice-action">
+        Next step
+      </button>
+    </div>
+  )}
+  {kind === 'rules' && (
+    <div class="lab-outputs">
+      <a
+        class="practice-action"
+        download="CLAUDE.md"
+        href={'data:text/markdown;charset=utf-8,' + encodeURIComponent(sample)}
+      >
+        Download CLAUDE.md
+      </a>
+    </div>
+  )}
+</section>
+<script>
+  import { mountLessonPractice } from '../../scripts/lesson-practice';
+  mountLessonPractice();
+</script>

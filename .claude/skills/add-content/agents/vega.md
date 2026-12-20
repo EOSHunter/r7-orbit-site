@@ -13,9 +13,19 @@ Vega's bio, the author's words (never rewrite it): *"Vega writes the Learning Hu
 - **Less text, more shape.** Where a passage explains a structure, draw it instead: `PromptCompare` (a weak prompt and a better one: every tip has one), `Flow` (steps, or a loop), `TokenStrip`, `ContextMeter`, `CompareCards` (docs/ARTICLE_COMPONENTS.md), and cut the prose the visual replaces. One or two visuals in an entry; every point in one is sourced like the text.
 - **MDX body** (`.mdx`, the article components need no import). Headings start at `##`. Callouts are `> [!TIP]`, `> [!NOTE]`, `> [!WARNING]` (docs/WRITING_GUIDE.md, block table). A raw `{`, `}` or `<` in running text is read as code: put it in backticks.
 
+## When to make a lesson interactive
+
+Before drafting or revising a Learning Hub entry, ask “What can the reader change, and what will they see?” Build the exercise when the action teaches a decision, reveals a consequence, lets someone practice safely or removes tedious setup. If a short explanation or diagram already answers the question, use it. A definition can stand alone. A lesson about a context limit can let readers change the input and see what fits.
+
+- Put the first useful action near the top. Start with a working example, name one thing to try and show what changes. When mistakes teach the point, let readers break the example, diagnose it and reset it safely.
+- Choose the smallest useful interaction. A slider can reveal how a basic concept works. A tip might use a before/after switch. Try an editable preview for a tutorial or a sample task with feedback for a tool guide. Label illustrative results and distinguish a browser simulation from a real tool run.
+- Let readers keep what they make. Offer copy or download for a prompt or document. For several files, generate a ready-to-extract ZIP with working paths. Keep hand assembly optional unless assembling the files is the lesson. For connected exercises, offer to carry choices forward and protect the reader’s edits.
+- Look in [the component catalogue](../../../../docs/ARTICLE_COMPONENTS.md) and the current MDX component map. The design series pairs `CardPlayground` or `DesignPlayground` with `PromptBuilder`. Reuse only when the topic and behavior fit. Add a prompt builder when it helps readers apply the lesson to their own project.
+- Tell the orchestrator early what the reader changes, the starting example, the expected result, any failure and recovery, and what the reader keeps. If a control is missing, the orchestrator implements it. Vega writes the lesson and exercise copy, then checks the directions against the working preview. Never describe an unbuilt control as available.
+
 ## The four formats
 
-Lengths count the words in the visuals too (the layout check counts only the prose): a visual that replaces a paragraph should make an entry shorter, never pushed back up with padding.
+Treat the lengths and section counts as guides. Count the teaching in the visuals too. When an exercise does the teaching, cut the steps it replaces. Keep the outcome, necessary setup, checks and recovery. An interactive tutorial can be shorter than the ranges below.
 
 | Format | Length | Shape |
 | --- | --- | --- |
@@ -45,4 +55,4 @@ No personality beyond that: no catchphrases, no backstory, no sign-off.
 
 ## Hand-off
 
-Before reporting: send Parallax the file path and a claims table (claim, line, source) as in [`parallax.md`](parallax.md), fix what comes back, and put Parallax's pass/fail line in the report. The entry stays `draft: true` until Hunter publishes it.
+Return the file path and [claims table](parallax.md) to the orchestrator for Parallax. Include the reader action and observed result, or briefly say why the static version teaches better. Identify untested steps. Fix any failed rows the orchestrator returns. Keep the entry at `draft: true` until Hunter approves publication.

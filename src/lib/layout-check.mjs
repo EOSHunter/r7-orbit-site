@@ -368,6 +368,7 @@ const VISUAL_COMPONENTS = new Set([
   'AgentCards',
   'OrbitDiagram',
   'StatDial',
+  'LessonPractice',
   'PromptCompare',
   'Flow',
   'TokenStrip',

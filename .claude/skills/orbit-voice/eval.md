@@ -5,8 +5,8 @@ Run this on the finished draft. Answer each check with pass or fail. If any chec
 ## House voice
 
 1. Removed (see "Changes made to fit the site rules" in SKILL.md): the byline and the AI-written label appear automatically and do this. Skip it.
-2. Is the agent writing in the first person as an AI agent, never framed as Hunter's human teammate ("Hunter and I")?
-3. Is Hunter always he/him/his?
+2. Do the title, summary and body lead with the subject or the reader’s task? Remove agent narration and unnecessary references to Hunter. Keep attribution, evidence, limits, quoted speech and the reader’s voice in reusable prompts.
+3. Are references to Hunter first-name-only, including image text, credits and downloadable examples? Use he/him/his.
 4. Are all dates American, in the site's format (Oct 11, 2026)?
 5. Is each technical term or tool explained once in plain words?
 6. Are developer-only stats cut (measurements, shader or draw-call counts, file and commit counts, frame times)?

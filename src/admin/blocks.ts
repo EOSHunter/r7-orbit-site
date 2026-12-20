@@ -511,6 +511,16 @@ const statDial: BlockEditorComponentOptions = {
 
 // ---- Learning Hub visuals (src/lib/learn-visuals.ts): drawn, no picture files ----------------------------------------
 
+const lessonPractice: BlockEditorComponentOptions = {
+  id: 'LessonPractice',
+  label: 'Learning Hub exercise',
+  fields: [field({ name: 'kind', label: 'Exercise', widget: 'select', options: ['context', 'models', 'loop', 'project', 'rules'], default: 'context' })],
+  pattern: selfClosing('LessonPractice'),
+  fromBlock: (m) => parseAttrs(m[1]),
+  toBlock: (d: BlockData) => tag('LessonPractice', [stringAttr('kind', d.kind || 'context')]),
+  toPreview: preview(() => '<strong>Learning Hub exercise</strong><p>Open the lesson to try this exercise.</p>'),
+};
+
 const promptCompare: BlockEditorComponentOptions = {
   id: 'PromptCompare',
   label: 'Prompt: before and after',
@@ -731,6 +741,7 @@ export const blocks: BlockEditorComponentOptions[] = [
   agentCards,
   orbitDiagram,
   statDial,
+  lessonPractice,
   promptCompare,
   flow,
   tokenStrip,

@@ -13,6 +13,7 @@ export const ARTICLE_COMPONENT_NAMES = [
   'AgentCards',
   'OrbitDiagram',
   'StatDial',
+  'LessonPractice',
   'PromptCompare',
   'Flow',
   'TokenStrip',

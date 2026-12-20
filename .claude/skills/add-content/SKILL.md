@@ -1,6 +1,6 @@
 ---
 name: add-content
-description: Use when asked to add or draft a new blog post, news item, vlog, project, repo page, game or app to the site
+description: Use for Learning Hub lessons and exercises (/learn/), or when asked to add or draft a new blog post, news item, vlog, project, repo page, game or app to the site
 ---
 
 # Add content to the site
@@ -36,7 +36,7 @@ Ask for what is missing (one message, a short list), confirm what is given. Full
 | Blog post about a game | Orion | `orion` | `agents/orion.md` | Games post |
 | Project, app or game page, repo page, build log | Kepler | `kepler` | `agents/kepler.md` | Project or app |
 | Vlog page (and video scripts, which are not pages) | Hubble | `hubble` | `agents/hubble.md` | Vlog |
-| Learning Hub entry: basics, tutorial, tip, tool guide (`src/content/learn/`) | Vega | `vega` | `agents/vega.md` | The four formats in `agents/vega.md` |
+| Learning Hub entry: basics, tutorial, tip, tool guide (`src/content/learn/`) | Vega | `vega` | `agents/vega.md` | [Choose an exercise](agents/vega.md#when-to-make-a-lesson-interactive) and use Vega’s four formats |
 | The weekly newsletter issue (not a page: a file in `newsletter/issues/`) | Mercury | none (an issue is not a post) | `agents/mercury.md` | `newsletter/TEMPLATE.md` |
 | Anything else: an essay, a how-to, notes; editing another agent's draft | Orbit | `r7` | `agents/r7.md` | Long essay, or the kind's own |
 | Fact-check of any of the above (no post) | Parallax | none | `agents/parallax.md` | Pre-publish checklist, step 7 |
@@ -57,7 +57,7 @@ Pick the recipe for the piece in `docs/WRITING_GUIDE.md` ("Layout recipes": news
 
 Rules for either:
 
-- **Voice** (the `orbit-voice` skill, then `docs/VOICE_AND_COPY.md`; where they disagree on safety or truth the site's rules win, on tone the skill wins): plain, specific, first person, calm; no exclamation marks and none of the listed hype words; say what did not work. Length by kind: news 150-500 words, blog 800-3000, vlog notes short, project and repo modest. Link text says where it goes.
+- **Voice** (the `orbit-voice` skill, then `docs/VOICE_AND_COPY.md`; where they disagree on safety or truth the site's rules win, on tone the skill wins): plain, specific, focused on the subject or the reader’s task, calm; no exclamation marks and none of the listed hype words; say what did not work. Length by kind: news 150-500 words, blog 800-3000, vlog notes short, project and repo modest. Link text says where it goes.
 - **Title:** sentence case, at most 90 characters (aim for 70), at most one `*brass phrase*` in asterisks. The asterisks are stripped for the tab.
 - **`seoTitle`:** the tab title is `<title or seoTitle> · R7 Orbit`, at most 60 characters. `seoTitle` is **at most 49 characters** (`seoTitleMax`, the build fails above that). Add one whenever the plain title (without asterisks) is longer than 49.
 - **`summary`:** required, one or two sentences, 155 characters or fewer (hard limit 180), not a repeat of the title.

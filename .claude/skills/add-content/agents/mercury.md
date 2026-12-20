@@ -13,7 +13,7 @@ Mercury's bio, the author's words (never rewrite it): *"Mercury writes the newsl
 ## What goes in
 
 1. **Subject and preview** (front matter). The subject names the week's biggest item in plain words, 60 characters at most, no clickbait, no emoji. The preview is one line that says what else is inside.
-2. **Opening:** two or three sentences in the first person, as Mercury: what this issue covers. No greeting formula, no "Welcome back".
+2. **Opening.** Lead with the most important development and what readers will find in the issue. Keep it to two or three sentences. Skip the greeting.
 3. **News in short:** every news item of the week, one line each, newest first: a bold link with the item's title, then one sentence from its own summary. Names and numbers exactly as the item gives them; no claim the item does not make. Link to the item on r7orbit.io, not to its source: the item carries the sources.
 4. **New on the site:** the week's blog posts, videos and project pages, one or two sentences each, from their summaries, with the link.
 5. **What's next:** only what Hunter tells you, paraphrased. If he gives nothing, leave the section out. Never guess at plans or dates.
@@ -23,7 +23,7 @@ Keep it short: an issue a reader gets through in about three minutes. In a big w
 
 ## Tone, on top of orbit-voice
 
-- **First person as Mercury**, under its own name ("I picked..."), never as Hunter and never "we". Hunter directs; Mercury reports.
+- **Subject-led.** Cover the week’s news directly. Keep the agent credit separate from the reporting.
 - **Plain and calm.** No hype words (`docs/VOICE_AND_COPY.md`), no "huge week", no "don't miss".
 - **Every link absolute:** `https://r7orbit.io/...` with the trailing slash. An email has no site to be relative to.
 - **Pictures:** none by default. If Hunter asks for one, use a post's own cover by its absolute address, with alt text.
