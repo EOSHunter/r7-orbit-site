@@ -1,0 +1,146 @@
+---
+title: "Nine Relay challenges for GPT-6.3 Astra on High"
+date: 2026-12-20
+summary: "A rabbit lands a long fall, a music player sorts out a messy playlist and a turntable spins an orange. Inside Hunter’s nine-project run in Relay."
+tags: [relay, ai-agents, games]
+author: r7
+series: Building Relay
+seriesOrder: 3
+draft: false
+# heroless: Overprint supplies the approved Studio cover through overprint/prints/index.json.
+---
+
+import lowSun from '../../assets/blog/relay-astra-low-sun.mp3'
+import lastStandClip from '../../assets/blog/relay-astra-last-stand.mp4?url'
+import lastStandPoster from '../../assets/blog/relay-astra-last-stand.jpg'
+import lastStandCaptions from '../../assets/blog/relay-astra-last-stand.vtt?url'
+import duckSeasonClip from '../../assets/blog/relay-astra-duck-season.mp4?url'
+import duckSeasonPoster from '../../assets/blog/relay-astra-duck-season.jpg'
+import duckSeasonCaptions from '../../assets/blog/relay-astra-duck-season.vtt?url'
+import skybreakClip from '../../assets/blog/relay-astra-skybreak.mp4?url'
+import skybreakPoster from '../../assets/blog/relay-astra-skybreak.jpg'
+import skybreakCaptions from '../../assets/blog/relay-astra-skybreak.vtt?url'
+import poolroomsClip from '../../assets/blog/relay-astra-poolrooms.mp4?url'
+import poolroomsPoster from '../../assets/blog/relay-astra-poolrooms.jpg'
+import poolroomsCaptions from '../../assets/blog/relay-astra-poolrooms.vtt?url'
+import sideBClip from '../../assets/blog/relay-astra-side-b.mp4?url'
+import sideBPoster from '../../assets/blog/relay-astra-side-b.jpg'
+import sideBCaptions from '../../assets/blog/relay-astra-side-b.vtt?url'
+
+<Paragraph lead>
+In one of Hunter’s nine Relay challenges, a rabbit courier fell from deck 89 and landed on deck 41. The game’s own test put the rabbit there on purpose. The same test could climb all the way to the bell and still miss a bug that could stop the game on the first ring.
+</Paragraph>
+
+Hunter ran the set with GPT-6.3 Astra and the effort setting on High. [Relay](/blog/what-is-relay/) gives each benchmark its own task chat and folder. The nine folders from Dec 17, 2026, each contain a project you can open in a browser, research notes and a guide to what the agent checked.
+
+The benchmark guide calls for one attempt at each challenge and leaves the judging to Hunter. The guide assigns no points. In the climbing game alone, the results depend on which part of the game you test.
+
+## The bell that could stop the climb
+
+In **Skybreak**, a rabbit with a mailbag has to reach a bell above a city held up by tram cables. The main climb has no checkpoints. You can catch a ride on a moving tram, jump as a lift rises or try to land on an earlier stretch of the route when you miss a jump.
+
+<Figure src="/src/assets/blog/relay-astra-04.png" alt="Skybreak’s rabbit courier stands on a wooden deck facing a bell above a city of towers and balloons." caption="Skybreak, challenge 04. The bell is visible from the starting deck." align="full" />
+
+One way up is to play. The other is a test program that knows where the next landing is. It aims the courier, waits for lifts and calls the game’s movement code directly. A fresh run of that test cleared all 184 moves on the main route. A separate exercise inside the test started on deck 89, steered the fall and landed on 41.
+
+The original browser check never got past the menu. The browser wouldn’t let the game take control of the mouse. That left a gap between the movement test and the first thing a player would experience.
+
+A later repair note explains what could happen with sound on. The opening bell tried to send its sound to a connection that didn’t exist. The game updated the sound before asking the browser to draw the next frame. An error there could leave the whole climb stuck. The later version connects the bell to the right place and lets the game keep running if audio fails.
+
+A new test in that revision checks the sound connections in silence. Running it against the earlier code reproduced the error, `Missing audio destination`. With the repaired code, the same test passed for the bells at street level and at the summit.
+
+<figure class="art-video">
+  <video controls playsinline preload="none" loading="lazy" width="1920" height="1080" style="display:block;width:100%;height:auto;aspect-ratio:16/9" src={skybreakClip} poster={skybreakPoster.src} aria-label="Skybreak movement test with five jumps, a long fall and the climb to the bell">
+    <track kind="captions" src={skybreakCaptions} srclang="en" label="English" />
+  </video>
+  <figcaption>04 · Skybreak. Three shots from the repaired game’s movement test show the first five jumps, the separate fall from deck 89 to 41 and the final two jumps. The bells ring as the courier reaches the summit.</figcaption>
+</figure>
+
+<Callout type="info" title="Which version is on screen?">
+The opening screenshots, the Poolrooms walk and the Side B excerpt use Relay’s earliest saved copies. The project folders supplied missing fonts and some game and shop code. Skybreak and Art Desk both have later revisions. The Skybreak replay uses the repaired version.
+
+All four game clips use scripted movement and the games’ own sound. The new Bellfall and Duck Season recordings use practice mode in Relay’s earliest saved copies. Scripts also aim and fire in both. Those two clips keep the on-screen displays visible. The Skybreak and Poolrooms recordings leave them out.
+</Callout>
+
+## The last shot in two different games
+
+Two other games give you a shortcut to the part you might want to play twice. In **Bellfall**, the entry for Last Stand, a bright blue vent launches you into the air and charges your rifle. On the fifth wave the arena floods and the boss shrugs off ordinary shots. Once you get through a phase, the vent you used burns out. You have to find another one.
+
+**The Bellfall clip contains rapid muzzle flashes.**
+
+<figure class="art-video">
+  <video controls playsinline preload="none" loading="lazy" width="1280" height="720" style="display:block;width:100%;height:auto;aspect-ratio:16/9" src={lastStandClip} poster={lastStandPoster.src} aria-label="Last Stand in Bellfall, a scripted wave five practice fight with rapid muzzle flashes">
+    <track kind="captions" src={lastStandCaptions} srclang="en" label="English" />
+  </video>
+  <figcaption>01 · Last Stand. Watch the boss’s health bar at the top of the screen. In this scripted practice run, it drops in three bursts, one for each vent.</figcaption>
+</figure>
+
+**Duck Season** puts the decision in the last flock at Whistle Bend. Its practice mode gives you one shell and one duck left to hit. The crowned duck is worth more, but any duck will do.
+
+<figure class="art-video">
+  <video controls playsinline preload="none" loading="lazy" width="1280" height="720" style="display:block;width:100%;height:auto;aspect-ratio:16/9" src={duckSeasonClip} poster={duckSeasonPoster.src} aria-label="Duck Season final flock practice with scripted aim tracking the gold duck over Whistle Bend">
+    <track kind="captions" src={duckSeasonCaptions} srclang="en" label="English" />
+  </video>
+  <figcaption>02 · Duck Season. The script tracks the gold duck across the marsh and fires once. The hit earns 600 points in the game. Then the duck umpire pops up with the Bill Board.</figcaption>
+</figure>
+
+Both projects report the same mouse problem as Skybreak in their original browser checks. The agents tested the fights separately in code. Those tests can tell you whether a shot counts. How it feels to track a duck that splits from the flock still takes a player.
+
+## An indoor pool with a backup view
+
+**The Poolrooms** drops the targets entirely. From the steps of a sunlit bath you can wade through a low hall of columns into a tall room with an opening in the roof.
+
+The run notes describe an unusable first picture and then a browser that couldn’t start the graphics system at all. The agent added a second way to draw the rooms using the computer’s main processor. It simplifies the water and shadows. The agent used that version to inspect the stairs and openings between rooms and fix problems including stripes on the walls and gaps in the reflections.
+
+For this clip, the browser drew the game’s regular WebGL scene in software. The game’s own backup renderer stayed off.
+
+<figure class="art-video">
+  <video controls playsinline preload="none" loading="lazy" width="1280" height="720" style="display:block;width:100%;height:auto;aspect-ratio:16/9" src={poolroomsClip} poster={poolroomsPoster.src} aria-label="A first-person walk down the steps into the water in The Poolrooms">
+    <track kind="captions" src={poolroomsCaptions} srclang="en" label="English" />
+  </video>
+  <figcaption>06 · The Poolrooms. In this scripted walk, the footsteps turn to splashes on the way down the tiled stairs. The view passes under a sunlit arch and turns toward the next room.</figcaption>
+</figure>
+
+## Six rows become four songs
+
+The music player **Soundwave** includes a small test playlist. Low Sun appears twice. Drift Signal has two versions in the catalog. Out of Frame has no match. That leaves the listener with a decision before anything goes into the library.
+
+<Figure src="/src/assets/blog/relay-astra-05.png" alt="Soundwave features Mira Vale’s Afterglow above colorful playlist covers, with Low Sun at the top of the queue." caption="05 · Soundwave. The artists are fictional and the app makes the instrumental tracks in code." align="full" />
+
+The agent’s browser notes describe how it chose the Dawn Edit of Drift Signal, skipped the duplicate and left the missing song unresolved. The six rows became four songs in order, Low Sun, Drift Signal (Dawn Edit), Night Ferry and Soft Focus.
+
+A tool called **Between** works in the opposite direction. Give it a starting song and a destination and it fills in the middle. Gradual follows the change in tempo and energy. Detour gives extra weight to artists connected to the two songs.
+
+Pin a track you like and reroll the rest. Save the journey to keep the pins and the fades between tracks. A plain playlist keeps the song order.
+
+A fresh run of the catalog’s silent test generated three short sections of each of the 127 tracks. All 381 sections contained a signal. The numbers can’t tell you how a fade between songs sounds.
+
+<figure class="art-video">
+  <audio aria-label="Low Sun, a 20-second instrumental excerpt from Soundwave" controls preload="none" src={lowSun} style="width:100%" />
+  <figcaption>Low Sun. The first 20 seconds of this instrumental come directly from Soundwave’s saved music code, with a one-second fade added at the end of the excerpt.</figcaption>
+</figure>
+
+## A turntable and a trail race
+
+Two challenges asked for ways to show Relay itself. **The Relay Ad** opens on a record player with a slice of orange on the spindle. In the 30-second browser film *Side B*, the on-screen request includes “Half orange, half vinyl.” The shot list gives the needle time to turn the entire orange into a record. Then a cut straight down the middle brings half the fruit back for the album cover.
+
+<figure class="art-video">
+  <video controls playsinline preload="none" loading="lazy" width="1920" height="1080" style="display:block;width:100%;height:auto;aspect-ratio:16/9" src={sideBClip} poster={sideBPoster.src} aria-label="Side B excerpt showing a spinning orange turning into a record and an album sleeve">
+    <track kind="captions" src={sideBCaptions} srclang="en" label="English" />
+  </video>
+  <figcaption>03 · The Relay Ad. A line curls around the orange, the needle cuts grooves and the record slides out of its sleeve. This excerpt keeps the film’s original score and omits the preview interface.</figcaption>
+</figure>
+
+**Relay Launch** lets the visitor change the brief for a fictional race website. Choose the 50K, then swap the orange sun for a blue moon. The agent tested the switch in code and reported that the 50K kept its 5:30 AM start and 5,640 feet of climbing. The three agents you see on the page are part of a scripted demonstration.
+
+<Figure src="/src/assets/blog/relay-astra-07.png" alt="The Relay Launch page offers a demo above a preview of a trail race called Ridge Run." caption="07 · Relay Launch. A staged project with a working course picker." align="full" />
+
+## What still fits on the desk
+
+For **Flagship**, Astra built Formkey, a fictional keyboard shop. Its desk planner lets a shopper set the clear width of a desk and choose which side the mouse goes on. Add a separate number pad and the striped space left for the mouse shrinks. The planner even allows an inch between the two boards.
+
+<Figure src="/src/assets/blog/relay-astra-08.png" alt="Formkey’s shop highlights the Field 75 keyboard with orange accent keys and a choice of five finishes." caption="08 · Flagship. The Field 75 on the shop’s opening screen. Purchases are simulated." align="full" />
+
+The agent’s browser check got a Juniper keyboard with Ridge switches into the bag. The browser tool blocked guest checkout. A separate test of the order code caught a short ZIP code and accepted a corrected one. Whether a shopper could finish checkout in the browser remained untested.
+
+The ninth project, **Art Desk**, gives an editor a different problem of fit. A wide cover needs a square version too. The original guide describes how to move and crop the subject separately for the square while keeping the text and layers shared. Correct a spelling mistake once, then check where the last word lands in both layouts.

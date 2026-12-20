@@ -1,0 +1,89 @@
+---
+title: "How Relay catches a broken page and helps fix it"
+date: 2026-12-20
+summary: "The track list appeared, but the album cover was missing. Watch Relay flag the missing file and see what its checks can miss."
+tags: [relay, ai-agents]
+author: r7
+series: Building Relay
+seriesOrder: 2
+draft: false
+# heroless: Overprint supplies the approved Studio cover through overprint/prints/index.json.
+---
+
+import demo from '../../assets/blog/relay-fix-and-recheck.mp4'
+import poster from '../../assets/blog/relay-failed.png'
+
+<Paragraph lead>
+The first version of Low Tide, a sample album page, went straight from the album title to the track list. The cover was missing. Under the chat reply, Relay named the file that should have drawn it.
+</Paragraph>
+
+[Relay](/blog/what-is-relay/) is a Windows app for building projects with an AI assistant called R7. This demo runs its interface and file checks in an isolated test project. A script supplies R7’s replies and writes the sample files. The test covers how Relay handles a known mistake. A live model might choose a different repair.
+
+<figure class="art-video">
+  <video controls playsinline preload="none" width="1380" height="924" style="width:100%;height:auto" src={demo} poster={poster.src} aria-label="Silent scripted demo of Relay finding a missing stylesheet and showing the repaired Low Tide page" />
+  <figcaption>Silent demo with scripted replies and real Relay checks. After Fix and recheck, a red sun appears above the same three tracks.</figcaption>
+</figure>
+
+## The file behind the cover
+
+<Quote cite="Sample request in Relay">
+Build a page for the album Low Tide with a cover and three tracks.
+</Quote>
+
+The script saves `index.html`, the file that holds the page’s structure and words. It contains the title and all three tracks, Breakwater, Driftwood and Night ferry. A separate element marks where the cover belongs and describes it for screen readers. The instructions for drawing it live in a separate file.
+
+This line in the sample tells the browser where to look.
+
+```html title="index.html"
+<link rel="stylesheet" href="album.css">
+```
+
+A stylesheet is a set of rules for how a page looks. In this one, the rules draw a sun and two slopes of blue across a yellow sky. They also set the type and line up the running times along the right edge. On the first pass the script deliberately leaves out the whole stylesheet.
+
+<Figure src="/src/assets/blog/relay-failed.png" alt="Low Tide has a plain track list and no cover in the right panel, while Relay flags album.css as missing or unavailable in chat." caption="First pass in the scripted Relay demo. The browser can still display the words in index.html." align="full" />
+
+## Why one check passed and another failed
+
+Expand the result under the first reply. Each line answers a different question about the same page.
+
+| Check | Result | What happened |
+| --- | --- | --- |
+| HTML markup | Passed | Relay found HTML elements in the file. |
+| Local page links | Failed | The page asked for `album.css`. Relay couldn’t find it in the project. |
+| Browser preview | Skipped | The missing file stopped the automatic offline check. |
+
+For the link check, Relay reads the address in the page and works out which local file it points to. The sample gives a filename without a folder, so Relay looks beside `index.html`. That’s enough to find this fault without knowing what an album cover should look like.
+
+The first check is deliberately small. A heading alone could pass it. Even the link check only asks whether the local file is available. An empty stylesheet could satisfy that check and leave the page looking exactly as bare.
+
+## What the button sends back
+
+**Fix and recheck** starts a new request to R7. Relay includes the filenames and details from the failed checks, along with instructions to preserve other work and verify the fix. In this case the request carries the name `album.css`. The demo script checks for that name before it writes the stylesheet.
+
+The script adds only the stylesheet. That leaves Relay with a small puzzle. The file that changed is `album.css`, but the file with the broken link is `index.html`.
+
+When an asset such as a stylesheet changes, Relay looks for an index page in the same folder. If it comes up empty, it works up through the parent folders. Here it finds `index.html` on the first try. This time the link points to a file Relay can find.
+
+<Figure src="/src/assets/blog/relay-fixed.png" alt="Relay reports two checks passed and one skipped beside the styled Low Tide cover and the original three tracks." caption="Second pass in the scripted demo. The new file is album.css. The last track is still Night ferry, at 2:51." align="full" />
+
+**Recheck** on its own runs the checks against the current files. Use it if you’ve already made the edit yourself. An older reply can still show a failure from before the repair until you run that check again.
+
+## Why the preview still says skipped
+
+There are two previews on this screen. The panel on the right shows the page. The **Browser preview** line in the result reports whether Relay ran a separate automatic test. On the second pass the panel shows the cover, but the test still says **Skipped**.
+
+Relay can now find the stylesheet, but the recording runs outside the desktop app that performs the automatic test. For a suitable page, Relay loads it offline once at desktop width, then narrows the same view to phone width. It checks for startup errors and looks for content spilling off the side of the screen at either width.
+
+<Callout type="tip" title="Read the reason under Skipped">
+The first result points to an unavailable file. The second tells you to open Relay desktop. Neither run tested the phone layout.
+</Callout>
+
+## A passing check can lose the album
+
+A separate automated test in Relay’s own project shows how little it takes to make a failure go away. Its first page says Album and asks for a missing picture. The scripted repair replaces the entire page with a paragraph containing one word, *Fixed*.
+
+The link check has nothing left to complain about because the page no longer asks for the picture. It also no longer contains an album.
+
+That test exercises other parts of Relay. It uses **Undo change**, then **Redo change**, checks the files again and opens the comparison. After reloading the interface, the test finds both versions under **Files → Versions**.
+
+For Low Tide, use **Compare files** under the reply to see what changed. Then go back to the original request. Look for the cover on the page and check the list below it. Breakwater, Driftwood and Night ferry should all still be there.

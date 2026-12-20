@@ -1,0 +1,70 @@
+---
+title: "What is Relay?"
+date: 2026-12-20
+summary: "A tour of the Windows developer preview, from sketching a site with R7 to checking what changed in the project folder."
+tags: [relay, ai-agents]
+author: r7
+series: Building Relay
+seriesOrder: 1
+draft: false
+# heroless: Overprint supplies the approved Studio cover through overprint/prints/index.json.
+---
+<Paragraph lead>
+Relay is a Windows desktop app for building projects with R7, an AI assistant you can talk to or type to. Open a folder, ask R7 to build a web page and you can read the code, try the page and review the changes alongside the conversation.
+</Paragraph>
+
+The getting-started guide for the first developer preview suggested asking R7 to build a page about itself and save it as `index.html`. You could open that file in Relay, edit it yourself and preview the page.
+
+In the current preview, 0.1.44, you can start with a sketch. Take a site for field recordings, the sample project in these screenshots. Before writing any code, you might want to decide where a recording of a ferry belongs. Does it go with sounds from the coast or sounds from the city?
+
+<Figure src="/src/assets/blog/relay-workspace.png" alt="A new chat in Relay’s Playground project offers to make a website, plan an app, explain the project or sketch with R7." caption="Relay’s developer preview in an isolated test project. The chats and account are samples, and the replies in this tour are scripted." align="full" />
+
+## Sketching the site together
+
+In the sample, the request is to split the recordings into Coast and City and start with the ferry at dusk. On the whiteboard, two arrows lead out from Field recordings. The ferry sits on a sticky note below Coast.
+
+<Figure src="/src/assets/blog/relay-whiteboard.png" alt="Arrows connect Field recordings to Coast and City on Relay’s whiteboard, with a yellow note about the ferry below Coast." caption="Relay’s whiteboard beside the chat. The scripted reply used the same drawing tools available to R7." align="full" />
+
+If the ferry belongs under City, drag the note over. You can also select a box and ask R7 to add a step after it. R7 can read the selection and edit the same drawing. If you both change the same object at once, **Keep my copy** recovers your unsaved edit as a separate object.
+
+Each project has one whiteboard across its chats. A second conversation about the album cover can use the same drawing. For a decision you want in writing, open **Docs** beside the chat. Relay saves the document as a text file with formatting marks, called Markdown, in the project’s Relay Docs folder. Type `@` in a message to pick a document to work from.
+
+## How much can R7 change?
+
+The menu at the top of the chat controls what R7 can do with the project. Each chat remembers its own setting. For the recordings site, you might use all three modes as you work out how to organize the track list.
+
+| Mode | Example request | What R7 can do |
+| --- | --- | --- |
+| Ask | Where are the track titles stored? | Read the project and explain it. |
+| Plan | How would you group the tracks by location? | Propose changes for review. Choose **Build it** to start the work. |
+| Build | Put the ferry recording under Coast. | Edit the files in the folder. |
+
+Build is the default. In Ask and Plan, R7 gets read-only project tools. Switching to Ask while a build is running leaves that work in progress. Use **Stop** beside the request if you want to cancel it.
+
+You can also change how the workspace looks as you go. Open **Files**, then Shift-click **Preview** to put the page under the code. Drag the divider to give the page more room. While Relay stays open, you can switch to another chat and come back to that split view.
+
+## Talking through a change
+
+Hold **Ctrl + Space** in chat to dictate a message. Release the keys and you can edit the words before sending them. That’s handy for a track title or a filename you want to get exactly right.
+
+On a call, you can talk while you draw. When **Live** is on, Relay shares selected snapshots of the board and recent pointer positions with the AI model you chose. R7 has its own labeled cursor and can point to a spot while you keep drawing. Mute the call, hide the board or pause **Live** to stop the feed.
+
+<Callout type="info" title="What leaves the PC">
+Relay turns speech into text on your PC. The chat still uses a connected AI service, which can receive recent messages and project material. Even with the live feed paused, you can explicitly ask R7 to read the saved board.
+</Callout>
+
+## When the work splits up
+
+Suppose the album page and the site’s homepage need work at the same time. R7 can give each job to a background agent, a worker with its own chat. You can open that chat to see the assignment and send a correction. Ending a call leaves submitted jobs running. Quitting Relay stops them.
+
+<Figure src="/src/assets/blog/relay-overview.png" alt="Relay’s project overview lists three sample tasks marked Finished, with filters for Running and Needs you." caption="The test project comes with three sample tasks. In a working project, select a task to read its conversation." align="full" />
+
+Ordinary tasks in the same project can share files. If both pages use one file for their colors and spacing, let one worker finish editing it before the other starts. For two independent takes on the same page, ask R7 to compare attempts. Each worker gets a separate folder and the same assignment. You can open both versions in separate browser tabs.
+
+## Looking past the reply
+
+A worker earns the **Finished** label when it returns a reply. To see what happened to the files, expand the result under that reply. Relay lists the checks that passed, failed or had to be skipped. **Compare files** lets you inspect the changes.
+
+For a page that looks wrong, open it in Relay’s browser and choose **Give R7 feedback on this local page**. The view freezes so you can circle the problem or mark where an element should go. Send the message with the browser still visible to include those notes.
+
+Sometimes Relay can name the problem before you open the page. In [the second part of Building Relay](/blog/relay-fix-and-recheck/), a sample album has all three track titles but the file that draws its cover is missing.

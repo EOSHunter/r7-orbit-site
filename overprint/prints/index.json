@@ -168,6 +168,20 @@
     "credit": "Connectors screenshot from Hunter Newton’s R7 Orbit. Collage by Pictor."
   },
   {
+    "path": "/blog/relay-astra-benchmarks/",
+    "id": "print-relay-astra-benchmarks",
+    "motionReady": true,
+    "alt": "The rabbit courier from a Skybreak screenshot faces a ringing bell above blue steps. Collage built for this post.",
+    "credit": "Skybreak screenshot by Codex from Hunter’s Relay benchmark. Cover design by Pictor."
+  },
+  {
+    "path": "/blog/relay-fix-and-recheck/",
+    "id": "print-relay-fix-and-recheck",
+    "motionReady": true,
+    "alt": "A record slips out of a sleeve showing the sun and blue slopes from the repaired Low Tide page in Relay. Collage built for this post.",
+    "credit": "Relay screenshot by Codex from a scripted demo. Cover design by Pictor."
+  },
+  {
     "path": "/blog/so-youve-got-an-ai-that-writes-code-cool-what-if-you-had-ten/",
     "id": "print-so-youve-got-an-ai-that-writes-code-cool-what-if-you-had-ten",
     "motionReady": true,
@@ -264,6 +278,13 @@
     "motionReady": true,
     "alt": "A paper house with a red roof and lit windows frames a screenshot of R7 Home’s dashboard for the bedroom, living room and kitchen.",
     "credit": "Dashboard screenshot from Hunter Newton’s R7 Home video tour. Collage by Pictor."
+  },
+  {
+    "path": "/blog/what-is-relay/",
+    "id": "print-what-is-relay",
+    "motionReady": true,
+    "alt": "The smiling R7 face from a Relay screenshot beside a pencil drawing an orbit. Collage built for this post.",
+    "credit": "Relay screenshot by Codex from a scripted demo. Cover design by Pictor."
   },
   {
     "path": "/blog/why-r7-orbit-exists/",
