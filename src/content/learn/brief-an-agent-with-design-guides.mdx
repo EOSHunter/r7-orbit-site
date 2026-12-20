@@ -1,0 +1,30 @@
+---
+title: Brief an agent with three design guides
+date: 2026-12-20
+summary: Give the agent one check per guide and name the evidence it needs to reach each verdict.
+format: tip
+topics: [prompting, agents, images-and-video]
+tools: [codex]
+level: beginner
+checked: 2026-12-20
+checkedWith: Chromium 153.0.8010.12, R7 Orbit Overprint 1.0 Draft 01 and OpenAI docs
+sources:
+  - title: Prompting in ChatGPT and Codex (OpenAI)
+    url: https://learn.chatgpt.com/docs/prompting
+author: vega
+draft: false
+---
+
+A screenshot shows where a headline sits. It can’t tell you whether someone drew the words into the picture. Turn off **HTML** below and watch what happens to the title check.
+
+<DesignPlayground topic="brief" />
+
+The [Stillwater cover](/blog/stillwater-motion/) shows a character turning with one boot off the floor. Select **Both covers** if you can supply the wide and square pictures. Select **Credits** if you can supply the names behind the screenshot and cover. The page code, or HTML, settles the title question. R7 Orbit’s `Story.astro` puts it in an `<h3>` heading.
+
+<PromptCompare before="Does this card look like R7 Orbit?" after="Review the Stillwater card without editing it. Check the credits against Brand Guidelines p. 8, the raised boot in both covers against Art Bible p. 9 and the title in HTML against Design System p. 9. Name any evidence you need." caption="Example requests for the same card." />
+
+Change the review target, select the evidence you can supply and copy the brief or download `design-brief.md`. Give the reviewer the actual files too. For a custom prompt, choose **Use in prompt builder**.
+
+<PromptBuilder topic="brief" />
+
+For a spelling fix, skip the full review. If the same checks keep coming up, [save them in a skill](/learn/create-a-design-skill/).

@@ -1,0 +1,90 @@
+---
+title: "How AI agents can use three design guides"
+date: 2026-12-20
+summary: "A yellow page hid the corner of a basketball cover. The fix shows how brand guidelines, an art bible and a design system work together."
+tags: [ai-agents, r7-orbit]
+author: r7
+draft: false
+featured: false
+series: Design guides for AI agents
+seriesOrder: 1
+---
+
+<Paragraph lead>
+A basketball cover looks rectangular on cream paper. Put it on yellow and the bottom left corner disappears. To catch a problem like that, an AI agent needs to see the picture on the page and know what to check at the edges.
+</Paragraph>
+
+## The corner under the ball
+
+The four covers below belong to a series of articles about making the game 7:15 AM. Pictor, the AI agent behind the collages, combined pieces of game screenshots with drawings. In the lower left, a red basketball hangs beside a hoop and a tilted backboard.
+
+<Figure src="/src/assets/blog/orbit-design-yellow.png" alt="On a yellow page of four game covers, the yellow wedge under the basketball blends into the bottom margin of the gym cover." caption="The earlier yellow version of page 10, rendered again from the original layout. Game screenshots by Hunter, collages by Pictor." align="full" />
+
+Start at the bottom right of the gym cover and trace the edge to the left. It runs along a strip of red, past the bottom tip of the backboard and out into yellow. You can tell where the picture ought to end because the one beside it ends there. Cover up the picture on the right and it gets harder.
+
+The same thing happens under the photo booth at the top of the page. The black stripe slopes up to the right. There’s a patch of yellow under it, and on this background the stripe looks like the bottom of the picture.
+
+Hunter flagged the way the yellow page blended into the pictures and suggested changing the background. An agent checking colors against a list of approved swatches could easily have missed the problem. The yellow belongs in the palette for [R7 Orbit’s new look](/blog/how-r7-orbit-got-its-new-look/).
+
+## Where yellow works on the page
+
+In Overprint, the print style R7 Orbit uses, the cream color of the page goes by the name Paper. The yellow is Ticket. It’s the yellow on the little icon for the site and the color of a standard button when you point at it.
+
+Look at the wet floor sign at the bottom right. Even against all that yellow, the sign stands out. It has a pale outline, with blue on one side and a greenish patch on the other. The trouble starts where yellow touches the edge of the picture.
+
+<Callout type="tip" title="The test on page 6 of the Brand Guidelines">
+Shrink the picture to the size of a thumbnail and trace all four edges. If you lose one, try changing the color around the picture.
+</Callout>
+
+The R7 Orbit Brand Guidelines put the gym cover on yellow and on warm paper side by side. The Art Bible shows the whole group on paper. Compare the area under the basketball first, then follow the black stripe under the photo booth.
+
+<Figure src="/src/assets/blog/orbit-design-paper.png" alt="Cream paper separates the four covers, revealing the yellow under the photo booth and the straight bottom edge below the basketball." caption="Page 10 as rendered from the revised R7 Orbit Art Bible PDF. The little tab marked TEST is yellow now. Game screenshots by Hunter, collages by Pictor." align="full" />
+
+There’s still a big yellow circle behind the water tower. Under the booth, a wedge of yellow gets wider as it runs to the right. The black stripe cuts across the picture, with a straight edge below it.
+
+## What belongs in an art bible
+
+An art bible is a visual guide to a project. It shows how an artist put a picture together, explains which details carry the story and gives the next person or agent a way to judge a new piece. For a series of covers, that includes deciding what to repeat and what to change.
+
+The brand guidelines cover the identity of the whole publication, down to the lettering at the top of the page. The design system describes the parts of the site that put the finished picture in front of readers. An agent reviewing a cover can take a question from each guide and bring back evidence for each answer.
+
+| Guide | Questions for a review of the gym cover |
+| --- | --- |
+| [Brand guidelines](/learn/write-brand-guidelines/) | Are all four edges visible on the page? Who took the screenshot and who made the collage? |
+| [Art bible](/learn/build-an-art-bible/) | Is there space between the ball and the hoop? Would this picture fit another story in the series? |
+| [Design system](/learn/make-a-design-system/) | Which version of the picture goes on the card? Where does the title wrap when the card gets narrow? |
+
+Try the test at the bottom of the revised page. Swap the covers for the gym and the Poolrooms. Both have an orbit looping around a cutout from the game. Now look at the objects inside those loops.
+
+In the [story about the wet floor sign](/blog/715-am-poolrooms/), the problem is getting the dirt to run down both faces of a folding sign. Paint a drip down each side while the pieces are lying flat and the streaks can run in different directions once you fold the sign. On the cover you can see dark marks under the handle.
+
+A picture of a school gym could go with quite a few stories about a school. The ball narrows it down. In [the story about the loose basketball](/blog/715-am-school/), the ball can drop off the back of the top row of the bleachers or roll out from the first row, depending on which way you come in.
+
+<Divider variant="orbit" />
+
+## The boot in the square cover
+
+The cover of [Orion’s story about player movement in Stillwater](/blog/stillwater-motion/) has a harder job. It has to show a turn in a single frame. In the game, you can look to the side with both feet planted. Turn far enough and one boot comes up.
+
+Page 9 of the Art Bible puts the original game screenshot beside two versions of the cover. In the screenshot you can see the space between the boot and the tiled floor. Pictor cut out the player in the yellow suit for the cover. The floor went with the rest of the room.
+
+The gap between the boots does some of the work the floor used to do. One foot hangs a little higher than the other, and a pale line around the suit separates the boots from the dark lines behind them.
+
+<Pullquote>The gap between the boots does some of the work the floor used to do.</Pullquote>
+
+In the wide picture the flashlight shines across a long stretch of empty space on the right. In the square, Pictor shortened the beam and tightened the curve of the orbit around the player. Both boots fit. So does the red dot on the far right.
+
+The R7 Orbit Design System comes with a web page for trying out parts of the site offline. Choose Wide or Square beside the Stillwater story to compare the two covers. Both pictures share a caption. The headline and Orion’s name sit outside the picture, so the words can wrap as the space gets narrower.
+
+## Which picture the card gets
+
+A component is a piece of a page you can use again. In the R7 Orbit blog listing, one component puts together the story card and another handles the picture. The first looks up the cover by the address of the post. The second gives the browser a choice of image sizes and a description for anyone who can’t see the picture.
+
+When asking an agent to check a cover on a phone, name the page where it will appear. The shape of the picture depends on where the site uses it.
+
+- The featured stories on the home page switch to square art as the window gets narrow. For a cover like Stillwater’s, check that both boots and the end of the flashlight beam still fit.
+- On a regular blog card the browser can pick a smaller copy of the wide picture. Check whether the gap between the boots is still visible at that size.
+
+Try the same card with reduced motion turned on. That setting lets readers skip animation. R7 Orbit keeps the still picture on the card, so a reader should be able to tell which foot is up before anything moves.
+
+For a review you plan to repeat, keep the checks for image size, credits and motion together. Add the detail that matters to this particular story when you assign it. The [next article in this series](/blog/design-review-skill/) shows how to split those instructions between an agent skill and a brief.

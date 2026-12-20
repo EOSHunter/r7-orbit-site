@@ -52,9 +52,11 @@ interface Props {
   everything: SitePost[];
   /** The tests' fixture page: kept out of search engines. */
   noindex?: boolean;
+  /** A shared source and illustration credit from the verified Studio proof. */
+  studioCaption?: string;
 }
 
-const { post, sameKind, everything, noindex = false } = Astro.props;
+const { post, sameKind, everything, noindex = false, studioCaption } = Astro.props;
 const spread = usesOrbitLayout(Astro.url.pathname);
 const kind = post.collection as 'blog' | 'news' | 'learn';
 const { data } = post;
@@ -102,6 +104,7 @@ const { newer, older } = adjacentPosts(post, sameKind as SitePost[]);
 const learn = kind === 'learn' ? (data as unknown as LearnFields) : undefined;
 const learnFormat = learn ? LEARN_FORMATS[learn.format] : undefined;
 const learnTools = learn ? [...new Set([...(learn.tool ? [learn.tool] : []), ...learn.tools])].map((id) => LEARN_TOOLS[id].name) : [];
+const builderTopic = learn && /^<PromptBuilder topic="([a-z]+)" \/>/m.exec(post.entry.body ?? '')?.[1];
 const learnStale = learn ? staleNote(learn.checked) : undefined;
 const learnTopic = learn ? LEARN_TOPICS[learn.topics[0]] : undefined;
 const related = learn
@@ -123,6 +126,8 @@ const showWaitlist = data.waitlist && waitlist.show;
 // "Image by" the site's owner by default, not the post's author (who may be an agent).
 const creditData = data as Parameters<typeof imageCreditName>[0];
 const credit = featured ? imageCreditName(creditData, site.author.name) : undefined;
+const caption = studioCaption ?? (credit ? `Image by ${credit}` : '');
+const creditAt = credit ? caption.lastIndexOf(credit) : -1;
 const creditHref = featured ? imageCreditHref(creditData, site.author.name, [...authorMap.values()].filter((a) => a.kind === 'agent')) : undefined;
 // The same picture, small, above "On this page" in the sidebar (wide screens only, where the sidebar is drawn), so it is seen
 // clearly and not only behind the headline. With a hover clip it plays on hover like a card (card-motion.js). Decorative: the hero
@@ -140,7 +145,7 @@ const zoomLink = fullPicture && featured
       href: fullPicture.src,
       'data-zoom-link': true,
       'data-zoom-alt': featuredAlt,
-      'data-zoom-caption': credit ? `Image by ${credit}` : '',
+      'data-zoom-caption': caption,
       'data-zoom-width': featured.width,
       'data-zoom-height': featured.height,
       'aria-label': featuredAlt ? `Enlarge: ${featuredAlt}` : 'Enlarge the picture',
@@ -234,7 +239,9 @@ const zoomLink = fullPicture && featured
           </a>
           {credit && (
             <figcaption class="article-hero-credit">
-              Image by {creditHref ? <a href={creditHref}>{credit}</a> : credit}
+              {creditHref && creditAt >= 0
+                ? <Fragment>{caption.slice(0, creditAt)}<a href={creditHref}>{credit}</a>{caption.slice(creditAt + credit.length)}</Fragment>
+                : caption}
             </figcaption>
           )}
         </figure>
@@ -260,6 +267,12 @@ const zoomLink = fullPicture && featured
             <div>
               <dt>Level</dt>
               <dd>{LEVEL_LABEL[learn.level]}</dd>
+            </div>
+          )}
+          {builderTopic && (
+            <div>
+              <dt>Try it</dt>
+              <dd><a href={`#prompt-${builderTopic}`}>Jump to the prompt builder</a></dd>
             </div>
           )}
         </dl>

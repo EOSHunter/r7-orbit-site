@@ -1,0 +1,45 @@
+---
+interface Props {
+  square?: boolean;
+}
+const { square = false } = Astro.props;
+---
+
+<svg viewBox={square ? '0 0 320 320' : '0 0 320 180'} aria-hidden="true" class="dl-diagram">
+  <rect width="320" height="320" fill="var(--op-cobalt)" />
+  <circle cx="290" cy="25" r="117" fill="var(--op-ticket)" />
+  <path d="M0 140L320 60V320H0Z" fill="var(--op-pool)" />
+  <path d="M0 258L320 190V320H0Z" fill="var(--op-ticket)" />
+  <g
+    transform={square ? 'translate(0 66)' : 'translate(0 0)'}
+    stroke="var(--op-key)"
+    stroke-width="4"
+    fill="none"
+    stroke-linejoin="round"
+  >
+    <ellipse
+      cx="164"
+      cy="99"
+      rx="148"
+      ry="47"
+      transform="rotate(-8 164 99)"
+      stroke="var(--op-stock)"
+      stroke-width="3"
+    />
+    <circle cx="27" cy="137" r="7" fill="var(--op-signal)" stroke-width="3" />
+    <path d="M260 56L320 23M259 71L320 60" />
+    <path d="M210 20H300V98H210Z" fill="var(--op-paper)" />
+    <path d="M231 44H276V82H231Z" stroke="var(--op-signal)" />
+    <path d="M177 91L189 144H237L249 91Z" fill="var(--op-stock)" />
+    <path
+      d="M178 94L222 144M201 94L238 135M226 94L242 113M248 94L204 144M226 94L189 134M199 94L182 114"
+      stroke-width="2"
+    />
+    <path d="M169 83H260V94H169Z" fill="var(--op-signal)" />
+    <g data-ball transform={square ? 'translate(152 89)' : 'translate(79 89)'}>
+      <circle cx="0" cy="0" r="37" fill="var(--op-signal)" />
+      <path d="M-36 6L36 -6M-7 -36L7 36M-29 -23Q-6 -5 -21 30M20 -30Q5 5 30 22" stroke-width="3" />
+      <path d="M-20 -22Q-15 -27 -10 -28" stroke="var(--op-ticket)" stroke-linecap="round" />
+    </g>
+  </g>
+</svg>

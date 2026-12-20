@@ -4,6 +4,16 @@
 
 Use `PromptCompare` when an editable example is enough. Its optional editor starts from the stronger prompt, copies on request and keeps no saved drafts. `LessonPractice` adds five specific exercises to the existing library. Numeric examples and the agent loop run locally. The project ZIP and CLAUDE.md sample come from the same data and work without scripts. Keep changes to the two tutorials and the download together. See [the review of all 25 entries](LEARNING_HUB.md#interaction-review-december-2026).
 
+## Dec 20, 2026. Editorial voice and design lessons
+
+Hunter chose a subject-led voice for articles and direct instructions for tutorials. Use Hunter’s first name only when needed, including examples, credits and downloads. Preserve author identifiers and the AI-written label. The shared rules and review questions live in `.claude/skills/orbit-voice/`.
+
+The file card exercise runs in the lesson and measures the actual width of the filenames. It uses the starter kit’s `examples/cards.html` as the download template. Keep the shared frame and wrapping declarations in that example in sync with the playground. The sample is editable in memory. Only a reader action transfers its details to blank fields in the prompt builder.
+
+The other four exercises use `DesignPlayground`. Save for skill is optional. That button saves a snapshot of the selected guide in browser session storage for the same tab. Loading the snapshots preserves edits and imported files. Clear saved guides removes the stored snapshots. The file inputs and ZIP generator run locally. The ZIP contains project-relative paths under `.agents/skills/` and never installs a skill. Browsers with blocked storage can still use Markdown downloads and file inputs.
+
+The design lessons share `PromptBuilder`. The form builds text locally. It sends no answers to an AI service and stores no answers between page loads. Each lesson renders its own copy from `src/data/design-prompts.json`. The example and sample output are illustrative. Keep the five worksheets in sync by editing that data. The ZIP embeds those worksheets and the public templates and examples in `tools/design-starter/` at render time. Only place reader-ready Markdown and HTML in that folder. A published builder makes the whole starter kit available. The editor uses a placeholder, and readers without JavaScript can still select the template, open the examples and download the kit.
+
 ## Dec 17, 2026. Overprint on the public site
 
 Hunter chose the Overprint design for the public site. Use `overprint/brand/system.css` for its print palette and self-hosted type, `overprint/Frame.astro` for navigation and the search drawer, and `overprint/Head.astro` for metadata. The editor and the games keep their own interfaces. Preserve the original R7 mark. Run `node overprint/brand/export.mjs` to rebuild the site icons and social cards.

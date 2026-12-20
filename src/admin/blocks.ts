@@ -511,6 +511,16 @@ const statDial: BlockEditorComponentOptions = {
 
 // ---- Learning Hub visuals (src/lib/learn-visuals.ts): drawn, no picture files ----------------------------------------
 
+const cardPlayground: BlockEditorComponentOptions = {
+  id: 'CardPlayground',
+  label: 'File card playground',
+  fields: [],
+  pattern: selfClosing('CardPlayground'),
+  fromBlock: () => ({}),
+  toBlock: () => '<CardPlayground />',
+  toPreview: preview(() => '<strong>File cards</strong><p>Open the lesson to test wrapping and border colors.</p>'),
+};
+
 const lessonPractice: BlockEditorComponentOptions = {
   id: 'LessonPractice',
   label: 'Learning Hub exercise',
@@ -519,6 +529,30 @@ const lessonPractice: BlockEditorComponentOptions = {
   fromBlock: (m) => parseAttrs(m[1]),
   toBlock: (d: BlockData) => tag('LessonPractice', [stringAttr('kind', d.kind || 'context')]),
   toPreview: preview(() => '<strong>Learning Hub exercise</strong><p>Open the lesson to try this exercise.</p>'),
+};
+
+const designPlayground: BlockEditorComponentOptions = {
+  id: 'DesignPlayground',
+  label: 'Design exercise',
+  fields: [field({ name: 'topic', label: 'Lesson', widget: 'select', options: ['brand','art','brief','skill'], default: 'brand' })],
+  pattern: selfClosing('DesignPlayground'),
+  fromBlock: (m) => parseAttrs(m[1]),
+  toBlock: (d: BlockData) => tag('DesignPlayground', [stringAttr('topic', d.topic || 'brand')]),
+  toPreview: preview(() => '<strong>Design exercise</strong><p>Open the lesson for the interactive preview.</p>'),
+};
+
+const builderTopics = ['brand', 'art', 'system', 'brief', 'skill'];
+const promptBuilder: BlockEditorComponentOptions = {
+  id: 'PromptBuilder',
+  label: 'Design prompt builder',
+  fields: [field({ name: 'topic', label: 'Lesson', widget: 'select', options: builderTopics, default: 'brand' })],
+  pattern: selfClosing('PromptBuilder'),
+  fromBlock: (m) => parseAttrs(m[1]),
+  toBlock: (d: BlockData) => tag('PromptBuilder', [stringAttr('topic', d.topic || 'brand')]),
+  toPreview: preview((d) => {
+    const topic = builderTopics.find((name) => name === d.topic) ?? 'brand';
+    return `<strong>Design prompt builder · ${topic}</strong><p>Open the lesson to try the interactive controls.</p>`;
+  }),
 };
 
 const promptCompare: BlockEditorComponentOptions = {
@@ -742,6 +776,9 @@ export const blocks: BlockEditorComponentOptions[] = [
   orbitDiagram,
   statDial,
   lessonPractice,
+  designPlayground,
+  cardPlayground,
+  promptBuilder,
   promptCompare,
   flow,
   tokenStrip,

@@ -1,0 +1,56 @@
+---
+title: Make a *design system* for one card
+date: 2026-12-20
+summary: Fix a filename that spills out of its card. Change every border at once, then add a card to see which rules it inherits.
+format: tutorial
+topics: [coding-with-ai, agents]
+tools: []
+level: beginner
+checked: 2026-12-20
+checkedWith: Chromium 153.0.8010.12 and R7 Orbit Design System, Overprint 1.0 Draft 01
+time: 3 min
+needs:
+  - A web browser with JavaScript enabled
+sources:
+  - title: GOV.UK Design System
+    url: https://design-system.service.gov.uk/
+  - title: Design tokens (U.S. Web Design System)
+    url: https://designsystem.digital.gov/design-tokens/
+  - title: Using CSS custom properties (MDN)
+    url: https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascading_variables/Using_custom_properties
+  - title: overflow-wrap (MDN)
+    url: https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/overflow-wrap
+tags: [design, css, agents]
+author: vega
+draft: false
+---
+
+The first filename fits. The second runs through the border. Choose **Wrap long names** to fix it, then try changing the border color. You can do the whole exercise on this page.
+
+<CardPlayground />
+
+## What the cards share
+
+A design system brings together reusable parts of a page, their styles and the rules for using them. The [GOV.UK Design System](https://design-system.service.gov.uk/) has parts for forms and navigation. Here, the reusable part, or component, is a file card.
+
+1. **Check the ending.** Look for the `.webp` at the end of the long name. It should now sit inside the border. The short name, `cover.webp`, still fits on one line.
+2. **Choose Cobalt.** Both borders turn blue. The filenames stay dark. Choose **Ink** to switch the borders back.
+3. **Add a third card.** Change `square.webp` to a long name of your own. Watch the live checks as you type. The new card should follow the same rules as the first two.
+
+If a name still spills out, check that **Wrap long names** is on. Choose **Reset** to try again from the beginning.
+
+## How one change reaches every card
+
+With wrapping on, open the CSS view to see the styling rules. The line `overflow-wrap: anywhere;` lets the browser [break a long word](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/overflow-wrap) when it runs out of space.
+
+The shared choices for things like color and spacing are [design tokens](https://designsystem.digital.gov/design-tokens/). The border gets its own name, `--frame`. Each card reads that color with [`var(--frame)`](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascading_variables/Using_custom_properties). Switch between Ink and Cobalt and watch which value changes.
+
+## Keep your example
+
+You can download `cards.html` for the cards you made and `design-system.md` for the rules that go with them. Keep a long filename in the example so you can spot the same problem if it comes back.
+
+To give an agent the details, choose **Use in prompt builder** in the card exercise. It fills the blank fields below and leaves your own answers in place.
+
+<PromptBuilder topic="system" />
+
+For a job that also involves choosing pictures and writing headlines, [brief an agent with all three guides](/learn/brief-an-agent-with-design-guides/).

@@ -2,11 +2,13 @@
 // `articleComponents` (mdx.ts) is the same set keyed by tag name, for MDX: <Content components={articleComponents} />.
 export { default as AgentCards } from './AgentCards.astro';
 export { default as ArticleTemplate } from './ArticleTemplate.astro';
+export { default as CardPlayground } from './CardPlayground.astro';
 export { default as Callout } from './Callout.astro';
 export { default as CodeBlock } from './CodeBlock.astro';
 export { default as CompareCards } from './CompareCards.astro';
 export { default as ContextMeter } from './ContextMeter.astro';
 export { default as LessonPractice } from './LessonPractice.astro';
+export { default as DesignPlayground } from './DesignPlayground.astro';
 export { default as Divider } from './Divider.astro';
 export { default as Figure } from './Figure.astro';
 export { default as Flow } from './Flow.astro';
@@ -16,6 +18,7 @@ export { default as ImageGallery } from './ImageRow.astro';
 export { default as OrbitDiagram } from './OrbitDiagram.astro';
 export { default as Paragraph } from './Paragraph.astro';
 export { default as Post } from './Post.astro';
+export { default as PromptBuilder } from './PromptBuilder.astro';
 export { default as PromptCompare } from './PromptCompare.astro';
 export { default as Prose } from './Prose.astro';
 export { default as Pullquote } from './Pullquote.astro';

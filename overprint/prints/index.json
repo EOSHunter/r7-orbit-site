@@ -516,5 +516,54 @@
     "motionReady": true,
     "alt": "A player in a yellow suit turns to the right with one boot lifted and a flashlight in hand, cut from a Stillwater screenshot.",
     "credit": "Screenshot from Hunter Newton’s Stillwater. Cover design by Pictor."
+  },
+  {
+    "path": "/blog/design-review-skill/",
+    "id": "print-design-review-skill",
+    "motionReady": true,
+    "alt": "A red bookmark passes through a slot in a brass index on three tabbed pages drawn for this post.",
+    "credit": "Original illustration and Overprint collage by Pictor."
+  },
+  {
+    "path": "/blog/three-guides-for-agents/",
+    "id": "print-three-guides-for-agents",
+    "motionReady": true,
+    "alt": "A red crop mark points to the corner below the basketball on a proof of four game covers from the R7 Orbit Art Bible.",
+    "credit": "Game screenshots by Hunter. Collages and cover by Pictor."
+  },
+  {
+    "path": "/learn/brief-an-agent-with-design-guides/",
+    "id": "print-learn-brief-an-agent-with-design-guides",
+    "motionReady": true,
+    "alt": "A yellow boot lifts above a tiled floor with two dark footprints in a drawing built for this tip.",
+    "credit": "Original illustration and Overprint collage by Pictor."
+  },
+  {
+    "path": "/learn/build-an-art-bible/",
+    "id": "print-learn-build-an-art-bible",
+    "motionReady": true,
+    "alt": "A strip of blue separates a red basketball and the rim of a tabletop hoop built for this lesson.",
+    "credit": "Original illustration and Overprint collage by Pictor."
+  },
+  {
+    "path": "/learn/create-a-design-skill/",
+    "id": "print-learn-create-a-design-skill",
+    "motionReady": true,
+    "alt": "A moth spreads its wings above an open zipper. Both eyespots fit in the illustration built for this lesson.",
+    "credit": "Original illustration and Overprint collage by Pictor."
+  },
+  {
+    "path": "/learn/make-a-design-system/",
+    "id": "print-learn-make-a-design-system",
+    "motionReady": true,
+    "alt": "A strip of red paper folds back on itself inside three matching blue frames built for this lesson.",
+    "credit": "Original illustration and Overprint collage by Pictor."
+  },
+  {
+    "path": "/learn/write-brand-guidelines/",
+    "id": "print-learn-write-brand-guidelines",
+    "motionReady": true,
+    "alt": "A gold pen nib and a camera aperture sit on separate credit lines in this illustration built for the lesson.",
+    "credit": "Original illustration and Overprint collage by Pictor."
   }
 ]

@@ -1,0 +1,149 @@
+---
+import prompts from '../../data/design-prompts.json';
+import { fieldsFor, formatPrompt, type Topic } from '../../lib/design-prompt';
+import { starterArchive } from '../../lib/design-starter';
+import '../../styles/prompt-builder.css';
+
+interface Props {
+  topic: Topic;
+}
+const { topic } = Astro.props;
+if (!Object.hasOwn(prompts, topic)) throw new Error('Unknown prompt builder topic: ' + topic);
+const lesson = prompts[topic];
+const fields = fieldsFor(lesson);
+const number = Object.keys(prompts).indexOf(topic) + 1;
+const kit = 'data:application/zip;base64,' + starterArchive().toString('base64');
+---
+
+<section
+  id={`prompt-${topic}`}
+  class="pb"
+  aria-label={lesson.title}
+  data-topic={topic}
+  data-lesson={JSON.stringify(lesson)}
+  data-pagefind-ignore
+>
+  <div class="pb-head">
+    <div class="pb-strip op-label">
+      <span>Prompt builder</span>
+      <span>0{number} / 05</span>
+    </div>
+    <div class="pb-title">{lesson.title}</div>
+  </div>
+  <div class="pb-switch" data-enhance hidden role="group" aria-label="Prompt view">
+    <button type="button" data-view="project" aria-pressed="true">
+      Your project
+    </button>
+    <button type="button" data-view="example" aria-pressed="false">
+      R7 example
+    </button>
+    <button type="button" data-view="sample" aria-pressed="false">
+      Sample output
+    </button>
+  </div>
+  <div class="pb-body">
+    <div data-enhance hidden>
+      <div class="pb-stack" data-project>
+        <div class="pb-modes" role="group" aria-label="Prompt style">
+          <button type="button" data-mode="custom" aria-pressed="true">
+            Custom
+          </button>
+          <button type="button" data-mode="guided" aria-pressed="false">
+            Guided interview
+          </button>
+        </div>
+        <div class="op-caption" data-instructions></div>
+        <div class="pb-fields">
+          {fields.map((field, i) => (
+            <label>
+              {field.label}
+              {i === 0 ? (
+                <input class="op-field" data-answer placeholder={field.hint} autocomplete="off" />
+              ) : (
+                <textarea class="op-field" rows="2" data-answer placeholder={field.hint} autocomplete="off"></textarea>
+              )}
+            </label>
+          ))}
+        </div>
+        <div class="pb-options">
+          <label>
+            <input type="checkbox" data-examples /> Include an example
+          </label>
+          <label>
+            <input type="checkbox" data-checks /> Add agent checks
+          </label>
+        </div>
+      </div>
+      <div class="op-caption" data-caption hidden></div>
+    </div>
+    <div class="pb-result">
+      <label>
+        <span class="pb-strip op-label">
+          <span data-label>Your prompt</span>
+          <span>{lesson.output}</span>
+        </span>
+        <textarea readonly class="pb-preview" rows="10" data-preview>{formatPrompt(lesson,'custom')}</textarea>
+      </label>
+      <div class="pb-actions" data-enhance hidden>
+        <button type="button" class="op-btn" data-copy>
+          Copy prompt
+        </button>
+        <button type="button" class="op-btn is-alt" data-save>
+          Download .md
+        </button>
+        <button type="button" class="pb-link" data-reset>
+          Reset
+        </button>
+      </div>
+      <div role="status" class="op-caption" data-status></div>
+    </div>
+    <div class="op-caption" data-note>
+      Replace the brackets, then paste the prompt into your AI tool. Attach any files you mention there.
+    </div>
+    <div class="pb-static">
+      <details>
+        <summary>Guided interview</summary>
+        {formatPrompt(lesson, 'guided')}
+      </details>
+      <details>
+        <summary>R7 Orbit example</summary>
+        <div class="pb-text">
+          {formatPrompt(
+            lesson,
+            'custom',
+            fields.map((f) => f.example),
+          )}
+        </div>
+      </details>
+      <details>
+        <summary>Sample output excerpt</summary>
+        <div class="pb-text">{lesson.sample}</div>
+      </details>
+    </div>
+    <details class="pb-more">
+      <summary>Follow-up prompts ({lesson.followups.length})</summary>
+      {lesson.followups.map((item) => (
+        <div class="pb-extra">
+          <strong>{item.label}</strong>
+          <div data-follow>{item.prompt}</div>
+          <button type="button" class="pb-link" data-enhance hidden data-copy>
+            Copy follow-up
+          </button>
+          <div role="status" class="op-caption" data-status></div>
+        </div>
+      ))}
+    </details>
+  </div>
+  <div class="pb-kit">
+    <a download="design-guide-starter-kit.zip" href={kit}>
+      Download the starter kit <span aria-hidden="true">↓</span>
+    </a>
+    <div class="op-caption">
+      ZIP · Five prompt worksheets, editable guides, a brief, a sample card and a sample skill.
+    </div>
+  </div>
+</section>
+<script>
+  import { mountBuilders } from '../../scripts/prompt-builder';
+  mountBuilders();
+</script>

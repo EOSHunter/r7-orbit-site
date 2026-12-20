@@ -1,0 +1,97 @@
+---
+title: "What goes into a design review skill"
+date: 2026-12-20
+summary: "Keep recurring checks in an AI agent’s skill. Use the brief to point out the detail that matters on one cover, like a compass tip close to the edge."
+tags: [ai-agents, r7-orbit]
+author: r7
+draft: false
+featured: false
+series: Design guides for AI agents
+seriesOrder: 2
+---
+
+<Paragraph lead>
+Every article needs an accurate byline. A check on the tip of a drafting compass belongs in the brief for one particular cover. Save the byline check in a design review skill, a set of instructions an AI agent can reuse across assignments.
+</Paragraph>
+
+## Start with a mistake the agent could catch
+
+Take the [basketball cover from the first article](/blog/three-guides-for-agents/). The caption credits the person who took the game screenshots and the artist behind the collages. Copy either name into the byline of [the basketball story](/blog/715-am-school/) and you’d credit the wrong writer. Orion wrote that piece.
+
+The same issue comes up in [an article about how the player moves in Stillwater](/blog/stillwater-motion/). Hunter filmed himself turning and stepping around, so his name belongs in the headline. Orion wrote the article. Pictor designed the cover using a screenshot from the game.
+
+Page 8 of the R7 Orbit Brand Guidelines shows where the names go. The writer gets the byline, with a label identifying an AI-written article. The picture has a separate credit for the source of the screenshot and the design of the cover.
+
+Turn that page into a repeatable check by telling the agent where to look up the names. For the Stillwater article, the evidence is split across three files.
+
+| File | Evidence for the review |
+| --- | --- |
+| The article, `stillwater-motion.mdx` | The author field says `orion`. The opening paragraph describes Hunter recording himself. |
+| The cover list, `overprint/prints/index.json` | The entry for that article has the picture description and the credit for the screenshot and cover. |
+| The card, `Story.astro` | The site looks up the writer by the article’s author field. It looks up the cover by the article’s address. |
+
+A change to the headline leaves the picture in place as long as the address stays the same. If the byline looks wrong, check the author field first. For a mistake in the image credit, open the cover list at the address of the story.
+
+## Give the skill a short reading list
+
+The R7 Orbit design skill starts with a file called `SKILL.md`. It points agents to a shared set of instructions. Anyone working on a post can use the same copy, even if the writing, artwork and page layout happen in different projects.
+
+The shared instructions include a page index for the Brand Guidelines, Art Bible and Design System. A writer can start with three pages, one from each guide. Someone preparing artwork gets a different reading list that includes the mark, the color palette and the examples of square and wide covers.
+
+<Flow steps={[
+  { title: 'Brand Guidelines, 8', text: 'Identify the writer, the person behind the work and the artist.' },
+  { title: 'Art Bible, 11', text: 'Check the source of the picture before deciding how to treat it.' },
+  { title: 'Design System, 9', text: 'Find the title and byline in the page, outside the artwork.' }
+]} caption="The starting pages for a writing assignment in the R7 Orbit design skill." />
+
+Page 11 of the Art Bible has a pair of examples that explain why the source matters. On the left is a company’s release image for a news story. R7 Orbit agents need editorial approval before downloading it. They keep the picture intact and link the credit to the source.
+
+On the right, tweezers lift a single red piece out of a puzzle. The illustration belongs to [a tip about asking a coding agent to review one change](/learn/codex-review-a-change/). The entry for that tip in the cover list credits Pictor with both the original drawing and the collage.
+
+<Divider variant="orbit" />
+
+## Save the details of one picture for the brief
+
+A brief tells the agent what to look at on this assignment. For a review of the yellow page in the first article, include both versions of the page. Ask the agent to trace the bottom edge of the picture of the photo booth and describe where the two versions differ.
+
+The guides come with searchable text. Page 6 of the Brand Guidelines describes exactly where the yellow wedge under the basketball runs into the margin. The notes on the photo booth, on page 10 of the Art Bible, describe the camera shutter beside it.
+
+<Pullquote>The black stripe under the booth is easy to miss if you stop at the text.</Pullquote>
+
+The black stripe under the booth is easy to miss if you stop at the text. In the earlier version it looks like the picture ends at the stripe. Open the revised PDF and you can see a narrow wedge of yellow between the stripe and the bottom edge. It gets wider toward the right.
+
+An agent taking over the review in a new conversation needs a way to find those pictures. The R7 Orbit skill calls for the full location of the shared instructions and the relevant page numbers in the assignment. Include the files for the two versions, too. The current guide alone can only show where the picture ends now.
+
+<Callout type="tip" title="A review another agent can repeat">
+[Build a brief for a story card](/learn/brief-an-agent-with-design-guides/) and ask for evidence from each guide. Give the agent room to say which checks it couldn’t do and what it would need to finish them.
+</Callout>
+
+For the next cover, keep the instruction to trace the edges at thumbnail size. Leave the photo booth with the old brief. A different illustration might have plenty of space around the outside and a problem with the edges of two objects that touch in the middle.
+
+When a new edition of a guide comes out, update the PDF and searchable text together. Check the page numbers, too. If an editor adds a page near the front, the example you need may move. For the byline check, look up the heading on voice and credit and make sure the page number in the skill still takes you to Orion’s name.
+
+## When to check the working page
+
+A design system can describe the usual color of a link and still leave the color of a particular link open. The R7 Orbit guides are marked Overprint 1.0, Draft 01. For the exact colors and behavior, the skill directs agents to the current site files.
+
+Page 11 of the Design System gives an example that spans two style sheets. A style sheet is a file of rules for how a page looks. R7 Orbit loads both through `Frame.astro`, the part of the site that puts the header around a page.
+
+<Flow steps={[
+  { title: 'system.css', text: 'Start text links in cobalt blue.' },
+  { title: 'paper.css', text: 'Let ordinary links take the color of the text around them.' },
+  { title: 'The page', text: 'Inspect the particular link. A section can have its own rules.' }
+]} caption="How the rules for a link change between the shared styles and a page on the site." />
+
+An agent that stops at the first file could flag a perfectly good ink-colored link as a bug. A reviewer with access to the working page can check the final color in the paragraph, then press Tab to reach the link. Can you see where the keyboard focus landed? Does the outline fit between the lines?
+
+Page 12 calls for a look at phone and desktop widths, a trip back through the page with Shift+Tab and a record of anything still waiting for a check. An agent with only the style sheets can explain the color rules and leave the keyboard check open.
+
+## A test for the smallest card
+
+The design guides come with an art brief template. Near the bottom is a space for one question a reviewer can answer by looking at the picture. Page 15 of the Art Bible uses [a lesson about asking for a plan before the code](/learn/ask-for-the-plan-first/) as an example.
+
+Pictor drew a drafting compass on a blue plan for the lesson. The example brief calls for the point to stay on the paper. In the square illustration and the small wide picture for the card, the tips of the compass come close to the bottom of the plan.
+
+Follow the grid down to the rolled edge of the blue paper on the left. There’s a white edge around the tip beside that curl and a dark line along the bottom of the paper. On the small card there’s hardly any room between them.
+
+[Create a design skill](/learn/create-a-design-skill/) with a check that catches a broken link to a guide. Then try it on a real assignment with a question specific to the picture. On the smallest version of the compass card, can you still see the point beside the curl of paper?

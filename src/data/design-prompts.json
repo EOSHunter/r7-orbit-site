@@ -1,0 +1,242 @@
+{
+  "brand": {
+    "title": "Write your brand guidelines",
+    "output": "brand-guidelines.md",
+    "fields": [
+      {
+        "label": "What you make and who it’s for",
+        "hint": "Where will people see your name?",
+        "example": "Article cards for readers browsing R7 Orbit."
+      },
+      {
+        "label": "An example to follow",
+        "hint": "A file, link or description. What would you keep?",
+        "example": "The Stillwater motion story. The headline tells readers how the movement was filmed. Orion wrote the article."
+      },
+      {
+        "label": "Name and logo",
+        "hint": "Spelling, logo file and what can change",
+        "example": "Write R7 Orbit in a sentence. Keep the ink mark in proportion beside the uppercase wordmark."
+      },
+      {
+        "label": "Colors and type",
+        "hint": "Which colors and fonts belong where?",
+        "example": "Use ink on warm paper. Set the wordmark in Plate and summaries in Plex Sans."
+      },
+      {
+        "label": "Voice and credit",
+        "hint": "A sentence you like, who wrote it and who gets credit",
+        "example": "Name the person and action in the headline. Label an agent’s story AI-written. Credit the screenshot and cover separately."
+      }
+    ],
+    "guided": "Help me write a page of brand guidelines. Start with what I’ve supplied. Ask one question at a time and wait for my answer. Find out which decisions should carry over to the next piece, from the name and logo to colors, type, voice and credit. Skip questions I’ve answered. If I leave an answer blank, move on and mark it open. Draft the rules in plain language and tie each one to a source or decision I confirmed.",
+    "custom": "Draft a page of brand guidelines from my notes and any examples you can inspect. Explain where each name, logo, color and typeface belongs. Describe the voice and how to assign credit. Separate repeatable rules from facts about a single piece. List missing decisions and unreadable sources as open questions. Don’t invent assets, approvals or credits.",
+    "sample": "## Article credits\nThe byline names the writer. For the Stillwater motion story, credit Orion and show the AI-written label. Keep the screenshot and cover credits with the picture.",
+    "followups": [
+      {
+        "label": "Check a new draft",
+        "prompt": "Compare the attached draft with these guidelines. For each mismatch, quote the rule and show the smallest change that would fix it. Leave the draft untouched."
+      },
+      {
+        "label": "Check the credits",
+        "prompt": "Match each credit to a source. Who did the work, who wrote about it and who made the image? Flag any name you can’t verify."
+      },
+      {
+        "label": "Find accidental rules",
+        "prompt": "Which rules depend on a single example? Show me what to confirm before applying them to the next piece."
+      }
+    ]
+  },
+  "art": {
+    "title": "Build your art bible",
+    "output": "art-bible.md",
+    "fields": [
+      {
+        "label": "Pictures to compare",
+        "hint": "Two references and what each one shows",
+        "example": "The 7:15 AM covers for the school gym and the poolrooms. One pairs a ball with a hoop, the other a shower with a wet floor sign."
+      },
+      {
+        "label": "Details to repeat",
+        "hint": "Line, color, texture or how you frame a subject",
+        "example": "Pair a game screenshot with a drawing. Use dark outlines and a thin loop around the objects."
+      },
+      {
+        "label": "What makes each picture different",
+        "hint": "What detail tells this particular story?",
+        "example": "Keep the ball clear of the hoop in the gym. Show drops from the shower beside the sign in the poolrooms."
+      },
+      {
+        "label": "Shapes and sizes",
+        "hint": "Where will the picture appear? What must stay visible?",
+        "example": "Wide and square cards. Leave the ball and hoop visible in both, even if the ball moves lower in the square."
+      },
+      {
+        "label": "Sources and permissions",
+        "hint": "Who made each image? What may you change?",
+        "example": "Screenshots from Hunter’s 7:15 AM. Collages by Pictor. Submit new artwork for review before publication."
+      }
+    ],
+    "guided": "Help me build an art bible my next artist can use. Read my notes first. Interview me one question at a time and wait for each reply. Ask about the reference pictures, the story detail to protect, what can change between formats, who gets credit and what I can reuse. Skip what you already know. Move past blank answers and flag the gaps. Draft captions for the references, then identify the choices to repeat across the project.",
+    "custom": "Write an art bible from the references and notes I provide. Give each picture a short caption explaining the visual decision and its purpose. Separate the shared style from the subject of each picture. Describe what must survive a change in shape or size. Record credits and limits on reuse. Distinguish my descriptions from images you actually inspected. Mark missing pictures or permissions as unresolved.",
+    "sample": "## The school gym\nKeep a gap between ball and hoop. In the square cover, move the ball lower so the reader can still see the rim. Keep the dark outlines when the subject changes.",
+    "followups": [
+      {
+        "label": "Try swapping pictures",
+        "prompt": "Imagine swapping the two pictures under their headlines. Which detail would give the swap away? If either picture still fits, suggest a more specific detail from the story."
+      },
+      {
+        "label": "Review a crop",
+        "prompt": "Compare the supplied versions at their intended sizes. Where does the key detail get clipped or lost? Suggest one adjustment and name any size you couldn’t inspect."
+      },
+      {
+        "label": "Brief an artist",
+        "prompt": "Use this art bible and my next story to draft a short art brief. Name the moment to show, what has to stay in frame, the source material and the versions needed for review."
+      }
+    ]
+  },
+  "system": {
+    "title": "Document your first component",
+    "output": "design-system.md",
+    "fields": [
+      {
+        "label": "Component and purpose",
+        "hint": "What part of the page do you keep using?",
+        "example": "The story card helps readers choose an article to open."
+      },
+      {
+        "label": "Working example",
+        "hint": "A page or file and the parts to reuse",
+        "example": "Story.astro puts the title in an HTML heading. CardMedia.astro displays the cover."
+      },
+      {
+        "label": "Style names and roles",
+        "hint": "Which names in your code control color, type or spacing?",
+        "example": "The base stylesheet uses --op-text for reading and --op-focus for keyboard focus. Check the final page for overrides."
+      },
+      {
+        "label": "Cases that could break",
+        "hint": "Long text, a missing picture or a narrow screen",
+        "example": "Try the longest headline at 375 and 1280 pixels wide. Follow the card link with the keyboard."
+      },
+      {
+        "label": "What should happen",
+        "hint": "What should stay visible or change after an action?",
+        "example": "The full title fits without sideways scrolling. The focus outline is visible. The link opens the intended story."
+      }
+    ],
+    "guided": "Help me start a design system with one component. Use my notes first. Ask one question at a time and wait for my reply. Find out where the part appears, which code and styles it uses, how it behaves and what could break. Skip known details and move past blank answers. Document the component and its expected behavior. Mark what still needs a decision or a working example.",
+    "custom": "Draft a design system entry for one component from my notes and any files you can read. Explain when to reuse it, what content goes in it, which style names control each part and what users should see in each relevant state. Separate expected behavior from what you verified. Flag missing code, undecided values and untested states. Leave the project files unchanged.",
+    "sample": "## Story card\nKeep the headline in the HTML heading in Story.astro. Use CardMedia.astro for the cover. At 375 and 1280 pixels wide, the longest title should fit without sideways scrolling.",
+    "followups": [
+      {
+        "label": "Find the style in use",
+        "prompt": "Trace one visible style back to its name in the code. Does the final page override it? Distinguish the value you can read in a file from what you verified in the browser."
+      },
+      {
+        "label": "Try difficult content",
+        "prompt": "Suggest the shortest and longest realistic content for this component. Predict what could break, then tell me how to reproduce the problem and what a fix should preserve."
+      },
+      {
+        "label": "Check keyboard use",
+        "prompt": "Which parts of this component can people reach or operate with a keyboard? List the expected order, visible focus and action for each one. Mark anything you couldn’t verify."
+      }
+    ]
+  },
+  "brief": {
+    "title": "Brief an agent for one review",
+    "output": "design-brief.md",
+    "fields": [
+      {
+        "label": "Work to review",
+        "hint": "Which draft, screen or picture? What may the agent change?",
+        "example": "Review the Stillwater motion story card. Leave the files alone."
+      },
+      {
+        "label": "Brand rule and source",
+        "hint": "Guide page and the identity or credit to check",
+        "example": "Brand Guidelines p. 8. Check the screenshot credit to Hunter and the cover credit to Pictor."
+      },
+      {
+        "label": "Art direction and source",
+        "hint": "Guide page and a detail the picture must show",
+        "example": "Art Bible p. 9. Keep the raised boot visible in the wide and square pictures."
+      },
+      {
+        "label": "Component rule and source",
+        "hint": "Guide page and the behavior to verify",
+        "example": "Design System p. 9. The title should be text in the page’s HTML."
+      },
+      {
+        "label": "Evidence to supply",
+        "hint": "Which files, screenshots or code can the reviewer inspect?",
+        "example": "Wide and square covers, the picture credits and Story.astro."
+      }
+    ],
+    "guided": "Help me write a brief for an agent reviewing one piece of work. Read my notes, then ask one question at a time and wait for each reply. Establish the scope, one relevant rule from each design guide and what evidence the reviewer can inspect. Skip known details and move on from blank answers. Draft the brief in direct instructions to the reviewer. Flag missing material. Leave the review itself for the next agent.",
+    "custom": "Write a short brief for the agent who will review this work. Use my supplied scope, rules and references. Pair each rule with the evidence the reviewer should inspect and the result to look for. Name any missing guide or evidence and ask the reviewer to leave that verdict open. Respect the limits on edits. Draft the instructions only.",
+    "sample": "## Check the turn\nUse Art Bible p. 9. Find the raised boot in the wide cover, then check the square on its own. If either picture is missing, name the version you need before judging the crop.",
+    "followups": [
+      {
+        "label": "Check the handoff",
+        "prompt": "Read this as a reviewer with no prior context. Which instruction needs a file, a page number or a decision before you can follow it? Ask for the most useful missing item first."
+      },
+      {
+        "label": "Run the review",
+        "prompt": "Now review the material I supplied against this brief. Leave the work untouched. For each rule, report pass, fail or unknown with evidence. Suggest the smallest fix for a failure."
+      },
+      {
+        "label": "Check a revision",
+        "prompt": "Compare the revised work with the earlier review. Revisit the failed and unknown items. For each one, say what changed and which evidence is still missing."
+      }
+    ]
+  },
+  "skill": {
+    "title": "Write a reusable design skill",
+    "output": "SKILL.md",
+    "fields": [
+      {
+        "label": "Skill folder name",
+        "hint": "A short name like review-story-card",
+        "example": "review-story-card"
+      },
+      {
+        "label": "When to use it",
+        "hint": "A repeat task and a request that should skip it",
+        "example": "Review an R7 Orbit story card before edits. Skip the full review for a spelling correction."
+      },
+      {
+        "label": "Guide files and rules",
+        "hint": "Paths from the skill folder and what each guide decides",
+        "example": "references/brand.md for credits, references/art.md for the crop, references/system.md for the title in HTML."
+      },
+      {
+        "label": "Where to stop",
+        "hint": "Missing material, conflicting rules or changes needing approval",
+        "example": "If a guide is missing, name it and stop. If rules conflict, quote both and ask. Leave files unchanged."
+      },
+      {
+        "label": "Review format",
+        "hint": "What evidence and next action should appear in each finding?",
+        "example": "Pass, fail or unknown for each rule. Cite the guide and the evidence. Give the smallest fix or ask for the missing material."
+      }
+    ],
+    "guided": "Help me write a reusable Agent Skills file for design reviews. Read my notes and ask one question at a time. Wait for my reply before continuing. Confirm the folder name, when to use the skill, guide paths from the skill folder, stopping rules and report format. Skip known details. Move past blank answers, then flag anything required before the skill can run. Draft SKILL.md with a YAML header between lines of three dashes. Match the name field to the folder. In the description field, explain what to do and when. Link each guide relative to the skill folder. Follow with Markdown instructions. Leave existing files alone.",
+    "custom": "Draft SKILL.md from the details I supply. Use a YAML header between lines of three dashes with name and description fields. Match the name to the skill folder. Explain when to use the skill in the description. Write the review steps in Markdown. Link each guide relative to the skill folder. State what to do if a file is missing or rules conflict. Preserve the limits on edits and the requested report format. Flag missing or invalid inputs before treating this as ready to use. Never invent a path or claim a test ran.",
+    "sample": "---\nname: review-story-card\ndescription: Review an R7 Orbit story card before edits.\n---\n\nRead [Brand guidelines](references/brand.md) for credits. If the guide is missing, stop and name it.",
+    "followups": [
+      {
+        "label": "Check the links",
+        "prompt": "Read the skill and check each guide link from the folder containing SKILL.md. List the paths you could open and those that still need checking. Leave all files alone."
+      },
+      {
+        "label": "Test when to use it",
+        "prompt": "Write two sample requests, one that should use the skill and one that should skip it. Point to the wording in the description that tells them apart."
+      },
+      {
+        "label": "Try missing evidence",
+        "prompt": "Walk through the skill using a case where one piece of evidence is missing. Show which verdict you can still reach and where you need to stop. Label this a practice run."
+      }
+    ]
+  }
+}

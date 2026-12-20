@@ -1,0 +1,92 @@
+---
+import SaveGuide from './SaveGuide.astro';
+import { cardExample } from '../../lib/card-playground';
+import '../../styles/card-playground.css';
+
+const initial = cardExample({ wrap: true, frame: 'ink' });
+---
+
+<section class="card-lab" data-card-playground aria-label="File card playground" data-pagefind-ignore>
+  <div class="lab-heading">
+    <div>
+      <div class="op-label">Live example</div>
+      <div class="lab-title">File cards</div>
+    </div>
+    <button type="button" class="lab-reset" data-lab-reset hidden>
+      Reset
+    </button>
+  </div>
+  <div class="lab-pane">
+    <div class="lab-proof">
+      <div class="lab-stage">
+        <div class="op-label">Preview</div>
+        {initial.names.map((name) => (
+          <div class="file">{name}</div>
+        ))}
+        <div class="file" hidden></div>
+      </div>
+      <div class="lab-status" role="status" aria-atomic="true" data-lab-status>
+        With wrapping on, both filenames fit inside their borders.
+      </div>
+    </div>
+    <div class="lab-controls" hidden>
+      <label>
+        <input type="checkbox" data-lab-wrap /> Wrap long names
+      </label>
+      <div>
+        <div class="op-label">Border color</div>
+        <div class="lab-colors" role="group" aria-label="Border color">
+          <button type="button" data-frame="ink" aria-pressed="true">
+            Ink
+          </button>
+          <button type="button" data-frame="cobalt" aria-pressed="false">
+            Cobalt
+          </button>
+        </div>
+      </div>
+      <label>
+        <input type="checkbox" data-lab-add /> Add a third card
+      </label>
+      <label hidden class="lab-name">
+        Third filename
+        <input
+          class="op-field"
+          type="text"
+          data-lab-name
+          autocomplete="off"
+          maxlength="120"
+          placeholder="square.webp"
+          value="square.webp"
+        />
+      </label>
+    </div>
+  </div>
+  <div data-lab-static class="lab-static">
+    This is the finished example. Enable JavaScript to change the cards here.
+  </div>
+  <SaveGuide />
+  <details class="lab-code">
+    <summary>View CSS</summary>
+    <div class="lab-source" data-lab-css>
+      {initial.css}
+    </div>
+  </details>
+  <div class="lab-outputs">
+    <button type="button" class="op-btn" data-lab-send hidden>
+      Use in prompt builder ↓
+    </button>
+    <div class="lab-links">
+      <span class="op-label">Download</span>
+      <a download="cards.html" href={'data:text/html;charset=utf-8,' + encodeURIComponent(initial.html)}>
+        cards.html
+      </a>
+      <a download="design-system.md" href={'data:text/markdown;charset=utf-8,' + encodeURIComponent(initial.guide)}>
+        design-system.md
+      </a>
+    </div>
+  </div>
+</section>
+<script>
+  import { mountCardLabs } from '../../scripts/card-playground';
+  mountCardLabs();
+</script>

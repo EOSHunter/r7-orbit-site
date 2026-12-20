@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>File cards</title>
+<style>
+  :root {
+    --paper: #F4EEDB;
+    --ink: #14191A;
+    --cobalt: #214ADB;
+    --frame: var(--ink);
+    --label: var(--ink);
+    --gap: 1rem;
+  }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font: 1rem/1.5 system-ui;
+    margin: var(--gap);
+  }
+  .file {
+    max-width: 14rem;
+    overflow-wrap: anywhere;
+    border: 2px solid var(--frame);
+    color: var(--label);
+    padding: var(--gap);
+    margin-block: var(--gap);
+  }
+</style>
+<h1>Files to review</h1>
+<p class="file">cover.webp</p>
+<p class="file">basketball_backboard_with_the_original_floor_markings.webp</p>
+</html>

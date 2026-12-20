@@ -14,4 +14,8 @@ const article = proof ? { ...post, data: {
   coverMotion: undefined,
 } } : post;
 ---
-<ArticlePage {...Astro.props} post={article} />
+<ArticlePage
+  {...Astro.props}
+  post={article}
+  studioCaption={proof?.credit.startsWith('Game screenshots by ') ? proof.credit : undefined}
+/>

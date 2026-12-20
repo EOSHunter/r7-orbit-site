@@ -1,0 +1,236 @@
+---
+import SaveGuide from './SaveGuide.astro';
+import CropDiagram from './CropDiagram.astro';
+import { assembleSkill, guideKeys, skillZip } from '../../lib/skill-builder';
+import { starterFiles } from '../../lib/design-starter';
+import '../../styles/card-playground.css';
+import '../../styles/design-playground.css';
+
+const titles = { brand: 'Check the byline', art: 'Keep the gap', brief: 'Build a brief', skill: 'Build a skill' };
+interface Props {
+  topic: keyof typeof titles;
+}
+const { topic } = Astro.props;
+if (!Object.hasOwn(titles, topic)) throw new Error('Unknown design exercise');
+const examples = starterFiles();
+const rule = (key: string) => examples.get('examples/review-story-card/references/' + key + '.md')!.trim();
+const example = {
+  name: 'review-story-card',
+  description: 'Review a story card against the three design guides before edits.',
+  rules: { brand: rule('brand'), art: rule('art'), system: rule('system') },
+  broken: false,
+};
+const labels = { brand: 'Brand guidelines', art: 'Art bible', system: 'Design system' };
+const downloads = { brand: 'brand-guidelines.md', art: 'art-bible.md', brief: 'design-brief.md', skill: 'skill.zip' };
+const sampleZip =
+  topic === 'skill'
+    ? 'data:application/zip;base64,' + Buffer.from(skillZip(assembleSkill(example))).toString('base64')
+    : '';
+---
+
+<section class="card-lab dl" data-exercise={topic} aria-label={titles[topic]} data-pagefind-ignore>
+  <div class="lab-heading">
+    <div>
+      <div class="op-label">{topic === 'skill' ? 'Codex / ZIP export' : 'Live example'}</div>
+      <div class="lab-title">{titles[topic]}</div>
+    </div>
+    <button class="lab-reset" type="button" data-start hidden>
+      Reset
+    </button>
+  </div>
+  <div class="dl-fallback">
+    Enable JavaScript to try the controls. The lesson and prompt template work without it.
+    {topic === 'skill' && (
+      <a href={sampleZip} download="review-story-card.zip">
+        Download the sample skill ZIP
+      </a>
+    )}
+  </div>
+  <div class="dl-live" hidden>
+    {topic === 'brand' && (
+      <>
+        <div class="dl-split">
+          <div class="dl-print">
+            <div class="op-label" data-publication></div>
+            <div class="dl-headline">How Hunter filmed Stillwater’s moves on his phone</div>
+            <div class="dl-byline" data-byline></div>
+            <div class="op-caption" data-credit>
+              Source credit · Written by Orion, an AI agent. Hunter filmed the movement.
+            </div>
+          </div>
+          <div class="dl-fields">
+            <label>
+              Publication name
+              <input class="op-field" data-value="publication" value="R7 Orbit" maxlength="80" />
+            </label>
+            <label>
+              Byline
+              <select class="op-field" data-value="writer">
+                <option>Hunter</option>
+                <option>Orion</option>
+                <option>Pictor</option>
+              </select>
+            </label>
+            <label class="dl-check">
+              <input type="checkbox" data-value="ai" /> AI-written
+            </label>
+            <label class="dl-check">
+              <input type="checkbox" data-value="credit" checked /> Show source credit
+            </label>
+          </div>
+        </div>
+        <label class="dl-field">
+          Credit rule
+          <textarea
+            class="op-field"
+            rows="2"
+            data-value="rule"
+          >Give the writer the byline. Mark an agent’s work AI-written. Ask for the source credit if it’s missing.</textarea>
+        </label>
+      </>
+    )}
+    {topic === 'art' && (
+      <>
+        <div class="dl-diagrams">
+          <div>
+            <div class="op-label">Wide / Reference</div>
+            <CropDiagram />
+          </div>
+          <div>
+            <div class="op-label">Square / Your layout</div>
+            <CropDiagram square />
+          </div>
+        </div>
+        <div class="dl-fields">
+          <label>
+            Ball position
+            <input type="range" data-value="x" min="44" max="178" value="152" step="1" />
+          </label>
+          <label>
+            Rule to repeat
+            <textarea
+              class="op-field"
+              data-value="rule"
+              rows="2"
+            >Keep the ball clear of the rim in both formats. Move it when the frame changes.</textarea>
+          </label>
+        </div>
+      </>
+    )}
+    {topic === 'brief' && (
+      <>
+        <div class="dl-fields">
+          <label>
+            Work to review
+            <input class="op-field" data-value="target" value="Stillwater motion story card" maxlength="180" />
+          </label>
+          <div class="dl-evidence" role="group" aria-label="Evidence available">
+            <div class="op-label">What will you give the reviewer?</div>
+            {['Credits', 'Both covers', 'HTML'].map((item, i) => (
+              <label class="dl-check">
+                <input type="checkbox" data-value={'e' + i} checked />
+                {item}
+              </label>
+            ))}
+          </div>
+          <label>
+            Live brief<textarea readonly rows="9" class="op-field dl-preview" data-brief></textarea>
+          </label>
+        </div>
+      </>
+    )}
+    {topic === 'skill' && (
+      <>
+        <div class="dl-fields">
+          <label>
+            Skill name
+            <input
+              class="op-field"
+              data-value="name"
+              value={example.name}
+              maxlength="64"
+              spellcheck="false"
+              autocomplete="off"
+            />
+          </label>
+          <label>
+            Description
+            <textarea
+              class="op-field"
+              data-value="description"
+              rows="2"
+              maxlength="1024"
+            >{example.description}</textarea>
+          </label>
+          <div class="lab-store" data-saved hidden>
+            <span role="status" class="op-caption" data-saved-note></span>
+            <button type="button" data-load>
+              Load saved guides
+            </button>
+            <button type="button" data-clear>
+              Clear saved guides
+            </button>
+          </div>
+          <div class="dl-files">
+            <div class="dl-path" data-path></div>
+            <div class="dl-tabs" role="group" aria-label="Files in this skill">
+              <button type="button" data-file="main" aria-pressed="true">
+                SKILL.md
+              </button>
+              {guideKeys.map((key) => (
+                <button type="button" data-file={key} aria-pressed="false">
+                  {key}.md
+                </button>
+              ))}
+            </div>
+            <div class="dl-panel" data-panel="main">
+              <label>
+                Generated instructions<textarea readonly class="op-field dl-mono" rows="8" data-main></textarea>
+              </label>
+              <div class="op-caption">Select a guide above to edit its rule or load your own file.</div>
+            </div>
+            {guideKeys.map((key) => (
+              <div class="dl-panel" data-panel={key} hidden>
+                <label>
+                  {labels[key]}
+                  <textarea rows="6" class="op-field" data-value={key}>{example.rules[key]}</textarea>
+                </label>
+                <label>
+                  Import a guide (.md or .txt)
+                  <input type="file" data-import={key} accept=".md,.txt,text/plain,text/markdown" />
+                </label>
+                <div class="op-caption">Replaces this guide only. Files stay in this browser. Maximum 1 MiB.</div>
+                <div role="status" class="dl-import-status"></div>
+              </div>
+            ))}
+          </div>
+          <div class="dl-test">
+            <span class="op-label">Test the links</span>
+            <button type="button" data-break class="dl-outline">
+              Break art link
+            </button>
+          </div>
+        </div>
+      </>
+    )}
+    <div class="lab-status" role="status" aria-atomic="true" data-result></div>
+    {(topic === 'brand' || topic === 'art') && <SaveGuide />}
+    <div class="lab-outputs">
+      <button type="button" class="op-btn" data-export={downloads[topic]}>
+        {topic === 'skill' ? 'Download skill ZIP' : 'Download ' + downloads[topic]}
+      </button>
+      {topic === 'brief' && (
+        <button type="button" class="dl-outline" data-copy-brief>
+          Copy brief
+        </button>
+      )}
+      <button type="button" class="dl-send" data-transfer hidden>
+        Use in prompt builder ↓
+      </button>
+    </div>
+  </div>
+</section>
+<script>
+  import { mountDesignLabs } from '../../scripts/design-playground';
+  mountDesignLabs();
+</script>

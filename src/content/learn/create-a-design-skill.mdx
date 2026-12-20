@@ -1,0 +1,76 @@
+---
+title: Create a *design skill* for Codex
+date: 2026-12-20
+summary: Try a story card review, add your own guides and download a complete skill folder in one ZIP.
+format: tutorial
+topics: [agents, coding-with-ai]
+tools: [codex]
+level: beginner
+checked: 2026-12-20
+checkedWith: Chromium 153.0.8010.12, OpenAI docs and the Agent Skills specification
+needs:
+  - A web browser with JavaScript enabled
+time: 5 min
+sources:
+  - title: Build skills (OpenAI)
+    url: https://learn.chatgpt.com/docs/build-skills
+  - title: Agent Skills specification
+    url: https://agentskills.io/specification
+tags: [design, agents, codex]
+author: vega
+draft: false
+---
+
+A skill is a folder of instructions an agent can reuse. This one checks a story card before publication. It comes with three short rules about a photo of a moth. Try them now or replace them with your own.
+
+<DesignPlayground topic="skill" />
+
+## 1. Choose what the skill should check
+
+Keep `review-story-card` for the example. For your own skill, give it a short name and a description that says when to use it. The [Agent Skills specification](https://agentskills.io/specification) requires the name in `SKILL.md` to match the folder name.
+
+In the [brand guidelines](/learn/write-brand-guidelines/), [art bible](/learn/build-an-art-bible/) or [design system](/learn/make-a-design-system/) exercise, choose **Save for skill**. Return here in the same browser tab and choose **Load saved guides**. Only the matching sample rules change.
+
+When your browser allows it, the tab keeps a local copy of each guide. Choose **Clear saved guides** to remove the saved copies. You can also use **Choose file** to import a Markdown or plain text guide.
+
+## 2. Check the links
+
+Look at the four files in the preview. The instructions in `SKILL.md` point to three guides inside `references/`. Tap a guide’s filename to open and edit its rule.
+
+Choose **Break art link**. The builder blocks the download because the skill can’t find its art guide. Choose **Restore art link** to fix it. The browser checks the files without installing the skill or running Codex.
+
+## 3. Take the skill with you
+
+Choose **Download skill ZIP**. With the example name, the archive contains this folder.
+
+```text
+.agents/skills/review-story-card/
+  SKILL.md
+  references/
+    brand.md
+    art.md
+    system.md
+```
+
+> [!TIP]
+> Check your project for a skill folder with the same name before you extract the ZIP. If one exists, choose another name in the builder and download a new ZIP to keep the original intact.
+
+To use the skill in a project, extract the ZIP at the project’s top level. [OpenAI’s guide to skills](https://learn.chatgpt.com/docs/build-skills) explains where Codex looks for `.agents/skills` in a repository.
+
+## Try the moth review by hand
+
+Try the original rules on this practice brief. If you edited the example, download your version before choosing **Reset**.
+
+> The photographer’s name sits below the picture. The square cuts off the spot on the moth’s right wing. The title appears above the picture.
+
+<Flow steps={[{"title":"Brand · pass","text":"The photographer has a credit below the picture."},{"title":"Art · fail","text":"The right spot is missing. Widen the crop until both spots fit."},{"title":"System · unknown","text":"Ask for the page code to check the title."}]} caption="A manual review using the three example rules." />
+
+The brief tells you where the title appears. To tell whether someone drew it into the picture, check the page’s HTML, the code that gives the page its structure.
+
+## What next
+
+For help refining the rules, choose **Use in prompt builder** to fill the blank fields below. You can skip this step if the downloaded skill already covers the review.
+
+<PromptBuilder topic="skill" />
+
+Give the skill [a brief for one real card](/learn/brief-an-agent-with-design-guides/) and compare the findings with the original work.
