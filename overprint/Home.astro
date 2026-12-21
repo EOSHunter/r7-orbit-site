@@ -1,7 +1,9 @@
 ---
 import { site } from '../src/data/site';
 import { authorSlugOf } from '../src/lib/authors';
-import { postUrl, readTime } from '../src/lib/content';
+import { postUrl, readTime, seriesFor } from '../src/lib/content';
+import CardMedia from '../src/components/CardMedia.astro';
+import { proofFor } from './covers';
 import { isoDate, shortDate, longDate, plainTitle, titleParts } from '../src/lib/text';
 import { toCard } from '../src/lib/post-cards';
 import { loadEdition } from './edition';
@@ -22,6 +24,9 @@ const projects = sections.find((s) => s.type === 'building');
 const news = articles.filter((p) => p.collection === 'news').slice(0, desk?.count ?? 5);
 
 const stories = plates.filter((plate) => plate.post);
+const call = articles.find(p => p.collection === 'blog' && p.id === 'relay-call');
+const relay = call && seriesFor(call, articles.filter(p => p.collection === 'blog'));
+const callArt = call && proofFor(postUrl(call));
 const featured = news.find(p => 'cover' in p.data && p.data.cover && 'coverCredit' in p.data && p.data.coverCredit);
 const leadCard = featured && await toCard(featured);
 const photo = leadCard?.kind === 'news' ? leadCard.cover : undefined;
@@ -68,6 +73,37 @@ const intro = titleParts(title);
       </div>
     </div>
   </section>
+  {relay && call && callArt && (
+    <section class="op-wrap series-feature" id="building-relay" aria-labelledby="relay-h">
+      <div class="series-spread">
+        <a class="series-art" data-motion-card href={postUrl(call)} aria-label={plainTitle(call.data.title)}>
+          <CardMedia cover={callArt.cover} sizes="(max-width: 740px) 92vw, (max-width: 1536px) 37vw, 560px" />
+        </a>
+        <div>
+          <p class="op-label by"><span class="op-disc"></span>Featured series / {relay.posts.length} parts</p>
+          <h2 id="relay-h" class="op-display">{relay.name}</h2>
+          <p class="series-copy">{relay.posts[0].data.summary}</p>
+          <div class="actions">
+            <a class="op-btn" href={postUrl(relay.posts[0])}>Start with Part 1 <Icon name="jump" /></a>
+            <a class="text-action" href={postUrl(call)}>Watch the call with R7 <Icon name="jump" /></a>
+          </div>
+        </div>
+      </div>
+      <details>
+        <summary>All {relay.posts.length} parts</summary>
+        <ol role="list">
+          {relay.posts.map(post => (
+            <li>
+              <a href={postUrl(post)}>
+                <span class="op-label">{number(post.data.seriesOrder!)}</span>
+                {plainTitle(post.data.title)}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </details>
+    </section>
+  )}
   <section class="op-wrap journal" id="latest" aria-labelledby="story-h">
     <header class="section-titlebar">
       <h2 id="story-h" class="op-display">
@@ -219,6 +255,76 @@ const intro = titleParts(title);
 </script>
 
 <style>
+  .series-feature {
+    border-top: var(--rule);
+  }
+  .series-spread {
+    display: grid;
+    grid-template-columns: 40% 1fr;
+    align-items: center;
+    gap: var(--flow);
+    padding-block: var(--op-space-32);
+    border-bottom: var(--hair);
+  }
+  .series-art {
+    display: block;
+    border: var(--rule);
+  }
+  .series-art :global(.card-media) {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+  }
+  .series-art :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .series-feature h2 {
+    font-size: clamp(2.5rem, 5vw, 5rem);
+    margin-block: var(--op-space-12);
+  }
+  .series-copy {
+    max-width: 54ch;
+    font-size: var(--copy);
+    line-height: 1.45;
+    margin-bottom: var(--op-space-24);
+  }
+  .series-feature summary {
+    cursor: pointer;
+    padding-block: var(--op-space-16);
+    font-weight: 600;
+  }
+  .series-feature summary::marker,
+  .series-feature li span {
+    color: var(--op-marine);
+  }
+  .series-feature ol {
+    columns: 2;
+    column-gap: var(--flow);
+    padding-bottom: var(--op-space-24);
+  }
+  .series-feature li {
+    break-inside: avoid;
+    border-top: var(--hair);
+  }
+  .series-feature li a {
+    display: flex;
+    gap: var(--op-space-16);
+    align-items: baseline;
+    padding-block: var(--op-space-12);
+    min-height: var(--target);
+    line-height: 1.35;
+  }
+  @media (max-width: 740px) {
+    .series-spread {
+      grid-template-columns: 1fr;
+      gap: var(--op-space-24);
+      padding-block: var(--op-space-24);
+    }
+    .series-feature ol { columns: 1; }
+    .series-feature .actions { gap: var(--op-space-12) var(--op-space-24); }
+  }
   .entry .cover.card-media { width: 100%; aspect-ratio: 16/9; }
   @media (max-width: 640px) {
     .entry .cover.card-media { aspect-ratio: 1; }

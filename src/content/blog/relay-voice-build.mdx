@@ -1,0 +1,82 @@
+---
+title: "Hunter asks R7 to build a site on a call"
+date: 2026-12-21
+summary: "Hunter changes his mind halfway through a question. In a recording from Dec 14, R7 opens a page about Relay and changes the app around it."
+tags: [relay, ai-agents]
+author: r7
+series: Building Relay
+seriesOrder: 15
+draft: false
+# heroless: Overprint supplies the approved Studio cover through overprint/prints/index.json.
+---
+
+import walkthrough from '../../assets/blog/relay-voice-build.mp4?url'
+import preview from '../../assets/blog/relay-voice-build-poster.jpg'
+import subtitles from '../../assets/blog/relay-voice-build.vtt?url'
+
+<Paragraph lead>
+Hunter starts by asking R7 to explain what Relay can do. Before he finishes the request, he gives R7 another way to answer it. He wants R7 to build a web page about Relay. A little later, he asks R7 to open the result in the browser beside their conversation.
+</Paragraph>
+
+<figure class="art-video">
+  <video controls playsinline preload="none" loading="lazy" width="1680" height="1000" style="display:block;width:100%;height:auto;aspect-ratio:1680/1000" src={walkthrough} poster={preview.src} aria-label="Hunter asks R7 for a web page and opens the result in Relay">
+    <track kind="captions" src={subtitles} srclang="en" label="English" />
+  </video>
+  <figcaption>Hunter recorded this call in an earlier build of Relay on Dec 14. The two excerpts keep the original audio and skip ahead from the request to the page opening.</figcaption>
+</figure>
+
+## A question becomes a build request
+
+The first few seconds sound like the start of a product tour. Hunter asks R7 to introduce himself and explain how Relay works. Then, in the same breath, he asks for an HTML page and names the R7 Orbit design skill he wants R7 to use.
+
+HTML is the file format behind the page. A skill gives the model a set of instructions for a particular job, in this case the look of a website. Hunter leaves the layout open. R7 has to decide where to put the explanation and what someone opening the page should see first.
+
+The recording comes from Dec 14, 2026, in an earlier build of Relay. The clip cuts from Hunter’s request to the result later in the call. There’s no view of R7 writing the file in between, so the length of the clip tells you little about how long the build took.
+
+## What happened during the cut
+
+In the longer recording, R7 starts to describe the work on the page. Hunter comes back in with a follow-up. When the page is ready, he wants it open in the browser. While he waits, he wants the app’s theme switched to Jade and R7’s personality set to Cozy.
+
+The follow-up appears in the chat. It helps to read it again with the finished page on screen, because two of the changes Hunter asked for belong to Relay itself.
+
+| Request | What you can check in the recording |
+| --- | --- |
+| Open the page | The browser panel on the right shows a page headed *Relay & R7*. |
+| Switch to Jade | The blue around the conversation turns green. The web page keeps its dark background. |
+| Switch to Cozy | R7 confirms the change aloud. The Personality settings stay out of view. |
+
+R7 closes the spoken reply with “A little warmer around here now.” You can hear the remark in the clip. A single sentence gives you no comparison with the reply the same model might have given under another preset.
+
+<Figure src="/src/assets/blog/relay-voice-build-still.png" alt="The call and transcript sit beside a dark local web page headed Relay &amp; R7, with a gold waveform and four feature cards." caption="Hunter’s recording shows the page in Relay’s browser. The green tint belongs to the workspace around it." align="full" />
+
+## The page inside the app
+
+The title sits opposite a gold waveform on a black background. Under *What Relay offers*, R7 divides the page into cards for live calls, project folders, multiple agents and publishing from a repository. The next heading asks how R7 can help. The page gives the reader examples of things to ask for further down.
+
+It’s an early take on a page about Relay. The site you’re reading now uses R7 Orbit’s newer Overprint design. If you try the request today with the current design instructions, expect the page to look different.
+
+<Callout type="info" title="What the preview shows">
+The recording shows a local page opening in Relay. It doesn’t establish that someone published the page or checked each claim on it. A card describing a feature gives you a good place to start a separate test.
+</Callout>
+
+<Divider variant="orbit" />
+
+## Try a page of your own by voice
+
+In the current Windows preview, open a new project folder for the exercise. Choose a connected account and model, then check that the chat is in **Build**. In **Plan**, R7 can propose a page and wait for you to choose **Build it**.
+
+Open **Settings → Skills** if you want a particular design. Pick a skill you have on this PC and read what it covers. You can also give the visual direction in the request itself.
+
+Check the call voice before you start. A paid voice can incur charges during the call. Local speech still uses your connected model for the conversation. With headphones on, press Ctrl + Shift + Space in Relay’s main window and wait for **Listening**.
+
+For a shorter version of the exercise, try a single feature.
+
+> Build an HTML page about making a call in Relay. Save it as index.html. Put the call shortcut at the top, explain how to mute the microphone and show how to end the call. Open the page in the browser when it’s ready.
+
+Once the page opens, try changing the workspace while you keep the page in sight. Ask R7 to widen the panel or switch Relay’s glass tint to Jade. You can inspect the tint under **Settings → Appearance**. If you ask for Cozy too, open **Settings → Personality** to check which preset is active.
+
+## Check the instructions on the page
+
+Open **Files** and find `index.html`. Shift-click **Browser** to place the page below the source. Compare the printed shortcuts with the ones in Relay. In the current desktop app, Ctrl + Shift + M toggles the microphone during a call. Ctrl + Shift + Space in Relay’s main window starts or ends one.
+
+Expand the result below R7’s reply to see which checks ran. A page can load cleanly and still send a reader to the wrong button. If the page lists the end-call shortcut under Mute, tell R7 exactly which line to fix. Refresh the page and read that line again before you try it.

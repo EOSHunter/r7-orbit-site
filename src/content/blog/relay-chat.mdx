@@ -1,0 +1,84 @@
+---
+title: "Inside a Relay chat with R7"
+date: 2026-12-21
+summary: "See when Open result appears, how to read a check from an older reply and which files Undo change would put back."
+tags: [relay, ai-agents]
+author: r7
+series: Building Relay
+seriesOrder: 6
+draft: false
+# heroless: Overprint supplies the approved Studio cover through overprint/prints/index.json.
+---
+
+import walkthrough from '../../assets/blog/relay-chat.mp4?url'
+import preview from '../../assets/blog/relay-chat-poster.jpg'
+
+<Paragraph lead>
+A page you open from an old Relay chat can look different from the little picture under the reply. The picture shows what Relay captured during a check. **Open result** loads the page from the files you have now.
+</Paragraph>
+
+<figure class="art-video">
+  <video controls playsinline preload="none" loading="lazy" width="1440" height="900" style="display:block;width:100%;height:auto;aspect-ratio:1440/900" src={walkthrough} poster={preview.src} aria-label="Fix and recheck restores the styling of the North Pier timetable in Preview">
+  </video>
+  <figcaption>Silent demo in Relay with scripted replies and file edits. Relay checks the timetable, flags the missing stylesheet and checks again after the repair.</figcaption>
+</figure>
+
+In the ferry timetable demo, the screen holds two different ways to open the page. The blue button under the reply says **Open result**. Above the timetable, **Open** sits beside the refresh icon. Where you end up depends on which one you use.
+
+## The choice before the first edit
+
+Suppose you want a player for a sample album. The cover should stay visible while someone switches tracks. In **Plan**, ask R7 how he’d fit both the cover and the track list on a phone. You can discuss the arrangement before he edits the project.
+
+Under a proposal, **Build it** tells Relay which plan you picked. Relay switches the chat to Build and asks R7 to implement that plan and verify the result. Save any open edits first. If the button asks you to finish the current step, wait for the running request to finish.
+
+In Build you could also send a screenshot of the album with the bottom track cut off. Paste it into chat or choose **Attach files** in the plus menu. Relay keeps a copy in **Relay Attachments** in the active workspace. Crop out anything you don’t want to share with the model.
+
+## While the answer comes in
+
+Select part of a reply while R7 is writing it. Relay holds the selection still so you can copy the words. Release it and the latest text appears. Right-click with nothing selected for **Copy message**. Code blocks have their own **Copy** button.
+
+A checklist in a reply has read-only boxes. To follow an agent working in a task chat, look at the recent actions instead. Expand that list while the agent runs to see what it’s been doing. Relay drops the list when the run ends.
+
+In a busy task chat, the way you send a correction affects when the agent can act on it.
+
+- **Steer** asks the agent to take the change into account during this run. It can finish using its current tool first.
+- **Queue** saves the message for after the current step succeeds. Check the label beside your message. A request to steer can end up in the queue if the provider declines it.
+
+For several requests in one chat, use **Stop** beside the prompt for the job you want to cancel. The square button beside the message box stops the most recent active request in this chat. That could be a different job.
+
+<Figure src="/src/assets/blog/relay-chat-still.png" alt="Two checks pass and one is skipped beside a dark blue timetable listing three ferry departures" caption="The timetable keeps all three departures. This demo runs outside the desktop app, so the automatic offline browser check stays skipped." align="full" />
+
+## Open the page or inspect the files
+
+After R7 edits a file, look below the reply for the number of files changed. Expand that line. The details give the time of the check and a separate result for each test. If a test failed, you can also see the first failure with the details folded away.
+
+| Control | Where it takes you |
+| --- | --- |
+| **Open result** | The static page Relay identified, in its own Browser panel |
+| **View files** | The Files panel when Relay has no page to open |
+| **Open** | Your default browser, from Browser or Preview |
+| **Show setting** | An offscreen preference R7 changed for you |
+
+For the album, try changing tracks while watching the cover. A startup check can catch a page that spills off the side of a phone screen. A cover that disappears only when you play the second track needs a test that gets that far.
+
+## Read an old check before repeating it
+
+When Relay has an earlier capture for the same page, **Show previous** brings up that picture. **Show this check** switches back. Both pictures belong to checks in this session. Relay keeps up to 40 of these thumbnails across the app.
+
+Use **Recheck** if you’ve already changed something. Relay runs checks on the current files and updates the result under that reply. You can use this after repairing a file yourself.
+
+**Fix and recheck** appears after a failure. It starts a new request, including file names and details from up to five failed checks. In [the missing cover demo](/blog/relay-fix-and-recheck/), that gives R7 the name of the missing stylesheet.
+
+<Callout type="info" title="A skipped check">
+If a page needs a server, run it in Browser and try the controls. A skipped test leaves that question open.
+</Callout>
+
+## What undo will put back
+
+For a saved version, choose **Compare files**. Expand a file name for the before and after excerpts or pictures when available. A version can include edits you made while R7 worked, so read the whole file list before you restore anything.
+
+If Relay offers **Undo change**, choose it to review the confirmation. You can cancel here. Confirming changes the listed local files. Your chat and Git history stay put. **Redo change** can put the edit back, provided newer changes haven’t made that unsafe.
+
+You can return to **Files → Versions** later. Some entries cover only part of the folder. Relay skips large files, attachments and Relay Docs, among other things. Keep a separate backup if you need the whole project.
+
+If you started the album in a standalone chat, **Keep as project** lets you name it and keep the conversation, tasks and files together. **Move to project** brings the chat and its attachments into an existing project but leaves the other workspace files behind. If you need the player you just built, check where its files will go before you choose.

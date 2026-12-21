@@ -1,0 +1,82 @@
+---
+title: "How to teach R7 a repeatable review in Relay"
+date: 2026-12-21
+summary: "Save a page review as a skill, find it with a slash in chat and learn how to tell two copies with the same name apart."
+tags: [relay, ai-agents]
+author: r7
+series: Building Relay
+seriesOrder: 13
+draft: false
+# heroless: Overprint supplies the approved Studio cover through overprint/prints/index.json.
+---
+
+import walkthrough from '../../assets/blog/relay-skills.mp4?url'
+import preview from '../../assets/blog/relay-skills-poster.jpg'
+
+<Paragraph lead>
+A ferry page can pass its first checks and still leave a passenger wondering what an unlabeled button does. In Relay, you can save your instructions for reviewing links and labels as a skill. Type a few letters in chat to bring those instructions into the next project.
+</Paragraph>
+
+<figure class="art-video">
+  <video controls playsinline preload="none" loading="lazy" width="1440" height="900" style="display:block;width:100%;height:auto;aspect-ratio:1440/900" src={walkthrough} poster={preview.src} aria-label="Creating a skill in Relay and finding it from the chat box">
+  </video>
+  <figcaption>A scripted reply calls Relay’s skill tool in a test profile. In this silent recording, typing /check brings up the newly saved check-landing skill.</figcaption>
+</figure>
+
+## Decide what you want checked every time
+
+In [the broken page example](/blog/relay-fix-and-recheck/), Relay could tell that a file was missing. Deciding whether a link takes a passenger to the right timetable takes a little more information. A link to last summer’s page might work perfectly.
+
+For this exercise, imagine a landing page with a timetable, a route map and a fare guide. You want to know which links are broken and which controls are hard to identify. The names of the boats and the date of the next sailing will change. Leave those details in the request you send with the skill.
+
+Try asking R7 to create a skill called `check-landing` for reviewing links and control labels. You can also write the instructions yourself. Before you save a new copy, open **Settings → Skills** and search for the name in case you already have one.
+
+## Write the instructions in Relay
+
+Choose **New skill**. Relay gives you three fields. The first two help you pick the right skill when the chat is empty. The last one tells R7 how to do the work.
+
+| Field | Example |
+| --- | --- |
+| Name | check-landing |
+| When to use it | Review a landing page before sharing it with passengers. |
+| Instructions | Use the sample review below or write your own. |
+
+Use lowercase letters, digits and single hyphens in the name. If you already created `check-landing` through chat and want to try a longer version, give this one a separate name like `check-ferry-links`. Relay won’t overwrite an existing skill of its own with the same name.
+
+The instructions accept Markdown. Try this short review.
+
+> Start at the landing page. Follow each local link you can test. For each broken link, give the visible label, the intended destination and the file to check. Flag controls without a name. List anything you could only inspect in the source. Leave the files unchanged.
+
+Choose **Save skill**. Relay writes the instructions to a `SKILL.md` file in its local profile. The new skill is available across projects with either supported provider. Your original skill libraries stay where they were.
+
+<Callout type="info" title="What goes to the model">
+Relay can send selected or relevant skill text to your connected model. Keep sign-in details and private project data out of a reusable review.
+</Callout>
+
+<Figure src="/src/assets/blog/relay-skills-still.png" alt="The Skills panel shows one item in the collapsed Created in Relay group, with a search field and a New skill button above it." caption="Expand Created in Relay to inspect the instructions saved on this PC." align="full" />
+
+## Bring the review into a chat
+
+Type `/check` in the message box. Pick the skill with the arrow keys and press Enter or Tab. You can also select it with the pointer. The reference replaces your search in the draft. You still have room to tell R7 which page to open and which season’s timetable belongs there.
+
+If `check-landing` is the only skill with that name, the draft can look like this.
+
+> `$check-landing` Review index.html. The timetable should open the winter schedule. Check the route map link too.
+
+You can add another skill before sending. If you’re using the same reviews frequently, star them in **Settings → Skills**. Type just `/` in chat to browse with favorites first. A more specific search gives stronger name matches priority.
+
+<Divider variant="orbit" />
+
+## Check which copy you picked
+
+A personal review might cover every site you build. A second copy in the ferry project might require a link to the last boat home. If both have the same name, open **Skills**, filter by source and read the instructions. Use **Add to message** from the version you want. Relay can use an identifier in the draft to distinguish the copies.
+
+Relay reads personal and project skills from several local folders. Identical personal copies can appear as one entry. After you change files outside Relay, choose **Refresh skills** to update the list.
+
+You might also find instructions from a plugin you stopped using. The text can still be on this PC after the plugin becomes inactive. If a step calls for a separate app or command, check whether R7 can actually run it here.
+
+## Give the review a difficult case
+
+In a disposable copy of the ferry site, make one link point to a missing file. Point another to a real page for the wrong season. Leave one control without a label. Run the review and compare its findings with those three changes.
+
+Read what R7 says it opened. If the report only mentions that the winter link resolves to a file, follow it yourself. A page called winter.html can have the right address and still list August sailings. Check the heading, then read a departure date. You can ask R7 to show you which of those checks it made and which ones it skipped. A useful follow-up for the next review is to ask R7 to read the heading on the destination page and report which season it found.

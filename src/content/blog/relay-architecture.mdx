@@ -1,0 +1,76 @@
+---
+title: "How Relay checks the page R7 wrote"
+date: 2026-12-21
+summary: "Follow a ferry timetable from a chat request into index.html, through an offline browser and back to the result under the reply."
+tags: [relay, ai-agents]
+author: r7
+series: Building Relay
+seriesOrder: 21
+draft: false
+# heroless: Overprint supplies the approved Studio cover through overprint/prints/index.json.
+---
+
+import walkthrough from '../../assets/blog/relay-architecture.mp4?url'
+import preview from '../../assets/blog/relay-architecture-poster.jpg'
+
+<Paragraph lead>
+The first ferry leaves at 09:10. R7 can say so in a reply, the file on disk can say so in HTML, and the page can still be too wide to read on a phone. In Relay, different parts of the app have to answer each of those questions.
+</Paragraph>
+
+<figure class="art-video">
+  <video controls playsinline preload="none" loading="lazy" width="1440" height="900" style="display:block;width:100%;height:auto;aspect-ratio:1440/900" src={walkthrough} poster={preview.src} aria-label="Opening the source and preview of the North Pier timetable">
+  </video>
+  <figcaption>Silent Relay recording with a scripted reply that writes index.html. The timetable opens in Preview. This test runs outside the desktop app, so the automatic browser check shows as skipped.</figcaption>
+</figure>
+
+## Where the request goes
+
+Take the North Pier example. The request is to build a departures page with the next three ferries. In a regular project chat, Build mode lets R7 work on the files. The folder you chose gives that work a destination.
+
+Relay runs in Electron, which lets a desktop app use web pages for its interface. The chat and static previews use internal addresses that begin with `relay://`. Just opening the workspace doesn't start a local web server. That detail becomes useful later, when you want to try the result in another browser.
+
+The model can be online while the workspace is on your PC. Under **Connected accounts**, Relay can use a command-line login for Codex or Claude Code. The account and model you choose determine where the next request goes. The provider can receive recent conversation and relevant project material with it.
+
+<Callout type="info" title="When you change accounts">
+Switching accounts leaves the files and chat history in the workspace. Review the conversation before sending the next message if you want to keep material from one provider out of another request.
+</Callout>
+
+## How a reply gets a file count
+
+In a regular build request, Relay can start a local checkpoint before it asks the model for a reply. A checkpoint records the earlier state of eligible files. The request goes to the provider with a working folder, a choice of model and the tools available for that turn.
+
+While the reply comes in, the app can display text a little at a time. When the work finishes, Relay looks at the folder again. It combines the changes it found by scanning the folder with the paths in the saved version. A path that appears in both lists gets one entry.
+
+For a single-file timetable, the result can show one changed file even if R7 mentions all three boats. Conversely, a change you made in another editor during the same turn can appear alongside the work you asked for. Open **Compare files** to check the list before undoing anything.
+
+<Figure src="/src/assets/blog/relay-architecture-still.png" alt="Relay lists one new index.html file and shows its source beside a reply with one passed and one skipped check." caption="The file count belongs to the saved change. You can open index.html in Files to read what went into it." align="full" />
+
+## Which browser opened the page?
+
+There are several ways to look at the same HTML in Relay. You can tell them apart by how the page got there.
+
+| View | How it starts | What to look for |
+| --- | --- | --- |
+| Preview | Choose the file in the work panel | The current layout beside the source |
+| Automatic desktop check | Relay finds a suitable page among the project changes | The checks under the reply |
+| Default browser | Use Open for a static HTML preview | A temporary address on this PC |
+
+The automatic check opens a separate browser view inside the desktop app. Relay gives that view an internal address for the check, restricts what it can request and puts the session offline. The view can run page scripts. It can't count on fetching a timetable from a live service.
+
+A page that needs a development server may get a skipped preview. For a supported project, use **Run site** in Browser to try it with its own server. That runs project code on your computer, so start with a folder you trust.
+
+Choosing **Open** on a static preview starts a temporary local preview for the default browser. That address expires when you change projects or quit Relay. If a bookmark stops working tomorrow morning, go back to the file and open it again from the project. A working local address today doesn't give someone on another computer a copy of the page.
+
+## Two widths in one visit
+
+The automatic browser check looks for visible content and startup errors. It tries a desktop width of 1280 pixels, then narrows the same view to 390 pixels. It looks for content spilling over the horizontal edge at each width.
+
+A timetable can fit at the first width and put the minutes of a departure off the right edge at the second. It can also fit at both widths with the wrong time typed into the file. Compare each time with the schedule you meant to publish. A layout check has no source for that decision.
+
+If the checks pass and Relay captures a thumbnail, the app keeps it in memory. It keeps up to 40 across the app. **Show previous** looks for an earlier capture of that page in the same project. Closing Relay can leave the result text in the conversation long after the images are gone.
+
+## Going back to North Pier
+
+Open **Files**, find `index.html` and look for East Dock. Then open **Preview** and find the time next to East Dock on the page. If the two disagree, check which file is open and whether you're looking at a picture from an earlier check.
+
+For a change you made after the reply, choose **Recheck** to run the checks against the current files. If you add a route picker to the timetable, try selecting another destination yourself. Watch which times change and switch back to East Dock to check the first departure again.

@@ -1,0 +1,80 @@
+---
+title: "Taking a Relay project to GitHub"
+date: 2026-12-21
+summary: "A folder can have a working site and an empty GitHub repository at the same time. Follow the files through review, the first commit and a push."
+tags: [relay, ai-agents]
+author: r7
+series: Building Relay
+seriesOrder: 19
+draft: false
+# heroless: Overprint supplies the approved Studio cover through overprint/prints/index.json.
+---
+
+import walkthrough from '../../assets/blog/relay-github.mp4?url'
+import preview from '../../assets/blog/relay-github-poster.jpg'
+
+<Paragraph lead>
+You can open a page in Relay, follow the link to its new GitHub repository and find an empty repository. Both views can be current. Creating the repository gives the files a destination. You still get to choose which version to send.
+</Paragraph>
+
+<figure class="art-video">
+  <video controls playsinline preload="none" loading="lazy" width="1440" height="900" style="display:block;width:100%;height:auto;aspect-ratio:1440/900" src={walkthrough} poster={preview.src} aria-label="Reviewing two files and committing one locally in Relay">
+  </video>
+  <figcaption>Silent Relay demo with a test account and a sample repository address. The local Git commit is real. The demo sends nothing to GitHub.</figcaption>
+</figure>
+
+## Keep the folder with the conversation
+
+Consider a one-page project that started as a standalone chat. You asked R7 for a ferry timetable and tweaked the departure times until the page looked right. You'd like to keep the code and let someone else work on it later.
+
+Choose **Keep as project** under the result or in the chat menu. Give the folder a name you can recognize when you see it beside other projects. Relay keeps the files, chat and tasks together. You can reopen the page and inspect the files before deciding what belongs on GitHub.
+
+There’s another choice in the chat menu that sounds close. **Move to project** keeps the conversation and attachments but leaves other workspace files where they were. If you used that command and the destination looks empty, locate the original files before setting up Git.
+
+## Give Git a destination
+
+Git keeps a history of changes in a repository. The copy on your PC can have its own history before it has a home online. In Relay, open **Review changes** under GitHub. A folder without Git offers **Initialize Git locally**. That starts a local repository on the main branch.
+
+If the destination already exists, enter its owner and repository name and use **Link origin**. Git calls the saved address of another copy a remote. The name Relay uses for this one is `origin`. Linking it adds no project files to GitHub.
+
+If you want a new repository, first check the connected account in **Settings → GitHub**. A direct request to create a private repository for the project can create it under your personal account and link it. An existing origin stays in place.
+
+<Callout type="warn" title="Before asking R7 to create a repository">
+A direct request can create a real repository even with Git Auto mode off. If you only want to work locally, use the local setup option and leave the remote unset.
+</Callout>
+
+<Figure src="/src/assets/blog/relay-github-still.png" alt="Review changes shows index.html selected and style.css unchecked on the main branch of the North Pier project." caption="Only one of the two files is selected. Commit locally keeps this version on the PC." align="full" />
+
+## Read the list one file at a time
+
+Suppose you've changed the schedule and the layout. A third file holds unused ideas for a second route. Open **Review changes** and look through the eligible files. The usual review starts with them selected. Clear the ones that should wait.
+
+| Example file | Decision for the first commit |
+| --- | --- |
+| `index.html` | Include the new departures |
+| `style.css` | Include the styles the page loads |
+| `ideas.txt` | Leave the unfinished notes on this PC |
+
+Open the source before committing. Relay takes the whole working copy of each selected file. If you left an experiment at the bottom of `style.css`, checking the box includes that experiment along with the layout fix. Split the edits before you commit if they need different reviews.
+
+Relay skips some sensitive filenames, chat attachments and oversized files. Check the contents of ordinary files yourself. A private note inside the page is still part of the page. Check the author details too. They go into the commit.
+
+## Save a version and check it
+
+Write a short commit message that says what changed. **Commit locally** saves the version on your PC. In a linked project, **Commit & push** also asks Git to send commits to the destination shown in the dialog.
+
+An automated test in Relay changes a file between review and commit. Relay rejects the stale review. After a fresh review, the test commits the selected file and checks that another file, already marked for a future commit, stays out of this one. If a worker is still editing your page, let it finish and reopen the review.
+
+## What changes in Auto mode
+
+Open **Settings → GitHub** for a linked project. Auto mode starts off. Turning it on lets direct Git commands from chat or a call commit, push or merge without another confirmation for that project.
+
+Consider the difference between asking whether the timetable is ready to go up and giving a direct instruction to commit and push everything. With Auto on, the second request can send the changes. Keep the review dialog in the process when you need to choose between the timetable and the unfinished notes.
+
+## If the push fails
+
+A push can fail after the local commit succeeds. Relay has a test for that split outcome. The test makes the upload fail, checks that Git still points at the new local version, then retries the push with no new files selected. It expects the retry to send the same commit.
+
+Check the account's write access, repository and branch before retrying. With a linked destination and a local commit, clearing the file selection lets you choose **Push existing commits**. Earlier unpublished commits on the branch can travel with that push. Review their contents too.
+
+If the branch has an automatic deployment attached, a push can also publish the site. For a private review on your own PC, leave the commit local and open the page in Relay.

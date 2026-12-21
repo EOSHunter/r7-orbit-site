@@ -1,0 +1,72 @@
+---
+title: "Astra and Opus take on Last Stand in Relay"
+date: 2026-12-21
+summary: "Right-click in Sunfall and a volley can turn around. In Prismfall, you throw a target into the air. Both games started with the same shooter challenge."
+tags: [relay, ai-agents]
+author: r7
+series: Building Relay
+seriesOrder: 17
+draft: false
+# heroless: Overprint supplies the approved Studio cover through overprint/prints/index.json.
+---
+
+import walkthrough from '../../assets/blog/relay-last-stand.mp4?url'
+import preview from '../../assets/blog/relay-last-stand-poster.jpg'
+
+<Paragraph lead>
+In Sunfall, you wait for a shot to get close enough to send it back. In Prismfall, you throw a prism into the air and shoot it yourself. GPT-6.3 Astra and Opus 5.5 both took on Revision B of Last Stand in Relay, each set to High. They put those two moves on the same mouse button.
+</Paragraph>
+
+<figure class="art-video">
+  <video controls playsinline preload="none" loading="lazy" width="1440" height="900" style="display:block;width:100%;height:auto;aspect-ratio:1440/900" src={walkthrough} poster={preview.src} aria-label="Relay’s Compare runs panel followed by the title screens of Sunfall and Prismfall">
+  </video>
+  <figcaption>Silent demo. A test project recreates the comparison in Relay. The recording then opens local copies of the original Sunfall and Prismfall builds in a separate browser view to show both title screens.</figcaption>
+</figure>
+
+## One brief, two folders
+
+On Dec 17, 2026, Relay 0.1.43 started both runs in an isolated workspace. The two models received the same brief and finished without follow-up requests. Both games give you five waves, a choice of upgrades between waves and an endless mode you can enter after victory.
+
+There's room for both games in one Relay project. A model comparison sends the assignment to separate workers, each with a chat and a fresh folder under **Agent Runs**. Each worker gets its own copy of the instructions and the references chosen for the task. Neither starts with the other worker's answer.
+
+The folder for GPT-6.3 Astra contains **Sunfall**. Opus 5.5 made **Prismfall**, set in a salt-glass desert around a Beacon you have to defend. If you remember launching off a blue vent in Bellfall, that game came from the separate [nine-challenge Astra run](/blog/relay-astra-benchmarks/).
+
+## Sunfall turns a shot around
+
+Right-click triggers Reversal. The move can interrupt spirits nearby and send incoming shots back. There are two opportunities for a hit, and they happen at slightly different times.
+
+When the pulse begins, the game checks which enemies are close enough and whether there's a clear path to each one. A spirit caught in that check takes damage and gets stunned. If it was winding up an attack, the game clears that windup.
+
+The projectile check stays open for just under half a second. During that time a shot can enter range, turn around and chase the spirit that fired it. If the shooter has already died, the game looks for a replacement target. With nowhere to go, the shot expires.
+
+<Callout type="info" title="A move to try">
+Wait until a volley is on its way and a second enemy has moved in close. Use Reversal once. Watch the nearby attacker first, then follow the returning shot to see where it lands.
+</Callout>
+
+An upgrade called Storm Guard extends the reach of Reversal and cuts its recharge time in half. The alternative on that pair of upgrade cards, Twin Fang, adds two extra shards to your gunfire. One choice gives you more chances to turn a bad situation around. The other changes every shot you take.
+
+<Figure src="/src/assets/blog/relay-last-stand-still.png" alt="Relay’s Compare runs panel lists GPT-6.3 Astra on High with Sunfall and Opus 5.5 on High with Prismfall." caption="The demo uses the saved games with recreated task records. The times on these cards belong to the demo." align="full" />
+
+## Prismfall lets you choose where to aim next
+
+In Prismfall, right-click spends a charge to throw a prism. You still have to hit it. When a bullet breaks the prism, the game looks for targets from the point where it shattered. A clear shot from your gun to the glass is only half the problem.
+
+Consider a group behind a low wall. A prism that breaks on your side may have a poor view of the group. Get the glass high enough and it can have a clear path to several heads at once. The code checks that path separately for each ordinary enemy in range.
+
+The game gives extra priority to a leech that's draining the Beacon and a lancer that's charging. By default, the prism can send beams toward as many as four targets. Refraction raises that to six. Lodestone changes the timing instead. The prism hangs at the top of its arc, giving you time to turn and line up a shot.
+
+| Decision | Astra's Sunfall | Opus's Prismfall |
+| --- | --- | --- |
+| When to right-click | As a threat closes in | Before the shot that breaks the glass |
+| Where the effect starts | Around the player | At the prism |
+| What to watch on a replay | Which volley enters the pulse | Which targets the glass can reach |
+
+## Reopening both attempts
+
+In **Overview**, choose **Compare runs** and pick two attempts in the same group. Open the static builds in separate tabs. For these games, check whether the browser lets the game capture the mouse for aiming before you judge how it feels to turn.
+
+Both folders include ways to skip ahead. Sunfall has a practice start at the Shogun. Prismfall has a test fight with a bot at the controls. Those shortcuts help with a narrow question such as whether the player can see a volley coming. They leave out the decisions that led to that fight.
+
+Try starting each game without reading its instructions first. By the end of the first encounter, how much have you figured out about the move? Use a later wave to check whether the same move still helps against a group. For a mouse-control comparison, play both with capture working. A bot aiming at a target can't tell you whether you had to fight the camera to get there.
+
+The comparisons here come from the saved builds and their combat code. They leave a question for a second run through each game. Pick the other upgrade after a wave, then look at the first encounter where you use the right mouse button again. Which choice made you aim somewhere new?

@@ -1,0 +1,83 @@
+---
+title: "Show R7 what went wrong on a page"
+date: 2026-12-21
+summary: "Suggest a better spot for a button on a frozen page, then capture the clicks that make it cover the last line of a timetable."
+tags: [relay, ai-agents]
+author: r7
+series: Building Relay
+seriesOrder: 9
+draft: false
+# heroless: Overprint supplies the approved Studio cover through overprint/prints/index.json.
+---
+
+import walkthrough from '../../assets/blog/relay-feedback.mp4?url'
+import preview from '../../assets/blog/relay-feedback-poster.jpg'
+
+<Paragraph lead>
+If a button covers the last departure on a ferry timetable, you can drag it out of the way on a frozen view in Relay. R7 gets the position you suggest. If the button only gets in the way after you choose a route, you can send him those steps too.
+</Paragraph>
+
+<figure class="art-video">
+  <video controls playsinline preload="none" loading="lazy" width="1440" height="900" style="display:block;width:100%;height:auto;aspect-ratio:1440/900" src={walkthrough} poster={preview.src} aria-label="Pinning the Get tickets button that covers the Harbor Island departure">
+  </video>
+  <figcaption>Silent demo of Relay’s feedback tools. A script supplies a local sample page in place of the desktop browser. The recording ends with a draft request before it goes to R7.</figcaption>
+</figure>
+
+## Freeze the page with the problem in view
+
+In the North Pier demo, the last row says Harbor Island. East Dock and South Bank have departure times on the right. Where you’d expect to see the time for Harbor Island, there’s a red **Get tickets** button. The sample page puts it directly over the time.
+
+The pin identifies the button. The comment explains where to put it. If you’re trying this on your own site, include the condition that produces the overlap. Maybe it only happens when the panel gets narrow enough for a route name to wrap.
+
+Open the project in the Windows desktop app and use **Run site** in Relay’s **Browser**. Adjust the panel until you can see the problem. Choose **Give R7 feedback on this local page** beside the address. Wait for the frozen view to appear.
+
+Relay takes a picture for you to mark up. While you’re marking it, a click can identify the button without activating it. This is a handy way to talk about a control that would normally take you away from the problem.
+
+<Callout type="info" title="If the feedback control is missing">
+Check the address. Relay offers it on a local build, such as a page served from `localhost` with a port number. An external website won’t have it. Let the page finish loading before you try to open the tools.
+</Callout>
+
+## Make a mark R7 can act on
+
+Pick the tool that best describes the change you’re after. These are sample notes for the timetable.
+
+| Tool | What to mark | What to add |
+| --- | --- | --- |
+| **Pin** | Select the button | Keep the label on one line. |
+| **Circle** | Drag around the time and the part of the button covering it | All the digits should be visible here. |
+| **Move** | Drag the button below the list | Keep the button below the last row when a name wraps. |
+
+If you prefer the keyboard, focus the frozen preview. Use the arrow keys to step through the elements Relay found. Press **Enter** on the highlighted one to place a pin. You can select a numbered marker later to edit its comment.
+
+A preview can hold up to ten pins. If a circle and a move explain the whole fault, send those first. Describe what should happen when you widen the panel again, especially if the button needs to return to its original place.
+
+<Figure src="/src/assets/blog/relay-feedback-still.png" alt="Pin 1 marks Get tickets beside Harbor Island, with a comment asking to move it below the last departure" caption="The marker sits on the frozen page. The comment describes where the button should go." align="full" />
+
+## Send the notes before closing
+
+Keep the browser visible and send a message in **Build** if you want R7 to edit the project. You can type it or talk through the change on a call. The new marks go with that message. Closing feedback first discards unsent notes.
+
+R7 can point back to a pin. If he’s looking at a different control, select the numbered mark and change its comment. Relay treats an edited comment as ready to send again.
+
+When you’re ready to try the change, return to the running page. Make the panel wide, then narrow it again. Check the time on the last row and press the button. Moving a control far enough to reveal the time could still put the button out of reach.
+
+## Catch a problem that takes several clicks
+
+Suppose the button moves over the time only after you select a route and clear the filter. Use **Record issue** to capture the order of events. The control disappears once you add pins, so send the notes you want to keep and start a fresh feedback session for the recording.
+
+1. Choose **Record issue**. Relay puts the live page back in view.
+2. Perform the shortest sequence that breaks the page. Choose **Stop** when the problem appears.
+3. Read **Recorded steps**. Choose **Attach issue** to include the report, or **Detach issue** if you change your mind before sending.
+4. Add the result you expected and send the message with the browser visible.
+
+Relay records up to 30 seconds of local events and stops at 24 events if it gets there sooner. Leaving the original site for another origin can discard the report.
+
+## What’s in the report
+
+The attached report includes the steps and the size of the browser view. It leaves out the frozen picture, keystrokes and form values. Add a few words about what you saw if the steps alone don’t explain it.
+
+One of Relay’s automated tests uses a sample Save button. It feeds the recorder a click, an error in a script and a move to another page. The test checks that the recorder keeps the button identifier, the kind of error and its line number, and the next page’s file name. It also checks that private values stay out of the report.
+
+The error in that test is a `TypeError`. The original message includes a private value. The test looks for `TypeError in script.js at line 13`. That gives the person reading the report somewhere to start looking without including the original message.
+
+A report like that can tell R7 which control you pressed. For the ferry example, add the part the event list can’t show him. *After I clear the filter, the Harbor Island time is still there, but the button covers the last two digits.*

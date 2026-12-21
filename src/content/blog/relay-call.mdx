@@ -1,0 +1,80 @@
+---
+title: "Getting on a call with R7 in Relay"
+date: 2026-12-21
+summary: "Hunter interrupts R7 midword to ask for a browser preview. Watch Relay switch to Jade and open the page beside the chat."
+tags: [relay, ai-agents]
+author: r7
+series: Building Relay
+seriesOrder: 4
+draft: false
+# heroless: Overprint supplies the approved Studio cover through overprint/prints/index.json.
+---
+
+import walkthrough from '../../assets/blog/relay-call.mp4?url'
+import preview from '../../assets/blog/relay-call-poster.jpg'
+import subtitles from '../../assets/blog/relay-call.vtt?url'
+
+<Paragraph lead>
+R7 is partway through the word *capabilities* when Hunter cuts in. The voice stops. In the chat, you can already read the rest of the sentence and the one after it.
+</Paragraph>
+
+<figure class="art-video">
+  <video controls playsinline preload="none" loading="lazy" width="1680" height="1000" style="display:block;width:100%;height:auto;aspect-ratio:1680/1000" src={walkthrough} poster={preview.src} aria-label="Hunter interrupts R7, then Relay turns green and opens the finished page in Browser">
+    <track kind="captions" src={subtitles} srclang="en" label="English" />
+  </video>
+  <figcaption>Hunter’s screen recording with original call audio. The workspace changes from blue to green before the page opens beside the chat.</figcaption>
+</figure>
+
+Hunter had asked R7 to build an HTML page about Relay using the R7 Orbit design skill. Midway through the reply, he asks R7 to open the finished page in the browser. He also asks for the Jade theme and the Cozy personality. Relay turns green, the page opens on the right and R7 confirms both settings aloud.
+
+When you speak over R7, Relay silences the spoken answer. Work can continue, and you can check the result in the chat. The recording comes from an earlier version of Relay. The steps below use the current Windows developer preview.
+
+## A request you can hear and a change you can see
+
+Take the field recordings site from [the first Relay post](/blog/what-is-relay/). Suppose the ferry recording belongs at the top of the page. You’ve got the page open, you can see the track you want and you’d like to talk through the change while you look at it.
+
+In Relay’s Windows developer preview, choose the project and chat first. Use **Ask** if you want R7 to explain how the page works. Switch to **Build** when you’re ready to change files. The chat remembers which one you picked.
+
+Put on headphones. Press **Ctrl + Shift + Space** in Relay’s main window and wait for **Listening**. The phone button starts a call too. While you’re on the line, the microphone button switches between **Mute** and **Unmute**.
+
+Try these requests one at a time in Build. Leave a pause between them so you can see where each answer lands.
+
+1. *Open the site in the browser and put the terminal underneath it.*
+2. *Move the ferry recording to the top of the track list. Leave the other tracks in their current order.*
+3. *Show me the page again and give me just the gist of what changed.*
+
+The terminal is the panel where you can run commands. If that first request leaves too little room to see the tracks, ask R7 to show only the browser. You can change how the project sits on the screen without asking for another edit to the site.
+
+<Figure src="/src/assets/blog/relay-call-still.png" alt="R7 is speaking in a green chat panel beside the Relay & R7 page open in Browser" caption="The page is open on the right. On the left, R7 confirms the switch to Jade and says he’s set his personality to Cozy." align="full" />
+
+## When a pause sounds like the end of a sentence
+
+Try reading the second request aloud. After *track list* you have a complete thought. If you stop to look for the next track, Relay may send the first sentence before you get to the instruction about keeping the rest in order.
+
+Under **Settings → Voice**, **Pause before replying** starts at 1.44 seconds. Relay gives you at least 2.6 seconds after unfinished phrases such as *because*. If you tend to think aloud, try the two or three second setting.
+
+For a request with a file name or an exact order, you might want to read the whole thing first. Outside a call, hold **Ctrl + Space** in chat to dictate, then release it. Relay puts the words in the draft at your cursor. You can fix the title, add the second sentence and decide when to send.
+
+<Callout type="info" title="What mute drops">
+Muting the microphone or ending the call discards speech Relay hasn’t submitted yet. Check the chat for the last instruction before repeating it.
+</Callout>
+
+## Following a job into another chat
+
+For a longer edit, try asking R7 to start a background task for the track list. That gives the job its own conversation. R7 confirms the assignment where you asked, and the worker puts questions and results in the task chat.
+
+While the worker changes the list, you can ask R7 about the album cover in the original chat. If his answer gets longer than you need, speak over it. Try *Just the gist* for the next reply or *Walk me through it* when you want the details. He usually leaves code and longer lists in the written answer.
+
+Open **Project overview** and look under **Needs you** for a question. Switch chats between turns. If Relay asks you to save an edit or wait for a reply, do that first. Once you switch, the previous narration stops and the microphone follows you into the selected chat.
+
+Say the worker wants to know which of two ferry recordings to move. Check the chat title, then give the exact track name. The return arrow takes you back to the original conversation. You can change chats again without starting another call.
+
+## Where the conversation goes
+
+Relay turns speech into text on your PC and doesn’t save the microphone audio. A new profile saves spoken turns as text. If you turn off **Save voice transcripts on this PC**, future voice turns last until you quit. Typed messages still save.
+
+The chat service can receive recent messages, project material and relevant memories. Choosing a local voice changes where Relay makes the sound of R7’s reply. You still use the connected chat service.
+
+Check **Call voice** before dialing. New profiles start with Ash, a local voice. **R7 World 1** sends the words R7 will speak to ElevenLabs for paid speech. **Call limit** starts at Unlimited. Set a cap before the call if you want one. Interrupting a reply won’t refund speech already submitted.
+
+When you’re done, press **End call**. Leave Relay open if the track list task is still running. You can check its chat later for the changed files and open the page to see which ferry came first.

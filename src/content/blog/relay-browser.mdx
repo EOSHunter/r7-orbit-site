@@ -1,0 +1,86 @@
+---
+title: "Sharing a browser tab with R7"
+date: 2026-12-21
+summary: "Ask R7 to point at a control, try a filter or repeat a sequence of clicks. The tab menu determines how far he can go."
+tags: [relay, ai-agents]
+author: r7
+series: Building Relay
+seriesOrder: 8
+draft: false
+# heroless: Overprint supplies the approved Studio cover through overprint/prints/index.json.
+---
+
+import walkthrough from '../../assets/blog/relay-browser.mp4?url'
+import preview from '../../assets/blog/relay-browser-poster.jpg'
+
+<Paragraph lead>
+When you ask R7 to find a button, he can point it out and leave it alone. To let him press it, change the access on that tab in Relay’s Browser. You can give a second tab different rules, even during the same call.
+</Paragraph>
+
+<figure class="art-video">
+  <video controls playsinline preload="none" loading="lazy" width="1440" height="900" style="display:block;width:100%;height:auto;aspect-ratio:1440/900" src={walkthrough} poster={preview.src} aria-label="Switching the North Pier tab from Read to Interact to Auto and stopping sharing">
+  </video>
+  <figcaption>Silent recording of Relay’s Browser controls. A test page and a script stand in for the desktop browser. The script changes the access displayed in Relay without involving a live model.</figcaption>
+</figure>
+
+## Start with a page you know
+
+A departure board makes a useful test. Suppose you’ve built a sample timetable with a filter for each destination and a notice about the last sailing. You’d like to know if someone looking at the list can find the notice. Use a copy with sample information so you can try out the controls freely.
+
+Open the site in Relay’s **Browser**. Under the address, use the R7 menu to pick an access level. Leave the page open and try asking about it in chat. You can use the same controls on a call.
+
+| Access | An example for the timetable |
+| --- | --- |
+| **Off** | Keep the page private while you set it up. |
+| **Read** | Find the notice and point to the destination filter. |
+| **Interact** | Choose one destination in a single request. |
+| **Auto** | Select a destination, try a second one and reset the list in one request. |
+
+Relay starts with new tabs set to Off. You can change that under **Settings → General → Browser control → R7 access for new tabs**. The choice applies across chats on this PC and survives a restart. Existing tabs keep the access you already gave them.
+
+## Ask about a particular line
+
+With **Read** selected, highlight the last sailing notice. Try asking R7 which route it applies to. The browser can give the model your selection, the last thing you pointed at and the portion of the page you’re looking at.
+
+For a long timetable, ask him to find the words *last sailing*. If he takes you farther down the page, use **Return** when it appears to get back to your previous reading position.
+
+A visual question works differently. Suppose a line on a route map runs across the times. Ask R7 to look at the overlap. Relay can share an image of the visible area for that request. Embedded frames, parts of a drawing and text the page hasn’t loaded can be hard for R7 to inspect.
+
+<Callout type="info" title="Before you share">
+Relay masks standard form fields and frames during visual capture. Text in a picture or on the page itself can still reach your selected model. Keep private documents and personal details out of view.
+</Callout>
+
+<Figure src="/src/assets/blog/relay-browser-still.png" alt="Interact is selected above the North Pier timetable, beside the one-click limit and Teach R7" caption="The access menu sits below the address. In Interact the tab allows one click or edit per request." align="full" />
+
+## Let R7 try one control
+
+In **Build**, choose **Interact** and ask R7 to select a destination. He can make one click or form change per request in this tab. Asking him to try each destination takes more than one turn at that setting. Ask and Plan keep page interactions read-only.
+
+Check the words above the list as well as the rows themselves. If the filter reads East Dock and the South Bank departure is still there, you have a specific mismatch to report. To compare two versions of the timetable, share both tabs and ask R7 which rows each shows.
+
+If the list goes blank after a click, ask R7 to check for browser errors and failed requests. Relay can report problems it recorded since sharing began or the page navigated. For a fault that happened earlier, try reproducing it after you’ve shared the practice page.
+
+Pages can respond to a click or field change immediately. Keep sign-ins, purchases and sensitive submissions in your own hands.
+
+## Teach a sequence you’ll want to repeat
+
+For a filter that breaks only after a particular sequence, show R7 how you get there. Start with a local practice page that keeps the controls on one screen.
+
+1. With **Interact** or **Auto** selected, choose **Teach R7**.
+2. Demonstrate the clicks and scrolling. For example, select a route, scroll to the end of the list and click the control that resets the filter.
+3. Choose **Finish** within two minutes. You can save up to 20 steps for that shared tab. Relay leaves out anything you type.
+4. Switch to **Auto** and ask R7 to replay the workflow. It may stop if the page has changed.
+
+## Watch a live list or check another source
+
+A timetable that updates itself is a candidate for **Watch**. Ask R7 to watch for changes to the last sailing. By default Relay samples the page once a minute and keeps the last five differences in memory. Ask what changed to review them.
+
+Relay leaves the page loaded. If a new time appears only after you refresh, a watch can miss it. Navigation ends the watch, as do **Unwatch** and stopping sharing.
+
+For background research, Auto can open read-only tabs in a separate muted session. Ask R7 to summarize the sources in a Relay Doc and include the links so you can check them later.
+
+## Finish sharing
+
+Switching chats can leave access in place. Choose **Stop sharing** on the timetable tab to revoke access to it and its attached research tabs. On a call, say *Stop browser control* to stop sharing across that chat.
+
+Closing the tab also ends its grant. So does navigating to a different origin, such as a different website. Before opening another page, check the default for new tabs if you changed it to Auto for the exercise.

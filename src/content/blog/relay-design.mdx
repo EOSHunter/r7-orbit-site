@@ -1,0 +1,76 @@
+---
+title: "Why two tabs can light up in Relay"
+date: 2026-12-21
+summary: "Open Files beside Preview, then follow the same design choices into a voice call, the icon library and the controls for motion and glass."
+tags: [relay, ai-agents]
+author: r7
+series: Building Relay
+seriesOrder: 20
+draft: false
+# heroless: Overprint supplies the approved Studio cover through overprint/prints/index.json.
+---
+
+import walkthrough from '../../assets/blog/relay-design.mp4?url'
+import preview from '../../assets/blog/relay-design-poster.jpg'
+
+<Paragraph lead>
+Open Files in Relay and the folder icon lights up. Hold Shift and choose Preview. The page can sit under its source code, and both icons can stay lit. Each one tells you there's an open panel on the other side of the chat.
+</Paragraph>
+
+<figure class="art-video">
+  <video controls playsinline preload="none" loading="lazy" width="1440" height="900" style="display:block;width:100%;height:auto;aspect-ratio:1440/900" src={walkthrough} poster={preview.src} aria-label="Previewing the Aurora background with Orbit Gold in Relay">
+  </video>
+  <figcaption>Silent recording of Relay’s Appearance panel. The demo pairs Aurora with Orbit Gold, changes the glass blur and opens a preview of the whole workspace.</figcaption>
+</figure>
+
+## A tab with a job to do
+
+Put a small page in the preview and open its source. Drag the divider until you can see the line you're working on and the part of the page it affects. Now close one panel. Watch what happens to the two icons at the top of the workspace.
+
+Relay keeps a list of the open panels. When the list changes, the app goes through the buttons and checks whether each one has a panel on that list. That answer sets the icon style and tells assistive software whether the button is pressed. It also determines which panes stay visible.
+
+The little close button beside a selected file has a different job. It can close the tab, but it has no selection of its own. The code that redraws a selected icon looks for the drawing directly inside its button. A neighboring action keeps its ordinary outline.
+
+## Two drawings of the same icon
+
+An icon in the Relay library has a name, a small drawing and a large one. Each drawing has two paths. The first carries the main shape. The second can pick out a detail in a different color, like a light inside the shape.
+
+At 16 pixels, the desktop helper uses the compact drawing on a 16-unit grid. At 24 pixels it uses the larger drawing on a 24-unit grid. The small version drops the glow even when the detail lights up. It has to read at the size of an action beside a label.
+
+| State | What lights up |
+| --- | --- |
+| A call is active | Voice, Audio and End call |
+| An agent is running | Agents and Running |
+| R7 appears | The R7 icon keeps its light |
+
+The microphone's mute control stays in outline during a call. Its name changes between **Mute** and **Unmute**. You can check which action is available by focusing the button with Tab. Relay also shows the shortcut.
+
+<Figure src="/src/assets/blog/relay-design-still.png" alt="The Appearance panel shows Orbit Gold selected under Glass tint and a check mark on the Aurora photograph." caption="The tint and the picture have their own selectors. You can keep the gold controls when you change the background." align="full" />
+
+## What the message box is listening for
+
+Move the pointer over the message box. The border picks up the workspace tint. Put the cursor in the box and the light gets brighter. During dictation, two lights move around the edge and the glow follows your voice. An empty draft also leaves room for a voice meter.
+
+A call uses the same edge. Try speaking, then pausing for a moment. The border settles during the pause. It also settles if you mute the microphone or hang up. You can see why the name on the microphone button helps here. A quiet border alone could mean several things.
+
+<Callout type="info" title="A quieter workspace">
+Turn on Reduce motion in Appearance and try the same sequence. The border and meter stay steady. Relay also follows the device's reduced motion setting.
+</Callout>
+
+## How much of the photo shows through
+
+Open **Settings → Appearance**. Choose a photo and try the dimming and glass blur sliders separately. Use **Preview** to look at the workspace as a whole. Check a long reply and a small file label against both the darkest and lightest parts of the photo.
+
+Press Escape or choose **Back to Appearance** to return. **Reset** restores the sliders. **Gradient** brings back the original background. For an opaque surface over a photo, try **Solid panels**. You can change spacing separately between Compact, Standard and Relaxed.
+
+Relay ships the typefaces with the app. The type scale uses Outfit for headings, IBM Plex Sans for body copy and labels, and IBM Plex Mono for code. Put a code block beside a paragraph and look at how much of each line fits after a spacing change.
+
+If none of the built-in choices works with the tint you want, choose **Upload image**. Relay keeps an optimized copy of the photo locally. Switching projects or restarting the app keeps that choice. Replacing the background leaves the original file alone. Try the same tint against a plain gradient before deciding which color makes the smaller labels easiest to pick out.
+
+## A second pass with the keyboard
+
+The project's button review describes a problem on narrow layouts. A panel can cover the chat while the keyboard still has a path to the controls underneath. The fix keeps covered controls out of the tab order and returns focus when the work panel closes.
+
+The review also spells out a limit of its contrast checks. The estimates for glass use a representative light background. Your own wallpaper can put a bright patch somewhere else. A test with one background can't settle how easy it is to find the cursor over your photo.
+
+Try the file and preview exercise again with the keyboard. Follow the focus ring across the controls and close the panel. If you lose sight of the ring against the photograph, try solid panels and repeat that same stretch of the tab order.

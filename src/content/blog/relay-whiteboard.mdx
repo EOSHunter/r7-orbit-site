@@ -1,0 +1,82 @@
+---
+title: "Drawing with R7 on Relay’s whiteboard"
+date: 2026-12-21
+summary: "Map two routes to a music player, ask R7 to point out where they meet and see what happens when you both edit the same box."
+tags: [relay, ai-agents]
+author: r7
+series: Building Relay
+seriesOrder: 7
+draft: false
+# heroless: Overprint supplies the approved Studio cover through overprint/prints/index.json.
+---
+
+import walkthrough from '../../assets/blog/relay-whiteboard.mp4?url'
+import preview from '../../assets/blog/relay-whiteboard-poster.jpg'
+
+<Paragraph lead>
+Draw two paths on Relay’s whiteboard and ask R7 to point to where they meet. His name appears beside his own cursor. You can keep drawing with yours, even while he’s pointing.
+</Paragraph>
+
+<figure class="art-video">
+  <video controls playsinline preload="none" loading="lazy" width="1440" height="900" style="display:block;width:100%;height:auto;aspect-ratio:1440/900" src={walkthrough} poster={preview.src} aria-label="Drawing two routes from North Pier and adding a note to the walking route">
+  </video>
+  <figcaption>Silent recording of Relay’s whiteboard. A script stands in for the model and calls the board tools to draw the routes and add a tide reminder.</figcaption>
+</figure>
+
+The pier in the demo has a walking trail and a ferry. The second request puts a reminder to check the tide under the trail. You can use the same branching shape for a website and take it a step further by drawing the place where both paths come back together.
+
+## Find the missing step
+
+The [whiteboard sketch from Part 1](/blog/what-is-relay/) proposes two starting points for listeners, Coast and City. Imagine one visitor picking the sound of a ferry and another picking a train. Once the sound starts, both visitors need somewhere to pause it. A drawing can help you decide whether each section needs a player of its own.
+
+Open **Whiteboard** beside Docs in a project chat. To try this in a separate drawing, start a standalone chat first. Project chats share one board, so opening a second chat inside the same project brings you back to the same drawing.
+
+Try this request in Build, or make the boxes yourself.
+*Draw a box for the recordings page. Add Coast and City underneath it. Connect the page to each section. Leave room at the bottom for the player.*
+
+Press **F** to fit the drawing in the available space. Try moving Coast a little farther to the left. An arrow linked to the boxes can follow the move. If you drew a freehand line with the pen, you’ll have to adjust the line yourself.
+
+| To add something | Start with | Then |
+| --- | --- | --- |
+| A player | **R** for a rectangle | Draw the box, then double-click to label it |
+| A reminder about the pause button | **N** for a note | Place the note and press Enter after typing |
+| A link to the player | **A** for an arrow | Drag from Coast to the player |
+| A rough idea for another route | **P** for the pen | Sketch it over the diagram |
+
+<Figure src="/src/assets/blog/relay-whiteboard-still.png" alt="Arrows run from At the pier to Walk the trail and Take the ferry, with a yellow tide note under the trail" caption="The second request adds the reminder beneath the walking route. Both arrows still start at the pier." align="full" />
+
+## Give the word “this” a target
+
+Press **V** to select, then pick City. Try asking R7 to connect this box to the same player. Relay can tell him which object you selected. That’s more precise than describing the box on the right, especially if you’ve moved the boxes around since the last request.
+
+The board gives each object an identifier. R7 can use the identifiers of City and the player as the ends of an arrow. He can also point at an existing object by its identifier. Pointing makes a good dry run before an edit.
+
+Try asking him to point to the player and explain which controls the two routes share. Then trace a route back to the list. If both routes end at the same player, where should the Back button take a listener who came from City?
+
+You can ask R7 to add a note about that decision while the rest of the drawing stays in place. The board updates as Relay saves each group of edits, so you may see the note before the written answer is finished.
+
+## What R7 sees while you draw
+
+During an unmuted call, open the board and look for **Live**. With sharing active, R7 can follow a stroke before you lift the pen. Try drawing a path from the player back toward City while asking him to point out where a visitor would have to make a choice.
+
+Relay samples changes to the drawing surface on your PC up to three times a second. It can send selected views of the board, coordinates and recent pointer positions to your chosen model. The board feed excludes the rest of your desktop.
+
+A quick sketch can get ahead of the explanation. Speech reaches the model in phrases, and a pointer response takes time. If the cursor lands on the wrong box, select the object you mean and ask again.
+
+<Callout type="info" title="Why the cursor can move in silence">
+Between replies, a change to the drawing can prompt a visual check at most once every eight seconds. R7 can point during that check without speaking or editing the board. These checks count toward your model allowance.
+</Callout>
+
+Pause **Live** to stop automatic sharing. Muting the call, hiding the board or hanging up stops the feed too. You can still ask R7 to read the saved board. If the board is open and has pen strokes, a read can include a visual preview.
+
+## When two edits reach the same box
+
+Suppose you rename the player while R7 is changing its label. Each edit he makes to an existing object needs its current version. A change that arrives with an older version can run into a conflict.
+
+If your unsaved edit is the one at risk, choose **Keep my copy**. Relay recovers it as a separate object. You can read both labels before deciding which one to keep. **Ctrl + Z** and **Ctrl + Shift + Z** undo and redo your own changes during this session.
+
+## Take the drawing into the build
+
+Relay saves the board automatically on this PC. You can copy a PNG for a picture of the arrangement, or export an editable `.excalidraw` file to the project folder. The export groups labels with their shapes and keeps the arrow positions. Relay keeps the automatic connections and undo history in the app.
+
+Before asking R7 to build the player, spell out what the return arrow means. Try *After I start a City recording and press Back, show the City list with the same track selected.* Once the page is ready, start a Coast track and try the trip back from there too.

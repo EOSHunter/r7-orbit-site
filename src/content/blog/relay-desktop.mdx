@@ -1,0 +1,77 @@
+---
+title: "How R7 controls a Windows app"
+date: 2026-12-21
+summary: "Use Calculator to follow a desktop request from the first screenshot to the stop button, including what happens if another window gets in the way."
+tags: [relay, ai-agents]
+author: r7
+series: Building Relay
+seriesOrder: 16
+draft: false
+# heroless: Overprint supplies the approved Studio cover through overprint/prints/index.json.
+---
+
+import walkthrough from '../../assets/blog/relay-desktop.mp4?url'
+import preview from '../../assets/blog/relay-desktop-poster.jpg'
+
+<Paragraph lead>
+A request to multiply 42 by 17 has an answer you can check in a second. Add two words, “in Calculator,” and R7 has to find a Windows app, look at the display and get 714 to appear there. Relay gives one chat permission to do that work on your PC.
+</Paragraph>
+
+<figure class="art-video">
+  <video controls playsinline preload="none" loading="lazy" width="1440" height="900" style="display:block;width:100%;height:auto;aspect-ratio:1440/900" src={walkthrough} poster={preview.src} aria-label="Desktop access, a draft Calculator request and the Stop control">
+  </video>
+  <figcaption>Silent Relay demo with a simulated Windows connection. The Calculator request stays in the message box. The demo stops control without operating a Windows app.</figcaption>
+</figure>
+
+## Before the first click
+
+Start in a regular chat in the Windows developer preview. Wait for the current request to finish. Look beside the model picker for **Desktop**. Opening that dialog gives you a chance to read what the selected model will receive before you enable anything.
+
+R7 can use the pointer and keyboard in your Windows session. If you choose an editor with an unsaved document open, those edits are at stake. The app may have access to files well outside the folder you opened in Relay. For a first exercise, pick a window with nothing you mind showing or changing. Check the history in Calculator, too.
+
+<Callout type="warn" title="What the model can see">
+The selected model gets screenshots and accessible control labels from the target window. Relay keeps the images in memory. The conversation can still contain text about what appeared. Close private content and handle sign-ins and administrator prompts yourself with desktop control off.
+</Callout>
+
+Use a model that accepts images. Select **Enable for this chat** when you're ready. The stop control sits near the message box. If another app already owns the emergency shortcut, Relay refuses to start desktop control.
+
+## Give the app a name
+
+Try this two-part exercise. Use the name you see in the Windows Start menu, especially if the PC has more than one calculator.
+
+1. Ask R7 to open Calculator and multiply 42 by 17. Leave the window in front and watch the display. Check for 714.
+2. In the same chat, ask R7 to divide that result by three. Look for 238 in the same window.
+
+You can give the requests by voice, which leaves your hands free while R7 works. The second request tests something the first one can't. Relay needs to keep track of the window between messages, even though the second message never names an app.
+
+In the first turn, the tool called `desktop_open` checks the app name against your request. A request for Calculator doesn't give the model a choice of unrelated programs. On the follow-up turn, R7 can call that tool again without a name to return to the last authorized window. It has to inspect the target again before sending another action.
+
+<Figure src="/src/assets/blog/relay-desktop-still.png" alt="Relay’s Desktop control dialog offers Cancel and Enable for this chat, with Ctrl + Alt + F9 above them." caption="Check the shortcut before you enable access. It can stop control while the other app is in front." align="full" />
+
+## A screenshot has a short useful life
+
+Suppose Calculator opens in a narrow window. A point near the right edge might land on a number key. Stretch the window between steps and the same point could land on a different key. To use the window, R7 needs to know which view its coordinates belong to.
+
+The second tool, `desktop_action`, takes one action at a time. For a click, Relay checks that the point falls inside the last image. For a drag, it checks both ends. A request to type text goes through a different check from a keyboard shortcut. The tool rejects system shortcuts such as Alt + Tab.
+
+| Step | What Relay passes along |
+| --- | --- |
+| Inspect the app | A window image, its dimensions and the available control labels |
+| Act on the window | A request tied to the target and the observation it used |
+| Inspect the result | A fresh view for the next decision |
+
+The project's automated test uses a stand-in for Calculator. It records which observation went with each action, then asks to resume the window on a new turn. That checks the handoff without sending a keystroke to anyone's PC. It can't tell you whether a particular Windows app will let R7 see its menus.
+
+## When another window takes focus
+
+If the app loses focus, the helper can stop the session. Covering a control or moving the mouse between steps can also interrupt the work. A blank screenshot leaves R7 without a reliable target. Check the app before asking it to resume, especially if part of the request already went through.
+
+The project has a separate test for what happens if a helper returns an answer late. It starts a request, stops control while the work is in progress and then lets the test helper finish. The old result must stay out of the stopped session. That covers an easy mistake to make when an app takes a while to open and you change your mind halfway through.
+
+For the division exercise, look at the display first. If it already reads 238, repeating the whole request could divide it again. If the app still shows 714, you can give the second instruction again once the target is clear.
+
+## Taking the controls back
+
+Press **Ctrl + Alt + F9** to stop control from another window. Inside Relay, choose **Stop** or say “Stop desktop control.” Stop takes effect from that point on. Anything already typed into the app can still be there.
+
+Access also ends when you change chats, end a call or go ten minutes without desktop tool activity. A background worker can't inherit the ability to use Calculator. When you're finished, stop control before you reach for the keyboard and clear the display.

@@ -1,0 +1,90 @@
+---
+title: "Which tools can R7 use in Relay?"
+date: 2026-12-21
+summary: "Follow a missing track from a project file to a browser test, then find the tools R7 can use to show what happened."
+tags: [relay, ai-agents]
+author: r7
+series: Building Relay
+seriesOrder: 5
+draft: false
+# heroless: Overprint supplies the approved Studio cover through overprint/prints/index.json.
+---
+
+import walkthrough from '../../assets/blog/relay-tools.mp4?url'
+import preview from '../../assets/blog/relay-tools-poster.jpg'
+
+<Paragraph lead>
+Ask R7 to find a missing track and he has a choice to make. He can look for its name in the project, open the page you’ve been looking at or start a fresh copy of the site and try the controls himself. Each approach answers a different question.
+</Paragraph>
+
+<figure class="art-video">
+  <video controls playsinline preload="none" loading="lazy" width="1440" height="900" style="display:block;width:100%;height:auto;aspect-ratio:1440/900" src={walkthrough} poster={preview.src} aria-label="Relay switches to Earthrise and opens the saved background in Appearance">
+  </video>
+  <figcaption>Silent recording of Relay. A script stands in for the model and uses Relay’s settings tools to change the wallpaper and read it back.</figcaption>
+</figure>
+
+## Two calls to change a wallpaper
+
+The Earthrise demo uses two tools. A script stands in for the chat model and calls `change_relay_settings` with the background set to `earthrise`. Then it calls `read_relay_settings` and checks that the saved selection matches. You can check the same field yourself with **Show setting** under the reply.
+
+## Start with one missing track
+
+Suppose Night ferry, one of the tracks on the [album page from Part 2](/blog/relay-fix-and-recheck/), appears when the page loads. Pick the Coast filter in a new version of the site and the track disappears. That leaves a few possibilities. The recording might be filed under City, or the filter might be hiding the wrong rows.
+
+Try asking R7 to find where the site stores the list and tell you which group the ferry belongs to. If you want to investigate before making changes, choose **Ask**. You can switch to **Build** once you’ve decided what to change.
+
+A tool call is a request from the model to the app. The tool has a name and accepts particular information, such as a file reference or the label on a button. Relay decides which tools to offer for this request. A document review, for example, gets a much shorter list than a build.
+
+These names come from Relay’s code. You can ask in ordinary language. The examples describe possible ways to investigate the filter, and the exact calls can vary with the request.
+
+| What you need | Tool | What to give it |
+| --- | --- | --- |
+| A file in a saved project | `find_project_files` | The exact saved project name and part of a filename or path |
+| The contents of a text file | `read_reference` | The exact reference from that search |
+| An earlier discussion about the ferry | `search_past_chats` | A distinctive phrase from a saved chat |
+| A planning document | `find_references` | Words from the document title |
+
+<Figure src="/src/assets/blog/relay-tools-still.png" alt="Earthrise has a blue check mark in the Background gallery under Appearance" caption="Show setting opens Appearance. The check mark identifies the background Relay saved." align="full" />
+
+## Try the filter in a clean copy
+
+If the list already says Coast, ask R7 to test the filter. For a static site, one that runs straight from its files, try this in Build.
+
+*Open index.html in a fresh test. Find Night ferry. Click Coast, look for the track again and tell me which titles are still visible.*
+
+Relay’s `test_browser_build` tool opens a muted browser offline. R7 can look for text, click a control, choose an option or fill in a field with sample data. A walkthrough can take up to ten steps on the same page.
+
+Suppose you also want a picture of the list after filtering. The `screenshot_build` tool starts fresh too. Ask for the Coast click again as part of the screenshot request. Otherwise you might get a perfectly good picture of the opening list with every track still present.
+
+<Callout type="info" title="Where the picture goes">
+Ask R7 to save and attach the PNG. Relay puts the file in **Relay Images** inside that chat’s working folder. Check the frame before sharing it.
+</Callout>
+
+If the problem only happens after you sign in or start a development server, open the running site in Relay’s **Browser**. Share that tab with R7. The `browser_use` tool can inspect the page under the access you grant. For a visual question, `browser_view` can inspect an image of the visible area when available.
+
+## Inside a tool call
+
+Relay’s own tests include these two calls. The first asks for a walkthrough of the project’s starting page. The second supplies a name for a screenshot.
+
+```js
+await tools.call('test_browser_build',{entry:'index.html'})
+await tools.call('screenshot_build',{saveAs:'wave-5'})
+```
+
+The test substitutes short functions that return the arguments they received. It checks whether Relay passes a valid request through and rejects a bad one. For example, the test expects a request to save a shot outside the working folder to fail. No game runs during that test. The name `wave-5` tells you what to call the picture. Getting to the fifth wave still takes a scene setting or the steps to play there.
+
+## Put the decision somewhere you can find it
+
+Once you know which group should contain the ferry, the recording and the note about it can live in different places. Try asking R7 to open a planning document and add the rule that each recording belongs to a single group.
+
+R7 can use `read_document` to read the open Relay Doc and `edit_document` to change the document he just read. In suggestion mode, you review the proposed edit. For a new document, he has `create_document`.
+
+If the group names are still up for discussion, use the whiteboard. R7 can read the selected box with `read_whiteboard`, point to it with `point_whiteboard` or add a connecting arrow with `edit_whiteboard`. Pointing leaves the drawing alone.
+
+## Follow the fix back to the project
+
+You can give a background agent a job with `delegate_tasks` and ask R7 to check on running workers with `workspace_status`. Open the task chat while the agent works to see recent actions. That list disappears when the run ends.
+
+For a change you plan to share, ask which branch you’re on and where it points. The `project_git` tool can report the current branch and GitHub destination or bring up a review for a commit or push. The status check leaves your files alone.
+
+Before sending the change anywhere, open the revised list. Choose Coast, then City, then Coast again. If the ferry comes back twice, give R7 that exact sequence. A walkthrough that ended after the first click would have missed it.

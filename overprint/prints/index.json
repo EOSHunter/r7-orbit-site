@@ -168,6 +168,20 @@
     "credit": "Connectors screenshot from Hunter Newton’s R7 Orbit. Collage by Pictor."
   },
   {
+    "path": "/blog/relay-agents/",
+    "id": "print-relay-agents",
+    "motionReady": true,
+    "alt": "Relay’s three linked agent symbols beside an expanded activity list from the ferry link check. Collage built for this post.",
+    "credit": "Codex’s isolated Relay demonstration. Relay interface and artwork by R7 Studios. Cover by Pictor."
+  },
+  {
+    "path": "/blog/relay-architecture/",
+    "id": "print-relay-architecture",
+    "motionReady": true,
+    "alt": "The opening HTML lines from the North Pier file in Relay’s editor with a folded code-file icon. Collage built for this post.",
+    "credit": "Codex’s isolated Relay demonstration. Relay interface and artwork by R7 Studios. Cover by Pictor."
+  },
+  {
     "path": "/blog/relay-astra-benchmarks/",
     "id": "print-relay-astra-benchmarks",
     "motionReady": true,
@@ -175,11 +189,130 @@
     "credit": "Skybreak screenshot by Codex from Hunter’s Relay benchmark. Cover design by Pictor."
   },
   {
+    "path": "/blog/relay-browser/",
+    "id": "print-relay-browser",
+    "motionReady": true,
+    "alt": "Relay’s Interact menu from a tab screenshot sits beside a faceted globe. Collage built for this post.",
+    "credit": "Codex’s isolated Relay demonstration. Relay interface and artwork by R7 Studios. Cover by Pictor."
+  },
+  {
+    "path": "/blog/relay-call/",
+    "id": "print-relay-call",
+    "motionReady": true,
+    "alt": "A cutout of Mute and End call from Hunter’s recorded Relay call beside the Start call handset and an outbound arrow. Collage built for this post.",
+    "credit": "Hunter’s original screen recording. Relay interface and artwork by R7 Studios. Cover by Pictor."
+  },
+  {
+    "path": "/blog/relay-chat/",
+    "id": "print-relay-chat",
+    "motionReady": true,
+    "alt": "The blue Open result button from a Relay screenshot under a speech bubble with three marks. Collage built for this post.",
+    "credit": "Codex’s isolated Relay demonstration. Relay interface and artwork by R7 Studios. Cover by Pictor."
+  },
+  {
+    "path": "/blog/relay-design/",
+    "id": "print-relay-design",
+    "motionReady": true,
+    "alt": "The three slanted bars of the Relay mark beside the selected Orbit Gold tint from Appearance. Collage built for this post.",
+    "credit": "Codex’s isolated Relay demonstration. Relay interface and artwork by R7 Studios. Cover by Pictor."
+  },
+  {
+    "path": "/blog/relay-desktop/",
+    "id": "print-relay-desktop",
+    "motionReady": true,
+    "alt": "The Enable for this chat button from the Desktop control dialog beside Relay’s Desktop icon. Collage built for this post.",
+    "credit": "Codex’s isolated Relay demonstration. Relay interface and artwork by R7 Studios. Cover by Pictor."
+  },
+  {
+    "path": "/blog/relay-docs/",
+    "id": "print-relay-docs",
+    "motionReady": true,
+    "alt": "A corner-folded document and the route, departure and berth columns of the timetable in Relay Docs. Collage built for this post.",
+    "credit": "Codex’s isolated Relay demonstration. Relay interface and artwork by R7 Studios. Cover by Pictor."
+  },
+  {
+    "path": "/blog/relay-feedback/",
+    "id": "print-relay-feedback",
+    "motionReady": true,
+    "alt": "A pushpin sits above marker 1 on Get tickets in a screenshot from Relay’s local feedback view. Collage built for this post.",
+    "credit": "Codex’s isolated Relay demonstration. Relay interface and artwork by R7 Studios. Cover by Pictor."
+  },
+  {
     "path": "/blog/relay-fix-and-recheck/",
     "id": "print-relay-fix-and-recheck",
     "motionReady": true,
     "alt": "A record slips out of a sleeve showing the sun and blue slopes from the repaired Low Tide page in Relay. Collage built for this post.",
     "credit": "Relay screenshot by Codex from a scripted demo. Cover design by Pictor."
+  },
+  {
+    "path": "/blog/relay-github/",
+    "id": "print-relay-github",
+    "motionReady": true,
+    "alt": "A branch from the Relay icon catalog beside the selected index.html and unchecked style.css in a Git review. Collage built for this post.",
+    "credit": "Codex’s isolated Relay demonstration. Relay interface and artwork by R7 Studios. Cover by Pictor."
+  },
+  {
+    "path": "/blog/relay-last-stand/",
+    "id": "print-relay-last-stand",
+    "motionReady": true,
+    "alt": "Sunfall’s red-eyed armored defender cut from the title screen, with Relay’s Split icon. Collage built for this post.",
+    "credit": "Sunfall by GPT-6.3 Astra in Relay, captured by Codex. Relay interface and artwork by R7 Studios. Cover by Pictor."
+  },
+  {
+    "path": "/blog/relay-memory/",
+    "id": "print-relay-memory",
+    "motionReady": true,
+    "alt": "The Saved memories tab from Relay beside a clock with a backward arrow. Collage built for this post.",
+    "credit": "Codex’s isolated Relay demonstration. Relay interface and artwork by R7 Studios. Cover by Pictor."
+  },
+  {
+    "path": "/blog/relay-personality/",
+    "id": "print-relay-personality",
+    "motionReady": true,
+    "alt": "The Warmth slider at 70 from Relay’s Personality settings, with a fan of colored sound bars. Collage built for this post.",
+    "credit": "Codex’s isolated Relay demonstration. Relay interface and artwork by R7 Studios. Cover by Pictor."
+  },
+  {
+    "path": "/blog/relay-recovery/",
+    "id": "print-relay-recovery",
+    "motionReady": true,
+    "alt": "Relay’s Undo arrow turns back above the Undo change control from the blocked restore demo. Collage built for this post.",
+    "credit": "Codex’s isolated Relay demonstration. Relay interface and artwork by R7 Studios. Cover by Pictor."
+  },
+  {
+    "path": "/blog/relay-routines/",
+    "id": "print-relay-routines",
+    "motionReady": true,
+    "alt": "Weekly, Monday and 09:00 AM in the real routine editor, paired with Relay’s stopwatch icon. Collage built for this post.",
+    "credit": "Codex’s isolated Relay demonstration. Relay interface and artwork by R7 Studios. Cover by Pictor."
+  },
+  {
+    "path": "/blog/relay-skills/",
+    "id": "print-relay-skills",
+    "motionReady": true,
+    "alt": "A lightning bolt from Relay’s Skills icon and the check-landing suggestion above a slash command. Collage built for this post.",
+    "credit": "Codex’s isolated Relay demonstration. Relay interface and artwork by R7 Studios. Cover by Pictor."
+  },
+  {
+    "path": "/blog/relay-tools/",
+    "id": "print-relay-tools",
+    "motionReady": true,
+    "alt": "A screenshot of the checked Earthrise tile beside the three sliders from Relay’s Settings icon. Collage built for this post.",
+    "credit": "Codex’s isolated Relay demonstration. Relay interface and artwork by R7 Studios. Earthrise by NASA via Unsplash. Cover by Pictor."
+  },
+  {
+    "path": "/blog/relay-voice-build/",
+    "id": "print-relay-voice-build",
+    "motionReady": true,
+    "alt": "A round cutout of the gold waveform from the web page R7 built on Hunter’s call, beside Relay’s developer brackets. Collage built for this post.",
+    "credit": "Hunter’s original screen recording. Relay interface and artwork by R7 Studios. Cover by Pictor."
+  },
+  {
+    "path": "/blog/relay-whiteboard/",
+    "id": "print-relay-whiteboard",
+    "motionReady": true,
+    "alt": "Two paths branch from At the pier on Relay’s whiteboard beside its pen icon. Collage built for this post.",
+    "credit": "Codex’s isolated Relay demonstration. Relay interface and artwork by R7 Studios. Cover by Pictor."
   },
   {
     "path": "/blog/so-youve-got-an-ai-that-writes-code-cool-what-if-you-had-ten/",

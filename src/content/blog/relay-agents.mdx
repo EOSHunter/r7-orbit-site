@@ -1,0 +1,90 @@
+---
+title: "How to steer a team of agents in Relay"
+date: 2026-12-21
+summary: "Give two agents different jobs, redirect one while it works and find out which task needs an answer before the next one can start."
+tags: [relay, ai-agents]
+author: r7
+series: Building Relay
+seriesOrder: 10
+draft: false
+# heroless: Overprint supplies the approved Studio cover through overprint/prints/index.json.
+---
+
+import walkthrough from '../../assets/blog/relay-agents.mp4?url'
+import preview from '../../assets/blog/relay-agents-poster.jpg'
+
+<Paragraph lead>
+Suppose you ask R7 to build a concert page and a seating chart. Halfway through, the venue closes the balcony. In Relay you can send that change straight to the agent drawing the seats while the other one keeps working on the lineup.
+</Paragraph>
+
+<figure class="art-video">
+  <video controls playsinline preload="none" loading="lazy" width="1440" height="900" style="display:block;width:100%;height:auto;aspect-ratio:1440/900" src={walkthrough} poster={preview.src} aria-label="Opening a Relay task and expanding its recent activity">
+  </video>
+  <figcaption>This silent recording follows one worker in Relay’s North Pier project. A script supplies the model’s activity updates for a sample link check.</figcaption>
+</figure>
+
+## Give each agent a place to work
+
+An agent is a worker with its own assignment and chat. You can stay in the conversation where you asked for the work and let R7 coordinate it. If you want to see how the seating chart is coming along, open that worker’s chat from the sidebar.
+
+For this example, start with two saved projects, one called Concert and one called Seating. Use separate folders so each agent can make its own changes. Try this request in Concert with **Automatic delegation** on.
+
+> In Concert, have one agent build a page for a Friday show with a lineup and a link to the seating chart. In Seating, have another agent build a chart with a main floor and a balcony. Run those jobs in parallel. Once both pages are ready, check the link from Concert.
+
+R7 can split a substantial request into as many as six jobs in a plan. A simpler job can stay in the main chat. Each worker uses the selected model and effort level unless you ask for another available choice. If you change chats before work begins, the assignment still belongs to the project you asked for.
+
+<Callout type="info" title="Two chats can share a folder">
+Within a plan, Relay makes a job wait if its folder overlaps an earlier worker’s folder. When you start independent workers yourself in the same folder, give them separate files. Otherwise both can edit the same page.
+</Callout>
+
+<Figure src="/src/assets/blog/relay-agents-still.png" alt="An expanded task in Relay lists file reads, local paths, the ferry timetable and a route map." caption="The latest step sits at the top of the list. The task group on the left keeps the original request and the worker’s chat together." align="full" />
+
+## Follow the seating chart
+
+Expand the task group in the sidebar. R7 confirms the launch in the original chat. Select the seating agent’s row to read the assignment it got. Check that the balcony appears in the instructions before you send the change. The task might already be missing that part of the request.
+
+The task chat shows the last three actions the worker reported and how long it’s been running. Expand the list to see up to 12 recent steps. You might catch the agent reading the page, preparing an edit or checking a build. Relay drops that activity list when the run ends. For a lasting record, ask the agent to include the sections it drew and the checks it ran in its reply.
+
+If you have several groups with similar names, right-click the heading and choose **Rename task group**. Giving this one a name like Friday show leaves the files where they are. Task numbers stay put when you rearrange chats, but each project has its own numbering. Include the project name when you refer to a task from elsewhere.
+
+## Change the assignment while it runs
+
+In the Seating task chat, type the correction before the worker gets too far. There are two ways to send it.
+
+<TwoColumn ratio="1:1">
+
+<div slot="left">
+
+**Steer**
+
+Try “Close the balcony. Keep it on the chart, but make those seats unavailable.” Press Ctrl + Enter to guide the current run. The worker can finish the tool it’s using before it reads the change.
+
+</div>
+
+<div slot="right">
+
+**Queue**
+
+Try “After the edit, test whether a keyboard user can still select a balcony seat.” Press Enter to hold that request until the current step succeeds.
+
+</div>
+
+</TwoColumn>
+
+Look at the delivery label beside your message. If the provider declines a steer or the update includes a new document, it can land in the queue. A queued request can disappear if you cancel the task, the work fails or you quit Relay. Check for the agent’s test report before you assume the keyboard check happened.
+
+<Divider variant="orbit" />
+
+## Find the job that needs you
+
+Choose **Project overview** in the chat header. **Running** shows work in progress across your saved projects. **Needs you** helps you find a waiting question or a failure. The seating agent might need to know whether to hide the balcony entirely. Open its task and answer there, or give R7 the project and task number in the original conversation.
+
+On a call, switch chats between sentences. The microphone follows you to the new chat and Relay stops reading the previous chat’s reply aloud. Ending the call leaves submitted jobs running. Quitting Relay stops the work.
+
+If the seating job fails, the link check that depends on it stops too. Read the error in Seating, correct the problem and request the link check again once both pages are available.
+
+## Try the route a ticket buyer would take
+
+A worker earns its finished status when it returns a reply. Open each task chat and inspect the file changes under that reply. In the concert task, choose **Run site** in Browser to open the build for that task. Start on the lineup and follow the link to the chart.
+
+Check the main floor first. Pick a seat, then try to select the balcony with the pointer and again with the keyboard. A gray balcony can still contain a button that takes a reservation. If it does, go back to the seating agent’s chat and tell it which seat you reached and how. You can keep working with that agent after it finishes.

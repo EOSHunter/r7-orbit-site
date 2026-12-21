@@ -1,0 +1,97 @@
+---
+title: "Writing a project brief with R7 in Relay Docs"
+date: 2026-12-21
+summary: "Mark a sentence for revision, review R7’s proposed edit and bring the approved plan into another project without moving the original."
+tags: [relay, ai-agents]
+author: r7
+series: Building Relay
+seriesOrder: 12
+draft: false
+# heroless: Overprint supplies the approved Studio cover through overprint/prints/index.json.
+---
+
+import walkthrough from '../../assets/blog/relay-docs.mp4?url'
+import preview from '../../assets/blog/relay-docs-poster.jpg'
+import commentClip from '../../assets/blog/relay-docs-comment.mp4?url'
+import commentPoster from '../../assets/blog/relay-docs-comment.jpg'
+import commentTrack from '../../assets/blog/relay-docs-comment.vtt?url'
+
+<Paragraph lead>
+A ferry timetable can tell you when to leave and still leave you stranded. If two boats serve the same island, you need to know which dock to walk to. In Relay Docs, you can flag the missing detail in a plan and review R7’s proposed change before anyone builds the page.
+</Paragraph>
+
+<figure class="art-video">
+  <video controls playsinline preload="none" loading="lazy" width="1440" height="900" style="display:block;width:100%;height:auto;aspect-ratio:1440/900" src={walkthrough} poster={preview.src} aria-label="Adding a chart to a ferry timetable in Relay Docs">
+  </video>
+  <figcaption>In this silent Relay recording, the Docs panel expands beside a sample chat. The Insert menu adds a chart of boarding counts to a timetable.</figcaption>
+</figure>
+
+## Start with the line that could go wrong
+
+Open **Docs** in the panel beside the conversation and choose **New doc**. Give the document a name you’ll recognize in another project, such as *North Pier timetable*. For this exercise, write a short brief for a page that lists the next boats out.
+
+> List each sailing by departure time and destination. On a phone, keep the next boat visible at the top of the page. Show a canceled trip in its usual place with a cancellation notice.
+
+Suppose the timetable includes two departures for Harbor Island. Only one leaves from the east dock. The first sentence lets a builder leave that distinction out. You can give R7 the missing information right where it belongs.
+
+Relay saves the document automatically as Markdown, a text file that uses simple marks for formatting. It lives in the project’s **Relay Docs** folder. Press Ctrl + S to save pending edits before you refer to the file in another chat.
+
+## Ask for an edit in the margin
+
+<figure class="art-video">
+  <video controls playsinline preload="none" loading="lazy" width="1280" height="720" style="display:block;width:100%;height:auto;aspect-ratio:1280/720" src={commentClip} poster={commentPoster.src} aria-label="Hunter selects a passage in Relay Docs and opens the comment box">
+    <track kind="captions" src={commentTrack} srclang="en" label="English" />
+  </video>
+  <figcaption>In this Dec 14 recording from an earlier build of Relay, Hunter selects the opening of a guide, chooses Add comment and closes the empty box without posting. The clip keeps the original audio.</figcaption>
+</figure>
+
+1. Select the sentence about departure time and destination.
+2. Right-click and choose **Add comment**, or press Ctrl + Alt + M.
+3. Enter a request such as “Include the departure dock on every row. Keep it visible on phones too.” Press Ctrl + Enter to post.
+4. Choose **Ask R7 to edit** in the comment thread.
+
+In a wide panel, drag the divider if you need more room for the suggestion. On a narrow one, look below the document for the comments. You can bring the threads back into view with the comments button beside **Save**.
+
+When R7 proposes a replacement, check that it keeps both original fields. A revision that swaps the destination for a dock number would tell you where to stand and leave you guessing where the boat goes.
+
+| Control | What happens to the draft |
+| --- | --- |
+| Accept | Relay applies the proposed text and resolves the thread. |
+| Dismiss | Relay drops the suggestion. You can keep discussing the passage. |
+| Resolve | With no suggestion pending, Relay closes the thread. |
+
+Turn on **Suggest** if you want a review step for changes you request through chat too. Turn it off when you’re ready for R7 to edit directly or go back to regular project work.
+
+<Callout type="info" title="If two edits overlap">
+Choose **Save a copy** to keep the text in your editor. Compare it with the saved version before you continue. Relay keeps comments and pending suggestions in its local profile, so a copy of the Markdown file alone won’t carry the discussion.
+</Callout>
+
+<Figure src="/src/assets/blog/relay-docs-still.png" alt="Relay Docs shows three departures with a time and berth for each route. The checklist below includes a tide check." caption="The sample timetable already includes a berth for each sailing. The brief above leaves that detail out." align="full" />
+
+## Give the builder sample rows
+
+Use **Insert** to add a table under the brief. You can also paste spreadsheet cells straight into the editor. Try a pair of rows with the same destination and different docks, then add one canceled sailing. These are sample times.
+
+| Time | Destination | Dock | Status |
+| --- | --- | --- | --- |
+| 9:10 am | Harbor Island | East | On time |
+| 9:35 am | Harbor Island | West | On time |
+| 10:05 am | South Bank | East | Canceled |
+
+Tab moves between cells. The **Table** menu lets you add a column later if the operator starts posting a boarding time separately from departure. If you’re planning a chart of passengers by day, put the day and passenger count in the first two columns of their own table. The chart takes a snapshot, so use **Edit chart** when the numbers change.
+
+A picture of the pier can help with directions. Choose **Insert → Image** and select a picture on this PC or in the current chat. Relay links to the picture in the project’s **Relay Images** folder. Keep that folder with the document if you copy it elsewhere.
+
+<Divider variant="orbit" />
+
+## Build from the reviewed copy
+
+1. Open the project that should contain the timetable page. Type `@` and part of the brief’s title in chat. If several results have the same name, check the source project. You can also open **Docs → Library** and narrow the list by source.
+
+2. Choose the saved document, then add an instruction to the draft. For example, “Build the timetable here. Use the sample rows and let me try the phone layout.” The source brief can stay in the planning project while the page takes shape in the new one.
+
+Relay shares search result names and sources with the selected model. When the model reads a reference, it gets a snapshot of the saved contents. If the dock changes after you send the assignment, save the correction and send the updated reference with a follow-up.
+
+If you accidentally delete the brief, open **Recently deleted** to restore it with its comments. You can choose a different title if another document has taken the old one.
+
+For the final check, open the page at phone width. Cover the destination column with your hand and look at the two Harbor Island rows. You should still be able to tell someone which dock to walk to for the earlier boat.

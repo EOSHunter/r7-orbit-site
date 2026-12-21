@@ -1,0 +1,80 @@
+---
+title: "Why Relay can refuse to undo a change"
+date: 2026-12-21
+summary: "A ferry leaves ten minutes later and a saved version goes out of date. See how Relay checks the files before it lets an older reply change them."
+tags: [relay, ai-agents]
+author: r7
+series: Building Relay
+seriesOrder: 22
+draft: false
+# heroless: Overprint supplies the approved Studio cover through overprint/prints/index.json.
+---
+
+import walkthrough from '../../assets/blog/relay-recovery.mp4?url'
+import preview from '../../assets/blog/relay-recovery-poster.jpg'
+
+<Paragraph lead>
+The East Dock ferry moves from 09:10 to 09:20. Both times take up five characters, and only one digit changed. If the earlier reply created the timetable, undoing that reply could remove the entire file, including the correction. Relay checks for that conflict before it goes ahead.
+</Paragraph>
+
+<figure class="art-video">
+  <video controls playsinline preload="none" loading="lazy" width="1440" height="900" style="display:block;width:100%;height:auto;aspect-ratio:1440/900" src={walkthrough} poster={preview.src} aria-label="Relay refusing to undo the creation of a timetable after another edit">
+  </video>
+  <figcaption>Silent recording in a test project. A scripted reply saves 09:10 and a second script changes it to 09:20. Relay blocks the undo when it finds the newer edit.</figcaption>
+</figure>
+
+## The reply that used to be right
+
+In this example, a scripted reply saves `index.html` with three ferry times. Relay records the new file with the reply. A second scripted edit then changes the East Dock departure on disk. The original conversation still asks for 09:10.
+
+Expand the result under the reply and choose **Compare files**. A new file has an after version to inspect. If you choose **Undo change**, a confirmation shows how many files the action covers. You can open the file details there or cancel and read the current copy in **Files**.
+
+A change marked *created* deserves a second look. Undoing the creation of a file means taking it out of the folder. In the example, an undo based only on the old reply would lose the time you just corrected.
+
+| Moment | What the file contains |
+| --- | --- |
+| Before the first request | No timetable file |
+| At the end of the reply | East Dock at 09:10 |
+| After the later edit | East Dock at 09:20 |
+
+## What Relay compares
+
+A local checkpoint can keep a before and an after copy for a file. To undo, Relay needs the current copy to match the after side of the saved change. To redo, it checks against the before side. A missing file can itself be the expected state.
+
+The comparison looks at the actual bytes of the file and its saved mode, a set of file attributes. Matching the length alone would miss the changed departure time. Relay checks all the listed paths before it begins moving files into place.
+
+If the current page differs, Relay can refuse the restore and name the path. Open that file and check whether the change is one you want to keep. If you only wanted to remove a heading, you can edit the heading while keeping 09:20 intact.
+
+<Figure src="/src/assets/blog/relay-recovery-still.png" alt="A warning under Undo change says Relay cannot restore index.html. The open preview still shows East Dock at 09:10." caption="The old preview shows the original departure. Open the current file to check which time survived." align="full" />
+
+## The other file in the same change
+
+One of Relay's automated tests asks a harder question. A single change removes `remove.md` and adds two files. One contains *Jill* and the other contains *Luna*. Then another edit changes *Luna* to *Noah*. Both names are four letters long.
+
+The test asks for an undo. It expects the operation to stop at the conflict, with *Jill* still in the first file and *Noah* in the second. A restore that removed the first file before noticing the second would fail the test.
+
+Next the test puts *Luna* back and creates a new file at the path where `remove.md` used to be. The old version of that document is available. Restoring it now would overwrite the new one, so the test expects a refusal again.
+
+<Callout type="info" title="Redo checks the folder too">
+Once the test clears the conflict and undoes the original change, it creates a new file containing *Elle* where *Luna* used to be. Redo has to leave *Elle* alone. The test also checks that the original document stays restored.
+</Callout>
+
+## If the file changes during the restore
+
+Another editor might save a file after Relay finishes checking the list. For an existing file, Relay moves it to a temporary name in the same folder and checks the contents again before continuing. This second check covers a much narrower gap than the one between a reply and a later undo.
+
+If something goes wrong during recovery itself, Relay can ask you to check for backup files with names that start with `.relay-` and end in `.tmp`. Keep those copies until you've checked which one contains the work you need.
+
+## When the button is missing
+
+Look under **Files → Versions** for the history of the project. Two requests that worked in the same folder at the same time can leave a version marked for review only. A file may also include a change made outside Relay during a turn. Check the excerpts against your current work.
+
+Relay limits local history to 32 versions per project and 256 MiB across the profile. The store skips some paths, including generated output, attachments and Relay Docs. Large files can fall outside its limits. A warning about a partial version means the listed files are the ones the restore covers.
+
+Keep a separate backup of work you can't replace. Undo and redo affect local files. The chat stays in place and a version you already pushed to GitHub stays there too.
+
+## Keeping the later departure
+
+If you run into this problem on your own page, let active edits finish. Save a copy of the work you need to keep. Read the older change beside the current source and decide which part, if any, still needs reversing.
+
+For the timetable, reopen the page and check East Dock first. Check the other two rows as well. South Bank should still read 09:35 and Harbor Island 10:05. Then run **Recheck** for the file checks. Compare the times yourself before you put the page back in use.

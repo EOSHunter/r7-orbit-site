@@ -1,0 +1,76 @@
+---
+title: "How to save a weekly review in Relay"
+date: 2026-12-21
+summary: "Turn one chat message into a routine, try a change once and check what happens when Relay misses the scheduled time."
+tags: [relay, ai-agents]
+author: r7
+series: Building Relay
+seriesOrder: 18
+draft: false
+# heroless: Overprint supplies the approved Studio cover through overprint/prints/index.json.
+---
+
+import walkthrough from '../../assets/blog/relay-routines.mp4?url'
+import preview from '../../assets/blog/relay-routines-poster.jpg'
+
+<Paragraph lead>
+A Friday request to check the album page can make sense in a chat full of screenshots. Open the same request a week later and “check this one again” has lost its subject. Relay saves the words of a routine and leaves the rest of the conversation behind.
+</Paragraph>
+
+<figure class="art-video">
+  <video controls playsinline preload="none" loading="lazy" width="1440" height="900" style="display:block;width:100%;height:auto;aspect-ratio:1440/900" src={walkthrough} poster={preview.src} aria-label="Saving a weekly review of broken links and missing images">
+  </video>
+  <figcaption>Silent recording of Relay in a test project. A review goes from Manual to Weekly and appears in Overview. The model is a stand-in and the clip ends before any scheduled run.</figcaption>
+</figure>
+
+## Start with the request that worked
+
+Use a project you already know. For this example, imagine a site where the track list lives in `index.html` and the covers sit in a folder called `art`. The [broken album cover in Part 2](/blog/relay-fix-and-recheck/) gives you a small job worth repeating whenever a new track goes up.
+
+Right-click one of your own messages and choose **Save as routine**. If you're copying a sentence from a longer message, clear the selection first. Relay offers this action for the whole message. You can cut the extra text in the editor.
+
+Give the routine a name you'll recognize in Overview, such as *Check album covers*. Read the request with the attachments and earlier messages out of sight. Could a new worker find the album, tell what to check and know where to leave the answer?
+
+<Callout type="info" title="Example request">
+Read the track list in index.html. For each cover, look for the image at the path the page uses. List the track title and path for any missing image. If you can't tell which cover goes with a track, flag it for review. Leave the files unchanged and reply here.
+</Callout>
+
+The names in that example are enough to recover the context from the project. If your last review used an image you pasted into chat, put the reference somewhere the task can read and give it a name. The routine won't bring the attachment along.
+
+<Figure src="/src/assets/blog/relay-routines-still.png" alt="The New routine dialog shows Weekly project review set for Monday at 9 a.m. local time." caption="Choosing Weekly reveals the day and time. Run once would use the request without saving that schedule." align="full" />
+
+## Try a change once
+
+You can also start in **Overview** under **Routines**. Choose **New routine** and write the request there. If you have a recent message in the conversation, **Use my last message** can bring the text into the editor.
+
+Choose the model and effort for the review. Leave **Repeat** on **Manual** and choose **Save routine** to keep it on the list. The row shows the name, model information and schedule. Open it to review the wording before a run.
+
+Suppose you want to check just the new track tonight. Edit the request to name that track and choose **Run once**. The one-off version goes to a new task. Your saved request still covers the whole album. You can follow the task in Overview and inspect what it reported.
+
+| Control | What happens to the request |
+| --- | --- |
+| Run once | Starts a task with the edits in front of you |
+| Save routine | Keeps the request available for manual runs |
+| Save schedule | Lets Relay start future tasks at the chosen times |
+
+## Give Friday a time
+
+Choose **Weekly**, pick Friday and set **Local time** to a point when the PC usually has Relay open and idle. Choose **Save schedule**, then look at the next run shown in the row. A daily schedule uses the same local clock and leaves out the weekday picker.
+
+Each run starts a task in the main project folder. It can edit files with the permissions available there and uses the chosen account's quota. Asking for a report with no edits tells the worker what you want. The project permissions still apply. Read a few manual results before handing the request a repeating schedule.
+
+If two albums share the project, make sure the path still picks out the right one. A routine saved while you're discussing a particular build will run against the main folder even if you were looking at a different attempt in the conversation.
+
+## Where a missing run went
+
+A missed slot stays missed. Relay's weekly scheduling test uses a clock it can move forward. At the first appointment, Relay is busy. The next appointment advances a week. On the second date, the clock jumps an hour past the due time. On the third, the test restarts the scheduler shortly after the appointment.
+
+Compare that with the daily test. It schedules a task for 8:15 in the morning and has the scheduler check twice at almost the same moment. A single task should start and the next run should point to tomorrow. The test pauses the routine before that time comes around and checks that the number of starts stays at one.
+
+The weekly test expects no task to have started on any of its three missed dates. It checks that the next appointment now falls on the fourth date. If you open the PC on Saturday and still need Friday's check, you can run it once yourself.
+
+## When the row says paused
+
+A missing model or a change to the project folder can pause a schedule. Relay also checks the profile slot it saved. If you sign into a different account in the same slot, review which routines will use it. Open the routine and check the model before scheduling it again.
+
+When the album is finished, choose **Pause** on its row. The next appointment disappears and the request stays available as a manual routine. You can still run the cover check when someone sends in a replacement image.

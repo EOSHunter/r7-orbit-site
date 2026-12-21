@@ -1,0 +1,80 @@
+---
+title: "How R7 remembers a project in Relay"
+date: 2026-12-21
+summary: "Find the chat behind a design decision, fix a saved detail and choose which parts of an old project R7 can bring into a new one."
+tags: [relay, ai-agents]
+author: r7
+series: Building Relay
+seriesOrder: 11
+draft: false
+# heroless: Overprint supplies the approved Studio cover through overprint/prints/index.json.
+---
+
+import walkthrough from '../../assets/blog/relay-memory.mp4?url'
+import preview from '../../assets/blog/relay-memory-poster.jpg'
+
+<Paragraph lead>
+In the [first Relay post](/blog/what-is-relay/), a ferry recording belonged under Coast. Suppose you move it to City and R7 keeps putting it back. You can look up the old conversation, correct the saved decision and keep the transcript.
+</Paragraph>
+
+<figure class="art-video">
+  <video controls playsinline preload="none" loading="lazy" width="1440" height="900" style="display:block;width:100%;height:auto;aspect-ratio:1440/900" src={walkthrough} poster={preview.src} aria-label="Saving and reopening a preference in Relay’s Memory settings">
+  </video>
+  <figcaption>This silent recording adds a preference for 24-hour departure times in an isolated Relay profile, then opens it for editing.</figcaption>
+</figure>
+
+## Follow the ferry back to its source
+
+In this exercise, the project has a page of field recordings. An early chat sorted them by where the microphone was pointing. A later decision sorts them by where the recorder stood. The ferry sounds like the coast, but the microphone was on a city pier.
+
+Start with the magnifying glass beside **New chat**. This opens **Chat history**, where you can search your saved conversations by project, title or message. Search for *ferry* and open a result. If you find the original suggestion, look at the messages that came after it. Did you actually agree to put the track there?
+
+Now open **Settings → Memory → Saved memories**. A search here asks a different question. Which details did Relay keep for use in another conversation? You might see a project decision, a short chat summary or nothing about the ferry at all. Relay can miss a detail when it picks information out of a conversation.
+
+Use the type filter to narrow the results to **Project** or **Chat summaries**. If a memory has a link to its source, open it and compare the entry with the original exchange.
+
+## Write down the rule you actually want
+
+Open the field recordings project. If a project memory puts the ferry under Coast, choose **Edit memory** and correct it. If the detail appears only in a chat summary or is missing altogether, choose **Add memory** to create a separate entry. Select **Project**, enter the rule below and save it. Chat summaries keep their own type.
+
+> Group each track by the place we recorded it. The ferry at dusk belongs under City because the recorder was on the pier.
+
+Including the reason gives R7 something to work with when another sound crosses the same boundary. Try a foghorn recorded outside an apartment window. If you only saved the ferry’s new category, R7 would still have to guess what to do with the foghorn.
+
+The **Personal** option fits a preference you want to carry between jobs, like getting a short answer before the details. The recording above uses Personal for a sample preference about how to show departure times. If you want other projects to follow a different clock format, reopen the entry in North Pier, choose Project and save the change. A project memory belongs to its source project. When sharing is on, relevant project details can still come up elsewhere.
+
+<Callout type="info" title="Editing a summary">
+If you rewrite a chat summary, Relay keeps your version fixed. Put a decision you expect to revise in a separate entry so you can find it by name later.
+</Callout>
+
+<Figure src="/src/assets/blog/relay-memory-still.png" alt="Relay lists one personal memory about North Pier departure times below three enabled switches." caption="The example uses Personal. The editor also offers Project for a rule tied to the current folder." align="full" />
+
+## Choose what a new chat can use
+
+The three switches in Memory start on. Change one at a time so you can tell which source you’ve taken away.
+
+| Setting | What changes when you turn it off |
+| --- | --- |
+| Automatic memory | Relay pauses saving and using memory. Messages from that pause stay out of future recall. |
+| Reference past chats | R7 loses the lookup for older exchanges. Saved details and summaries can still inform a reply when memory is on. |
+| Remember across projects | Recall stays within the current project. |
+
+Relay keeps its search index on this PC. The model you choose can receive relevant memories and excerpts when R7 answers. Keep credentials out of chat. Unsaved voice turns, stopped replies and the files you attach stay out of automatic memory.
+
+<Divider variant="orbit" />
+
+## Ask again in a fresh conversation
+
+Start a new chat in the same project. A follow-up in the original chat is a poor test of memory because R7 can still see recent messages there. Give the new chat a question that leaves the answer out.
+
+> Where should the ferry at dusk go in the field recordings collection? What rule did we settle on?
+
+If the answer looks wrong, search for *pier* as well as *ferry*. A distinctive word can help R7 find an earlier exchange when several chats mention the same project. Check **Notes** in the project overview too. Memory controls leave those notes alone, and an older instruction there can still reach R7.
+
+## Keep the transcript and retire an idea
+
+Use **Forget memory** if one saved detail has outlived its usefulness. For a memory taken from a conversation, Relay also takes the source exchange out of automatic lookup. You can still search the original chat yourself.
+
+If a whole conversation explored a direction you dropped, find it in **Chat history** and choose **Forget chat context** on its result. This removes its linked memories and takes those earlier exchanges out of recall. The transcript stays available. Archiving has a different effect. Restoring an archived chat can make its memories available again.
+
+**Clear all memories** also excludes earlier exchanges from automatic recall. New conversations can create entries again while memory is on. For the ferry example, you can leave the rest of your collection alone and change just the rule about where you stood.

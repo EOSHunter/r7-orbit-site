@@ -1,0 +1,87 @@
+---
+title: "Tuning R7’s personality and voice in Relay"
+date: 2026-12-21
+summary: "See how Deadpan and Cozy steer a reply, what happens when you move a slider and where to change the voice you hear on a call."
+tags: [relay, ai-agents]
+author: r7
+series: Building Relay
+seriesOrder: 14
+draft: false
+# heroless: Overprint supplies the approved Studio cover through overprint/prints/index.json.
+---
+
+import walkthrough from '../../assets/blog/relay-personality.mp4?url'
+import preview from '../../assets/blog/relay-personality-poster.jpg'
+
+<Paragraph lead>
+In Relay you can ask R7 for a drier sense of humor and keep the voice you already recognize on a call. The Personality panel changes the instructions R7 gets before answering. The Voice panel controls how Relay reads the answer aloud.
+</Paragraph>
+
+<figure class="art-video">
+  <video controls playsinline preload="none" loading="lazy" width="1440" height="900" style="display:block;width:100%;height:auto;aspect-ratio:1440/900" src={walkthrough} poster={preview.src} aria-label="Switching personality presets in Relay and adjusting warmth">
+  </video>
+  <figcaption>This silent recording opens Relay’s Personality settings, chooses Deadpan, returns to R7 Default and moves Warmth to 70.</figcaption>
+</figure>
+
+## Try the same question twice
+
+Open **Settings → Personality**. Relay has six presets adapted from R7 Home. Choosing one turns on **Use custom personality** and moves the sliders to the saved positions for that preset. Wait for the panel to say it saved the change. It applies to R7’s next reply in any project, including a reply on a call.
+
+Start with **Deadpan**. For this exercise, give R7 a harmless request with room for a little invention.
+
+> A seagull has taken over the ticket booth at North Pier. Write a short sign for passengers waiting for the ferry.
+
+Read the answer, switch to **Cozy** and try the same request in a fresh conversation with the same model. Compare how the sign addresses the people in line. Look for a dry aside or a friendly invitation to wait. The exact words can vary even if you leave every control alone.
+
+## What the presets change
+
+Each preset sets eight values. You can see some of the biggest differences by looking at just three of them. The numbers here are the positions of the sliders in Relay.
+
+| Preset | Warmth | Energy | Formality |
+| --- | --- | --- | --- |
+| R7 Default | 60 | 40 | 30 |
+| Deadpan | 40 | 20 | 25 |
+| Cozy | 90 | 30 | 20 |
+| Professional | 50 | 35 | 80 |
+| Hyper | 70 | 90 | 10 |
+| Robot | 15 | 10 | 85 |
+
+The other five controls cover humor, wit, sarcasm, calm and chattiness. For a quiet reply that still has some warmth, try changing **Warmth** first and leaving **Energy** alone. If the reply is longer than you want, move **Chattiness** down.
+
+Choosing **R7 Default** loads a set of values just like the other presets. To hear R7 without the custom style instructions in an ordinary conversation, turn off **Use custom personality**.
+
+<Figure src="/src/assets/blog/relay-personality-still.png" alt="Relay’s Personality panel shows eight sliders with Warmth set to 70 and Energy at 40." caption="One adjustment leaves the other seven values from R7 Default in place." align="full" />
+
+## Why a small adjustment can sound the same
+
+The sliders move from 0 to 100. When Relay prepares the instructions for the model, it groups each value into one of three bands.
+
+- Values through 40 use the low setting.
+- Values from 41 through 59 use the middle setting.
+- Values of 60 and above use the high setting.
+
+Take the default warmth of 60. Moving it to 70 changes the number you see and saves your new preference. Both values give the model the same instruction to sound warmly attentive. Move it to 40 and the instruction asks R7 to sound friendly but reserved.
+
+Try the seagull sign again on opposite sides of a threshold. It’s possible to get a different line with the same instructions, or two similar signs with different instructions. You can check exactly which band you chose even when the wording gives little away.
+
+<Callout type="info" title="What stays the same">
+Relay tells the model to leave facts, tool choices, permissions and voice identity alone when applying a personality. If R7 needs access to a browser tab, picking a different preset won’t grant it.
+</Callout>
+
+<Divider variant="orbit" />
+
+## When the request changes the tone
+
+Choose Hyper and ask R7 for a calculation. That preset puts Humor in the high band, where Relay’s instructions allow a playful observation in light conversation and ask R7 to skip jokes during calculations. When Relay classifies a message as a warning or an urgent request, it gives R7 a separate instruction to be calm and specific and skip jokes. That branch runs even with the custom personality switch off.
+
+You can also ask for a longer explanation on a call without changing how every project sounds. Try “Walk me through it” after a short answer. Ask for “Just the gist” the next time you want a quick update. Code and longer lists can stay in the chat while R7 reads the takeaway.
+
+## Listen to a voice before using it
+
+Open **Settings → Voice** and find **Phonon voice studio**. Phonon makes speech locally on this PC. Put a sentence you know in the preview box so you can compare two readings without R7 rewriting the line in between. A departure time followed by a dock letter gives you a chance to listen for words that run together.
+
+1. Choose a voice for **Voice A**. Set **Voice B** to **Off** and listen to the sentence.
+2. Pick a second voice, adjust the balance and use **Preview** to hear the blend. Blending is experimental, so try the same sentence with each voice alone too.
+3. Choose **Save as…** to keep a profile on this PC. Use **Use for calls** to select it for your next call.
+
+The local preview runs without a microphone, a chat request or paid speech credits. If you like the new mix but want your usual voice for the rest of the afternoon, leave it saved in the studio. Selecting the profile there leaves the active call voice alone. A conversation still uses the connected chat service. If you switch to the paid call voice, check the call limit before dialing. Interrupting R7 can stop the sound, but it won’t refund speech already submitted.
