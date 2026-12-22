@@ -107,7 +107,9 @@ test('stage a static build and exercise the Git release against a local bare rem
     JSON.parse(await git(remote, 'show', 'main:src/data/benchmarks/' + result.modelKey + '--duck-season.json')).score,
     8.75,
   );
-  for (const number of [5, 9]) {
+  for (const [index, project] of projects.entries()) {
+    if (!project.privateAssets) continue;
+    const number = index + 1;
     const { title, revision, promptHash } = projects[number - 1];
     const draft = await prepare({ folder, entry: { ...entry, number, title, revision, promptHash } }, base);
     const review = await reviewed(draft.ticket, base);

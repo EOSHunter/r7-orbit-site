@@ -3,12 +3,12 @@
 Start a new saved benchmark in Relay. Use the original chat for all three steps.
 
 1. Say or type **I give Duck Season an 8.5 out of 10**. Add **because** and a short comment to include a public note. The score stays local until publication. **Show benchmark scores** lists this chat's attempts. If the project ran twice, use **Score task 2 8.5/10** with the right task number.
-2. Say **Prepare benchmark Duck Season** or **Prepare benchmark task 2**. Check the opening screenshot, score, note, model, effort, prompt revision, destination and file list. Inspect the staged files for private data and confirm rights to share them. Soundwave and Art Desk use private assets. Only the reviewed screenshot and result go online for these two. Check that the screenshot itself can be shared.
+2. Say **Prepare benchmark Duck Season** or **Prepare benchmark task 2**. Check the opening screenshot, score, note, model, effort, prompt revision, destination and file list. Inspect the staged files for private data and confirm rights to share them. Check that the screenshot itself can be shared.
 3. Type the exact **Publish benchmark** command Relay gives you in that chat. The code is single use, expires after 30 minutes and is cleared on a new review, a score change or a restart. Relay checks the staged files again before publishing. Saving a new result for the same model key and project replaces the previous score.
 
 Use a finished first attempt. Follow-up edits in a worker chat disqualify it. A saved rating accepts 0 through 10 with up to two decimal places. Older runs lack the prompt and model details needed for publication.
 
-The first published result automatically adds a leaderboard row and a model page with all nine project slots. Relay uses provider, model ID and effort to group scores, and matches the project by its numbered prompt and revision. A partial average only counts published scores.
+The first published result automatically adds a leaderboard row and a model page with all project slots. Relay uses provider, model ID and effort to group scores, and matches the project by its numbered prompt and revision. A partial average only counts published scores.
 
 ## Local installation
 

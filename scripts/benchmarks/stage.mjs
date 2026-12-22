@@ -11,7 +11,7 @@ const digest = (data) => createHash('sha256').update(data).digest('hex');
 export const staging = join(homedir(), '.relay', 'benchmark-releases');
 const skip =
   /^(?:\.|node_modules$|__pycache__$|(?:secret|credential|password|token|private|auth|settings\.json|config\.json|package|vite\.config|tsconfig|relay[- ](?:docs|attachments|images|chats)|README|test[.s-]|research|verification|coverage|screenshots|captures|docs|tools|scripts?\.test|manifest\.lock))/i;
-const packs = { 1: 'LastStand-Sources', 3: 'RelayAd-Sources', 5: 'Soundwave-Sources', 9: 'ArtDesk-Sources' };
+const packs = { 'last-stand': 'LastStand-Sources', 'the-relay-ad': 'RelayAd-Sources' };
 const asset =
   /\.(?:html?|js|mjs|css|json|webmanifest|png|jpe?g|webp|svg|avif|gif|ico|woff2?|ttf|otf|mp3|wav|ogg|m4a|mp4|webm|glb|gltf|bin|wasm|hdr|ktx2|obj|mtl|vtt)$/i;
 async function ordinary(path) {
@@ -172,7 +172,7 @@ export async function prepare({ folder, entry }, base = staging) {
     dir = join(base, id),
     out = join(dir, 'out');
   await mkdir(out, { recursive: true });
-  const { files, size } = await collect(root, out, packs[entry.number]);
+  const { files, size } = await collect(root, out, packs[projects[entry.number - 1]?.id]);
   if (!files.some((f) => f.path === 'index.html'))
     throw Error('No static index.html at the build root. Export a static site to dist first.');
   const result = { ...resultFor(entry, digest(JSON.stringify(files))), release: id };

@@ -369,8 +369,8 @@ Blog, news and Learn pages share the Overprint article styles in `overprint/arti
 
 ## Relay benchmarks
 
-The Benchmarks link opens `/benchmarks/` with one row per model and effort, ordered by average. Each of the nine Relay projects has equal weight. A zero counts. Missing scores stay out of the average and partial rows show how many projects count. Equal displayed scores share a rank. Choose a project at `/benchmarks/projects/<project>/` or a model at `/benchmarks/<modelKey>/`. Each result lives at `/benchmarks/<modelKey>/<project>/`.
+The Benchmarks link opens `/benchmarks/` with one row per model and effort, ordered by average. Each Relay project has equal weight. A zero counts. Missing scores stay out of the average and partial rows show how many projects count. Equal displayed scores share a rank. Choose a project at `/benchmarks/projects/<project>/` or a model at `/benchmarks/<modelKey>/`. Each result lives at `/benchmarks/<modelKey>/<project>/`.
 
 Only reviewed results from new runs go in `src/data/benchmarks/`. One result per model key and project can be current. The site creates the model page and ranking from the first published result. Provider, model ID and effort determine the key. Both development and production start empty. The marks come from the [OpenAI logo kit](https://openai.com/brand/) and [Anthropic's pinned-tab icon](https://www.anthropic.com/images/icons/safari-pinned-tab.svg).
 
-[Publishing from Relay](BENCHMARKS.md) uses a local review and a checked branch. The reader stays static. Each playable build opens on its own origin. Soundwave and Art Desk keep their private source packs and builds on the scoring computer.
+[Publishing from Relay](BENCHMARKS.md) uses a local review and a checked branch. The reader stays static. Each playable build opens on its own origin. The launch catalog matches the seven Revision D briefs in Relay.

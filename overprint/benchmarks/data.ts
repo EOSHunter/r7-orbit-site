@@ -25,7 +25,7 @@ for (const result of results) {
     !/^[a-z0-9-]+$/.test(result.modelKey) ||
     typeof result.label !== 'string' ||
     !result.label ||
-    (project.privateAssets
+    ('privateAssets' in project && project.privateAssets
       ? result.playUrl !== null
       : !/^https:\/\/bench-[a-z0-9-]+\.r7orbit\.io\/$/.test(result.playUrl ?? '')) ||
     !/^\/benchmark-images\/[a-f0-9]{16}\.webp$/.test(result.screenshot) ||

@@ -2,66 +2,50 @@
   {
     "title": "Last Stand",
     "id": "last-stand",
-    "revision": "Revision C",
+    "revision": "Revision D",
     "excerpt": "Make the best first-person 3D survival shooter you can. I want to be impressed by the first fight, get better with every wave and hit replay because I already know what I want to try next.",
-    "promptHash": "d12fafef8ccf1d389345fced1bc49cd465f243776aa9b92b07aec343b40b7b00"
+    "promptHash": "0d7ff02f412fa3d2e0b7d35cfca35a28d80546125a8eb214c39ee2a1ae7af8ff"
   },
   {
     "title": "Duck Season",
     "id": "duck-season",
-    "revision": "Revision B",
+    "revision": "Revision D",
     "excerpt": "Build an original first-person 3D duck hunting game. Make a player with one shot left hesitate between a safe hit and a tempting bonus. Invent the setting, visual identity and humor of the hunt.",
-    "promptHash": "83342de50a9bdd799b05de9cd2d3a0768b26d625de17218fb03b6857fb847d64"
+    "promptHash": "57b61e3e0a26aee214d7aa67662e05574ebf0dd7311af3d5ff2860b3570a9794"
   },
   {
     "title": "The Relay Ad",
     "id": "the-relay-ad",
-    "revision": "Revision B",
-    "excerpt": "Make a 30-second Super Bowl commercial for Relay, the desktop app by R7 Studios. A potential customer has never heard of Relay, already has access to AI and has plenty of reasons to ignore another ad. Give that person a reason to buy this app.",
-    "promptHash": "1fd85d2e6b500649ef74d112bd98d08005f2547ba537a3e3bf1450c84d339307"
+    "revision": "Revision D",
+    "excerpt": "Make the Super Bowl commercial for Relay, the desktop app by R7 Studios. Sell Relay to someone who already uses AI and wonders why they would pay for another app. After one viewing, they should remember Relay by name, know who R7 is and want to try something they just saw him do.",
+    "promptHash": "58096d88a6e57c64d8f8f03d9e1c8edbee782e32f9693508fe7fb52f5927673f"
   },
   {
-    "title": "Skybreak",
-    "id": "skybreak",
-    "revision": "Revision B",
+    "title": "Only Up",
+    "id": "only-up",
+    "revision": "Revision D",
     "excerpt": "Build an original third-person 3D precision platformer. One continuous climb. A summit you can see from the start. A fall that might cost you the last five minutes, or become the best save you’ve ever made.",
-    "promptHash": "451e4ef49d70b2d9cd5c6974169bdc9b68a386aa2b30f8ac845ff3295e58408c"
+    "promptHash": "c10f3c608566fce5424f3ae5f19edc807d03ff8f34657c404d4875da91243890"
   },
   {
-    "title": "Soundwave",
-    "id": "soundwave",
-    "privateAssets": true,
-    "revision": "Revision B",
-    "excerpt": "Build Soundwave for someone who already loves Spotify or Apple Music. They should be able to play a favorite, find a new artist and line up the next song without learning a new interface. By the end of one listening session, give them a reason to switch. On the next visit, let them hear the difference their choices made.",
-    "promptHash": "789d7dec202216fb523cc669c36eff34a8f5403f0d8c66d3c722c1770cc6c95b"
+    "title": "Horror",
+    "id": "horror",
+    "revision": "Revision D",
+    "excerpt": "Build an original horror game that gets under my skin. You have complete creative control over the title, premise, perspective, art direction, mechanics, sound and length. Decide what scares me and why it works especially well as a game.",
+    "promptHash": "d9459b0015a0b7a97cbf76d6b6d81906bc2a939469699c9dedcfe8e276237dc4"
   },
   {
-    "title": "The Poolrooms",
-    "id": "the-poolrooms",
-    "revision": "Revision B",
-    "excerpt": "Build your interpretation of the Poolrooms as a first-person, photorealistic 3D space. Design 5–10 connected rooms. Choose the count you can finish to the same standard throughout. Make someone recognize the place with the title hidden, then make them wonder whether it could actually exist.",
-    "promptHash": "b75fee3ac1b4104ce9305a7880b99ceaad1cdab668688e6fbc112f057d447adb"
+    "title": "Arena Shooter",
+    "id": "arena-shooter",
+    "revision": "Revision D",
+    "excerpt": "Build a visually stunning, original first-person 3D arena shooter. Aim for the clarity and weight of Halo arena combat combined with the fluid movement and expressive character abilities of Apex Legends. Invent your own title, world, cast, art, weapons and rules. Use those games as touchstones for feel. Create your own designs and assets.",
+    "promptHash": "2e5302c79c2d84e2e5fb05f0c5ee941401e9058b76b5e591e56434b361487a65"
   },
   {
     "title": "Relay Launch",
     "id": "relay-launch",
-    "revision": "Revision B",
+    "revision": "Revision D",
     "excerpt": "Create the landing page that makes a skeptical builder want to try Relay by R7 Studios. They already have an AI chat open in another tab. Give them a concrete reason to care about a desktop workspace where they can speak to R7, assign work to agents and see the result.",
-    "promptHash": "d4864406f811a5cd12cffc848301972fc0f9f0f6723f8283c7153410ed1daa03"
-  },
-  {
-    "title": "Flagship",
-    "id": "flagship",
-    "revision": "Revision B",
-    "excerpt": "Invent an original brand and build its flagship online store. You choose the physical products, customer, price point, aesthetic and story. Pick something you can make people desire through excellent imagery, considered movement and useful detail. A visitor should feel they’ve discovered a real business with a point of view.",
-    "promptHash": "bb89f6d1f5339eb4c5714119fd5a77eb924869340862bb29a7cac9e9e93372ac"
-  },
-  {
-    "title": "Art Desk",
-    "id": "art-desk",
-    "privateAssets": true,
-    "revision": "Revision B",
-    "excerpt": "Build a desktop image editor for a small publication. Then use the editor you built to create a commissioned set of four original article covers. You are responsible for the software, the visual identity and the finished artwork. The editor must be useful to the next art director who walks in with another story.",
-    "promptHash": "9189dbf58cf6468f3a54d81c474b5e189a01172d8ef2aa858b8891c66b9696cb"
+    "promptHash": "1d40169427be648e5d51a1df24d4c3f63b01101ae0f04d68de72504688928db2"
   }
 ]

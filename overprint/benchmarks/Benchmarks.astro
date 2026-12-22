@@ -35,7 +35,7 @@ function provider(id: string) {
   return { name: id, logo: undefined };
 }
 const leadImage = lead && resultFor(lead.model, lead.best.id)?.screenshot;
-const playable = ['duck-season', 'last-stand', 'skybreak', 'the-poolrooms'];
+const playable = ['duck-season', 'last-stand', 'only-up', 'horror', 'arena-shooter'];
 ---
 
 <Frame
@@ -43,7 +43,7 @@ const playable = ['duck-season', 'last-stand', 'skybreak', 'the-poolrooms'];
   {title}
   current="/benchmarks/"
   noindex={!models.length || !!(project && model && !result)}
-  description="Explore the nine Relay benchmark projects by model. Open a build, read its prompt and see Hunter’s score."
+  description="Explore Relay benchmarks by model. Open a build, read its prompt and see Hunter’s score."
 >
   <div class="op-wrap bench" data-release={result?.release}>
     {!model ? (
@@ -53,7 +53,7 @@ const playable = ['duck-season', 'last-stand', 'skybreak', 'the-poolrooms'];
             <h1 class="op-display">
               Benchmarks<span>.</span>
             </h1>
-            <p class="op-deck">Nine Relay projects. One attempt per prompt. Scored by Hunter out of 10.</p>
+            <p class="op-deck">{projects.length} Relay projects. One attempt per prompt. Scored by Hunter out of 10.</p>
           </div>
           <nav class="bench-tabs" aria-label="Filter benchmark scores">
             <a href="/benchmarks/" aria-current={!project ? 'page' : undefined}>
@@ -124,7 +124,7 @@ const playable = ['duck-season', 'last-stand', 'skybreak', 'the-poolrooms'];
           {play && (
             <a class="op-btn" target="_blank" rel="noopener noreferrer" href={play}>
               <Icon name="play" />
-              {playable.includes(project.id) ? 'Play game' : 'Open build'}
+              {playable.includes(project.id) ? 'Play game' : project.id === 'the-relay-ad' ? 'Watch ad' : 'Open build'}
               <Icon name="jump" />
             </a>
           )}

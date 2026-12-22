@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { viewports, watchPage } from './helpers.js';
+import projects from '../overprint/benchmarks/projects.json' with { type: 'json' };
 
 for (const viewport of viewports) {
   test('browse benchmarks at ' + viewport.name, async ({ page, baseURL }) => {
@@ -17,7 +18,7 @@ for (const viewport of viewports) {
     if (await page.locator('.ranking a').count()) {
       await page.locator('.ranking a').first().press('Enter');
       const links = page.locator('.project-list a');
-      await expect(links).toHaveCount(9);
+      await expect(links).toHaveCount(projects.length);
       await check();
       await links.nth(1).press('Enter');
       await expect(page.locator('.run-page')).toBeVisible();
@@ -30,7 +31,7 @@ for (const viewport of viewports) {
       await page.locator('.bench-trail a').first().click();
     }
     await page.locator('.project-picker summary').click();
-    await expect(page.locator('.project-picker a')).toHaveCount(9);
+    await expect(page.locator('.project-picker a')).toHaveCount(projects.length);
     await page.locator('.project-picker summary').press('Escape');
     await expect(page.locator('.project-picker a').first()).toBeHidden();
     await page.locator('.project-picker summary').click();
