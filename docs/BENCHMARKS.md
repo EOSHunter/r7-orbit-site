@@ -10,6 +10,14 @@ Use a finished first attempt. Follow-up edits in a worker chat disqualify it. A 
 
 The first published result automatically adds a leaderboard row and a model page with all project slots. Relay uses provider, model ID and effort to group scores, and matches the project by its numbered prompt and revision. A partial average only counts published scores.
 
+## Add a benchmark from Relay
+
+Brainstorm in a parent chat and ask Relay to draft a new benchmark. Review the full prompt and its short public excerpt. Say **Save benchmark** to add the next numbered brief to Relay Benchmarks. The prompt stays local.
+
+Say **Prepare benchmark catalog**. Relay compares the saved prompts with main and shows the new project names, types, revisions, excerpts and links. Type the one-time confirmation to publish the additions. The site also stores a fingerprint of each brief so it can check a result against the exact prompt. The first result for a new project follows the normal scoring workflow. The catalog can grow beyond the number of tasks Relay runs in parallel.
+
+The catalog only accepts additions. Keep published prompts in order. For a new version of an existing test, give it a distinct title and the next number. This keeps older results tied to the original test.
+
 ## Local installation
 
 Use a trusted checkout with the site dependencies, Playwright Chromium and Node installed. Set `~/.relay/benchmark-publisher.json` to a JSON object with absolute paths for `node` (the Node executable) and `script` (this checkout's `scripts/benchmarks/publish.mjs`). Keep that checkout in place or update the path when moving it. Use Git and GitHub CLI with access to the site and the global Windows Wrangler install signed into the site's Cloudflare account. Credentials stay outside the config. The initial Benchmarks feature and matching prompt catalog must already be on the site's main branch for publication.

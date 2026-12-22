@@ -3,9 +3,10 @@ import { promisify } from 'node:util';
 import { setTimeout as wait } from 'node:timers/promises';
 import { join, dirname, resolve } from 'node:path';
 import { homedir, tmpdir } from 'node:os';
-import { readFile, mkdir, mkdtemp, copyFile } from 'node:fs/promises';
+import { readFile, mkdir, mkdtemp, copyFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
-import { prepare, reviewed } from './stage.mjs';
+import localProjects from '../../overprint/benchmarks/projects.json' with { type: 'json' };
+import { prepare, prepareCatalog, reviewed } from './stage.mjs';
 
 const repo = 'EOSHunter/r7-orbit-site';
 const execute = promisify(execFile);
@@ -34,6 +35,21 @@ async function until(read, attempts, ms, delay) {
     if (i + 1 < attempts) await delay(ms);
   }
   return false;
+}
+
+const catalogPath = 'overprint/benchmarks/projects.json';
+export async function liveCatalog() {
+  const data = await command(
+    dirname(process.argv[1]),
+    'gh',
+    'api',
+    'repos/' + repo + '/contents/' + catalogPath + '?ref=main',
+    '-H',
+    'Accept: application/vnd.github.raw+json',
+  );
+  const catalog = JSON.parse(data);
+  if (!Array.isArray(catalog)) throw Error('The live benchmark catalog is unavailable.');
+  return catalog;
 }
 
 export async function publish(ticket, { run = command, delay = wait, request = fetch, base } = {}) {
@@ -69,21 +85,29 @@ export async function publish(ticket, { run = command, delay = wait, request = f
   );
   await git('sparse-checkout', 'set', 'src/data/benchmarks', 'public/benchmark-images', 'overprint/benchmarks');
   const parent = await git('rev-parse', 'HEAD');
-  const catalog = await git('show', 'HEAD:overprint/benchmarks/projects.json').catch(() => null);
-  if (!catalog || !JSON.parse(catalog).some((p) => p.id === result.project && p.promptHash === result.promptHash))
-    throw Error('The matching Benchmarks page and prompt revision must be on main before a run can go live.');
+  const catalog = JSON.parse(await git('show', 'HEAD:' + catalogPath));
   await git('switch', '-c', branch);
-  const metadata = 'src/data/benchmarks/' + result.modelKey + '--' + result.project + '.json';
-  const screenshot = 'public' + result.screenshot;
-  for (const [path, file] of [
-    [metadata, 'result.json'],
-    [screenshot, 'screenshot.webp'],
-  ]) {
-    await mkdir(dirname(join(work, path)), { recursive: true });
-    await copyFile(join(dir, file), join(work, path));
+  if (result.catalog) {
+    if (JSON.stringify(catalog) !== JSON.stringify(result.catalog.slice(0, result.previous)))
+      throw Error('The published catalog changed. Prepare the benchmark catalog again.');
+    await writeFile(join(work, catalogPath), JSON.stringify(result.catalog, null, 2) + '\n');
+    await git('add', '--', catalogPath);
+    await git('commit', '-m', 'Add reviewed Relay benchmark prompts');
+  } else {
+    if (!catalog.some((p) => p.id === result.project && p.promptHash === result.promptHash))
+      throw Error('Publish the matching benchmark prompt before publishing a run.');
+    const metadata = 'src/data/benchmarks/' + result.modelKey + '--' + result.project + '.json';
+    const screenshot = 'public' + result.screenshot;
+    for (const [path, file] of [
+      [metadata, 'result.json'],
+      [screenshot, 'screenshot.webp'],
+    ]) {
+      await mkdir(dirname(join(work, path)), { recursive: true });
+      await copyFile(join(dir, file), join(work, path));
+    }
+    await git('add', '--', metadata, screenshot);
+    await git('commit', '-m', 'Publish reviewed benchmark for ' + result.project);
   }
-  await git('add', '--', metadata, screenshot);
-  await git('commit', '-m', 'Publish reviewed benchmark for ' + result.project);
   const sha = await git('rev-parse', 'HEAD');
   await reviewed(ticket, base);
   await git('push', 'origin', branch);
@@ -144,9 +168,18 @@ export async function publish(ticket, { run = command, delay = wait, request = f
         '. Review the current site before retrying.',
     };
   }
-  const page = 'https://r7orbit.io/benchmarks/' + result.modelKey + '/' + result.project + '/';
+  const page = result.catalog
+    ? 'https://r7orbit.io/benchmarks/'
+    : 'https://r7orbit.io/benchmarks/' + result.modelKey + '/' + result.project + '/';
   const live = async () => {
     const html = await get(page);
+    if (result.catalog)
+      return result.catalog
+        .slice(result.previous)
+        .every(
+          (p) =>
+            html.includes('data-prompt="' + p.promptHash + '"') && html.includes('/benchmarks/projects/' + p.id + '/'),
+        );
     return (
       (!result.playUrl || html.includes(result.playUrl)) &&
       html.includes(result.screenshot) &&
@@ -177,9 +210,20 @@ if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.m
     let raw = '';
     for await (const chunk of process.stdin) raw += chunk;
     const input = JSON.parse(raw);
-    if (input.action !== process.argv[2] || !['prepare', 'publish'].includes(input.action))
+    if (input.action !== process.argv[2] || !['prepare', 'publish', 'catalog'].includes(input.action))
       throw Error('Unknown operation.');
-    const result = input.action === 'prepare' ? await prepare(input) : await publish(input.ticket);
+    let result;
+    if (input.action === 'catalog') result = await prepareCatalog(input.prompts, await liveCatalog());
+    else if (input.action === 'publish') result = await publish(input.ticket);
+    else {
+      const catalog =
+        localProjects[input.entry.number - 1]?.promptHash === input.entry.promptHash
+          ? localProjects
+          : await liveCatalog();
+      if (!catalog[input.entry.number - 1])
+        throw Error('This is a new project. Say “Prepare benchmark catalog” to review it for the site first.');
+      result = await prepare(input, undefined, catalog);
+    }
     process.stdout.write(JSON.stringify(result));
   } catch (error) {
     console.error('Benchmark: ' + error.message.split('\n')[0]);

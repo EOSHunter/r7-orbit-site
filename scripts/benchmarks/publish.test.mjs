@@ -6,7 +6,7 @@ import { mkdtemp, mkdir, writeFile, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import projects from '../../overprint/benchmarks/projects.json' with { type: 'json' };
-import { prepare, reviewed, resultFor } from './stage.mjs';
+import { prepare, prepareCatalog, reviewed, resultFor } from './stage.mjs';
 import { publish } from './publish.mjs';
 
 const entry = {
@@ -127,6 +127,34 @@ test('stage a static build and exercise the Git release against a local bare rem
     assert.match(response.message, /Published and verified/);
     assert.deepEqual(events, ['branch', 'check', 'main']);
   }
+  const next = {
+    title: 'Test project',
+    kind: 'game',
+    revision: 'Revision A',
+    excerpt: 'A new test project.',
+    promptHash: 'b'.repeat(64),
+  };
+  const prompts = [...projects, next];
+  await assert.rejects(prepareCatalog([next], projects, base), /changed or moved/);
+  await assert.rejects(prepareCatalog([...prompts, next], projects, base), /distinct/);
+  const addition = await prepareCatalog(prompts, projects, base);
+  events.length = 0;
+  const release = await publish(addition.ticket, {
+    ...options,
+    request: async (url) => {
+      assert.ok(url.startsWith('https://r7orbit.io/benchmarks/?'));
+      return new Response('data-prompt="' + next.promptHash + '" /benchmarks/projects/test-project/');
+    },
+  });
+  assert.match(release.message, /Published and verified/);
+  assert.deepEqual(events, ['branch', 'check', 'main']);
+  const live = JSON.parse(await git(remote, 'show', 'main:overprint/benchmarks/projects.json'));
+  assert.deepEqual(live.slice(0, -1), projects);
+  assert.equal(live.at(-1).id, 'test-project');
+  assert.equal((await prepareCatalog(prompts, live, base)).ticket, undefined);
+  await assert.rejects(publish(addition.ticket, options), /catalog changed/);
+  const added = await prepare({ folder, entry: { ...entry, ...next, number: prompts.length } }, base, live);
+  assert.equal((await reviewed(added.ticket, base)).result.project, 'test-project');
   await writeFile(join(dir, 'out', 'index.html'), 'changed');
   await assert.rejects(reviewed(ticket, base), /changed/);
 });

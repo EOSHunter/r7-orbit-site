@@ -104,8 +104,8 @@ export async function capture(out, files) {
   }
 }
 
-export function resultFor(entry, buildHash) {
-  const project = projects[entry.number - 1];
+export function resultFor(entry, buildHash, catalog = projects) {
+  const project = catalog[entry.number - 1];
   if (
     !project ||
     entry.title !== project.title ||
@@ -157,7 +157,7 @@ export function resultFor(entry, buildHash) {
   };
 }
 
-export async function prepare({ folder, entry }, base = staging) {
+export async function prepare({ folder, entry }, base = staging, catalog = projects) {
   if (basename(dirname(folder)) !== 'Agent Runs') throw Error('Choose a Relay attempt folder.');
   await ordinary(folder);
   const dist = join(folder, 'dist');
@@ -172,10 +172,10 @@ export async function prepare({ folder, entry }, base = staging) {
     dir = join(base, id),
     out = join(dir, 'out');
   await mkdir(out, { recursive: true });
-  const { files, size } = await collect(root, out, packs[projects[entry.number - 1]?.id]);
+  const { files, size } = await collect(root, out, packs[catalog[entry.number - 1]?.id]);
   if (!files.some((f) => f.path === 'index.html'))
     throw Error('No static index.html at the build root. Export a static site to dist first.');
-  const result = { ...resultFor(entry, digest(JSON.stringify(files))), release: id };
+  const result = { ...resultFor(entry, digest(JSON.stringify(files)), catalog), release: id };
   const image = await capture(out, files);
   if (result.playUrl) {
     const worker = new URL(result.playUrl).hostname.split('.')[0];
@@ -229,6 +229,72 @@ export async function prepare({ folder, entry }, base = staging) {
       { name: 'benchmark.webp', data: image.toString('base64') },
       { name: 'upload-list.json', data: Buffer.from(json(uploads)).toString('base64') },
     ],
+  };
+}
+
+// Relay sends only the reviewed public fields and a digest of each private brief.
+export async function prepareCatalog(prompts, current, base = staging) {
+  if (!Array.isArray(prompts) || !prompts.length || prompts.length > 999 || !Array.isArray(current))
+    throw Error('Choose the numbered Relay benchmark prompts.');
+  for (const [i, prior] of current.entries()) {
+    const brief = prompts[i];
+    if (
+      !brief ||
+      brief.title !== prior.title ||
+      brief.promptHash !== prior.promptHash ||
+      brief.revision !== prior.revision
+    )
+      throw Error(
+        'Prompt ' +
+          (i + 1) +
+          ' changed or moved. Keep the published brief and add a new numbered version so existing scores keep their meaning.',
+      );
+  }
+  const ids = new Set(current.map((p) => p.id));
+  const additions = prompts.slice(current.length).map(({ title, kind, excerpt, promptHash, revision }) => {
+    if (
+      ![title, kind, excerpt, promptHash, revision].every(
+        (value) => typeof value === 'string' && value.trim() && !/[\p{Cc}]/u.test(value),
+      ) ||
+      title.length > 80 ||
+      excerpt.length > 600 ||
+      !['game', 'video', 'app'].includes(kind) ||
+      !/^Revision [A-Z]$/.test(revision) ||
+      !/^[a-f0-9]{64}$/.test(promptHash) ||
+      contactProblems([title, excerpt].join(' ')).length
+    )
+      throw Error('Check the new title, public excerpt, type and revision before publishing.');
+    const id = title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .slice(0, 32)
+      .replace(/^-|-$/g, '');
+    if (!id || ids.has(id)) throw Error('Choose a distinct benchmark title for ' + title + '.');
+    ids.add(id);
+    return { title, id, revision, excerpt, promptHash, kind };
+  });
+  if (!additions.length) return { message: 'All saved benchmark prompts are already on the site.' };
+  const id = randomUUID(),
+    dir = join(base, id);
+  await mkdir(dir, { recursive: true });
+  const result = { catalog: [...current, ...additions], previous: current.length };
+  await writeFile(join(dir, 'result.json'), JSON.stringify(result));
+  const ticket = { id, hash: digest(JSON.stringify(await collect(dir))) };
+  return {
+    ticket,
+    message: [
+      'Add ' +
+        additions.length +
+        ' benchmark project(s) to https://r7orbit.io/benchmarks/. No scores or build files will be uploaded.',
+      ...additions.map((p) =>
+        [
+          p.title + ' · ' + p.revision + ' · ' + p.kind,
+          p.excerpt,
+          'https://r7orbit.io/benchmarks/projects/' + p.id + '/',
+        ].join('\n'),
+      ),
+      'Only these public fields and the prompt fingerprint go to the site. The full brief stays local.',
+    ].join('\n\n'),
   };
 }
 

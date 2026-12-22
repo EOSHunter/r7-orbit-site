@@ -35,7 +35,7 @@ function provider(id: string) {
   return { name: id, logo: undefined };
 }
 const leadImage = lead && resultFor(lead.model, lead.best.id)?.screenshot;
-const playable = ['duck-season', 'last-stand', 'only-up', 'horror', 'arena-shooter'];
+const action = project?.kind === 'game' ? 'Play game' : project?.kind === 'video' ? 'Watch video' : 'Open build';
 ---
 
 <Frame
@@ -63,7 +63,11 @@ const playable = ['duck-season', 'last-stand', 'only-up', 'horror', 'arena-shoot
               <summary class:list={{ chosen: !!project }}>{project?.title ?? 'By project'}</summary>
               <div>
                 {projects.map((p) => (
-                  <a href={url(undefined, p)} aria-current={project?.id === p.id ? 'page' : undefined}>
+                  <a
+                    href={url(undefined, p)}
+                    data-prompt={p.promptHash}
+                    aria-current={project?.id === p.id ? 'page' : undefined}
+                  >
                     {p.title}
                   </a>
                 ))}
@@ -124,7 +128,7 @@ const playable = ['duck-season', 'last-stand', 'only-up', 'horror', 'arena-shoot
           {play && (
             <a class="op-btn" target="_blank" rel="noopener noreferrer" href={play}>
               <Icon name="play" />
-              {playable.includes(project.id) ? 'Play game' : project.id === 'the-relay-ad' ? 'Watch ad' : 'Open build'}
+              {action}
               <Icon name="jump" />
             </a>
           )}
