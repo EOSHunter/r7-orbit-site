@@ -1,0 +1,230 @@
+---
+import Frame from '../Frame.astro';
+import Icon from '../PressIcon.astro';
+import { loadEdition } from '../edition';
+import { number } from '../marks';
+import { average, formatted, ranked } from '../../src/lib/benchmark-scores';
+import { models, projects, scores, resultFor, url, type Model } from './data';
+import openai from './openai.svg?url';
+import anthropic from './anthropic.svg?url';
+import './board.css';
+
+interface Props {
+  model?: Model;
+  project?: (typeof projects)[number];
+}
+const { model, project } = Astro.props;
+const edition = await loadEdition();
+const title = [project?.title, model?.label, 'Benchmarks'].filter(Boolean).join(' · ');
+const table = ranked(
+  models.map((m) => {
+    const list = scores(m);
+    const score = project ? list[projects.findIndex((p) => p.id === project.id)] : average(list);
+    const best = project ?? projects[list.indexOf(Math.max(...list.map((s) => s ?? -1)))];
+    return { model: m, score, count: list.filter((s) => s !== null).length, best };
+  }),
+);
+const lead = table.find((row) => row.score !== null);
+const selected = model && project ? scores(model)[projects.findIndex((p) => p.id === project.id)] : null;
+const result = model && project ? resultFor(model, project.id) : undefined;
+const screenshot = result?.screenshot;
+const play = result?.playUrl;
+function provider(id: string) {
+  if (/^(codex|openai)$/i.test(id)) return { name: 'OpenAI', logo: openai };
+  if (/^(anthropic|claude)$/i.test(id)) return { name: 'Anthropic', logo: anthropic };
+  return { name: id, logo: undefined };
+}
+const leadImage = lead && resultFor(lead.model, lead.best.id)?.screenshot;
+const playable = ['duck-season', 'last-stand', 'skybreak', 'the-poolrooms'];
+---
+
+<Frame
+  {edition}
+  {title}
+  current="/benchmarks/"
+  noindex={!models.length || !!(project && model && !result)}
+  description="Explore the nine Relay benchmark projects by model. Open a build, read its prompt and see Hunter’s score."
+>
+  <div class="op-wrap bench" data-release={result?.release}>
+    {!model ? (
+      <>
+        <div class="leader-head">
+          <div>
+            <h1 class="op-display">
+              Benchmarks<span>.</span>
+            </h1>
+            <p class="op-deck">Nine Relay projects. One attempt per prompt. Scored by Hunter out of 10.</p>
+          </div>
+          <nav class="bench-tabs" aria-label="Filter benchmark scores">
+            <a href="/benchmarks/" aria-current={!project ? 'page' : undefined}>
+              Overall
+            </a>
+            <details class="project-picker">
+              <summary class:list={{ chosen: !!project }}>{project?.title ?? 'By project'}</summary>
+              <div>
+                {projects.map((p) => (
+                  <a href={url(undefined, p)} aria-current={project?.id === p.id ? 'page' : undefined}>
+                    {p.title}
+                  </a>
+                ))}
+              </div>
+            </details>
+          </nav>
+        </div>
+      </>
+    ) : (
+      <>
+        <nav class="bench-trail" aria-label="Breadcrumb">
+          <a href="/benchmarks/">Benchmarks</a>
+          {project && (
+            <>
+              <span>/</span>
+              <a href={url(model)}>{model.label}</a>
+            </>
+          )}
+        </nav>
+        <h1 class:list={{ 'op-display': !!project }}>{project?.title ?? model.label}</h1>
+        {!project && (
+          <p class="op-label model-caption">
+            {provider(model.provider).name} · {model.effort || 'Default'} effort · {formatted(average(scores(model)))}{' '}
+            average
+          </p>
+        )}
+      </>
+    )}
+    {project && model ? (
+      <div class="run-page">
+        <div>
+          {screenshot ? (
+            <figure>
+              <button type="button" data-art aria-label="Enlarge screenshot">
+                <img
+                  src={screenshot}
+                  width="1440"
+                  height="810"
+                  alt={project.title + ' opening screen by ' + model.label}
+                />
+              </button>
+            </figure>
+          ) : (
+            <p class="op-deck">No build published yet.</p>
+          )}
+        </div>
+        <div class="run-info">
+          <p class="op-label">
+            {provider(model.provider).name} / {model.effort || 'Default'} effort
+          </p>
+          <h2>{model.label}</h2>
+          {selected !== null && (
+            <p class="run-score">
+              <strong class="op-display">{formatted(selected)}</strong> / 10
+            </p>
+          )}
+          {result?.note && <p class="judge">{result.note}</p>}
+          {play && (
+            <a class="op-btn" target="_blank" rel="noopener noreferrer" href={play}>
+              <Icon name="play" />
+              {playable.includes(project.id) ? 'Play game' : 'Open build'}
+              <Icon name="jump" />
+            </a>
+          )}
+          {result && !play && <p class="op-caption">The source material is private, so the build stays offline.</p>}
+          {play && <small class="op-caption">Opens in a new tab</small>}
+          <details open={!play}>
+            <summary>Prompt excerpt · {project.revision}</summary>
+            <p>{project.excerpt}</p>
+          </details>
+        </div>
+      </div>
+    ) : model ? (
+      <ul class="project-list">
+        {projects.map((p, i) => {
+          const record = model && resultFor(model, p.id);
+          return (
+            <li>
+              <a href={url(model, p)}>
+                <span class="op-label">{number(i + 1)}</span>
+                {record && <img alt="" src={record.screenshot} width="80" height="45" />}
+                <strong>{p.title}</strong>
+                {scores(model)[i] !== null && <span class="op-label">{formatted(scores(model)[i])} / 10</span>}
+                <Icon name="arrow" />
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    ) : (
+      <div class="standings">
+        <div>
+          {models.length ? (
+            <ol class="ranking" aria-label={project ? project.title + ' scores' : 'Model averages'}>
+              {table.map(({ model: m, score, count, rank }) => {
+                const brand = provider(m.provider);
+                const efforts = models.filter((row) => row.label === m.label).length > 1;
+                return (
+                  <li>
+                    <a href={url(m, project)} data-rank={rank ?? undefined}>
+                      <span class="op-label place">{rank ? number(rank) : '—'}</span>
+                      {brand.logo ? (
+                        <img
+                          class:list={{ blossom: brand.name === 'OpenAI' }}
+                          src={brand.logo}
+                          width="40"
+                          height="40"
+                          alt={brand.name}
+                        />
+                      ) : (
+                        <span></span>
+                      )}
+                      <span class="row-name">
+                        <strong>{m.label}</strong>
+                        {!brand.logo && <small>{brand.name}</small>}
+                        {efforts && <small>{m.effort || 'Default'}</small>}
+                        {!project && count < projects.length && (
+                          <small>
+                            {count} of {projects.length}
+                          </small>
+                        )}
+                      </span>
+                      <strong class="points">{formatted(score)}</strong>
+                      <span aria-hidden="true" class="track">
+                        <span style={{ width: (score ?? 0) * 10 + '%' }}></span>
+                      </span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ol>
+          ) : (
+            <p class="op-deck">No scores published yet.</p>
+          )}
+          {project && (
+            <details>
+              <summary>Prompt excerpt · {project.revision}</summary>
+              <p>{project.excerpt}</p>
+            </details>
+          )}
+        </div>
+        {lead && leadImage && (
+          <aside aria-label="Featured run">
+            <a href={url(lead.model, lead.best)}>
+              <img src={leadImage} width="1440" height="810" alt={lead.best.title + ' by ' + lead.model.label} />
+              <h2>
+                {lead.best.title}
+                <Icon name="arrow" />
+              </h2>
+              <p class="op-caption">
+                {lead.model.label} ·{' '}
+                {(project ? 'Score' : 'Best score') +
+                  ' ' +
+                  formatted(resultFor(lead.model, lead.best.id)!.score) +
+                  '/10'}
+              </p>
+            </a>
+          </aside>
+        )}
+      </div>
+    )}
+  </div>
+  <script src="./filter.ts"></script>
+</Frame>

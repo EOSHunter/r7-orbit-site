@@ -1,0 +1,23 @@
+---
+import Benchmarks from '../../../overprint/benchmarks/Benchmarks.astro';
+import { models, projects, type Model } from '../../../overprint/benchmarks/data';
+
+export function getStaticPaths() {
+  return [
+    ...projects.map((project) => ({ params: { path: 'projects/' + project.id }, props: { project } })),
+    ...models.flatMap((model) => [
+      { params: { path: model.modelKey }, props: { model } },
+      ...projects.map((project) => ({
+        params: { path: model.modelKey + '/' + project.id },
+        props: { model, project },
+      })),
+    ]),
+  ];
+}
+interface Props {
+  model?: Model;
+  project?: (typeof projects)[number];
+}
+---
+
+<Benchmarks {...Astro.props} />
