@@ -462,7 +462,6 @@
   content: '”';
 }
 .op .sheets.article-print .art-quote figcaption a {
-  color: var(--op-key);
   font: var(--article-label);
   text-transform: uppercase;
 }

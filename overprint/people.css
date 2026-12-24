@@ -90,14 +90,8 @@
 .bio-copy p + p {
   margin-top: var(--op-space-16);
 }
-.op .bio-copy a {
-  color: var(--op-marine);
+.bio-copy a {
   font-weight: 600;
-  text-decoration: underline;
-}
-.op .bio-copy a:hover {
-  color: var(--op-key);
-  text-decoration-thickness: 0.14em;
 }
 .biography .actions {
   margin-top: var(--op-space-24);

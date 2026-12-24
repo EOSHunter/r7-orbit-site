@@ -156,30 +156,6 @@
   font: 400 var(--op-size-caption)/1.45 var(--op-sans);
   color: var(--op-slate);
 }
-.op
-  .sheets
-  :is(
-    figcaption,
-    .source-box,
-    .learn-sources,
-    .facts,
-    .play-note,
-    .play-hint,
-    .learn-facts,
-    .newsletter-page,
-    .prose,
-    .art-prose
-  )
-  a:not(.btn, .chip, .heading-anchor, .toc-picture-open, .op-btn) {
-  color: var(--op-marine);
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
-  border-bottom: 0;
-}
-.op .sheets :is(figcaption, .source-box, .facts, .prose, .art-prose) a:not(.btn):hover {
-  text-decoration-thickness: 0.15em;
-  color: var(--op-key);
-}
 .sheets .callout:is(.bad, .ok) {
   background: var(--op-stock);
   color: var(--op-charcoal);

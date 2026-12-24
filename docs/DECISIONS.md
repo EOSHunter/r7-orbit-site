@@ -1,5 +1,9 @@
 # Decisions
 
+## Dec 23, 2026. Inline links
+
+Links in running text, sources and article captions use Overprint’s cobalt link color and a visible underline. On hover the blue darkens and the underline thickens. Keep these rules together in `overprint/paper.css` so the order of the page stylesheets cannot hide links. Navigation, cards and buttons keep their own styles.
+
 ## Dec 20, 2026. Optional practice in the Learning Hub
 
 Use `PromptCompare` when an editable example is enough. Its optional editor starts from the stronger prompt, copies on request and keeps no saved drafts. `LessonPractice` adds five specific exercises to the existing library. Numeric examples and the agent loop run locally. The project ZIP and CLAUDE.md sample come from the same data and work without scripts. Keep changes to the two tutorials and the download together. See [the review of all 25 entries](LEARNING_HUB.md#interaction-review-december-2026).

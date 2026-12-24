@@ -31,6 +31,37 @@ body.op {
 .op a:not(.op-btn):hover {
   color: var(--op-marine);
 }
+/* Inline links must outrank the frame reset even when Astro splits the page CSS. */
+.op .bio-copy a[href],
+.op
+  .sheets
+  :is(
+    figcaption,
+    .source-box,
+    .learn-sources,
+    .facts,
+    .play-note,
+    .play-hint,
+    .play-nojs,
+    .yt-nojs,
+    .learn-facts,
+    .newsletter-page,
+    .t-lead,
+    .callout,
+    .spotlight-text,
+    .prose,
+    .art-prose
+  )
+  a:not(.btn, .chip, .heading-anchor, .toc-picture-open, .op-btn) {
+  color: var(--op-link);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  border-bottom: 0;
+  &:hover {
+    color: var(--op-marine);
+    text-decoration-thickness: 0.15em;
+  }
+}
 .op button {
   border: 0;
   background: none;
