@@ -92,6 +92,17 @@ Before that, it writes smaller **WebP copies** of every picture from `public/` t
 
 Measured on this repository: `public/media/screenshot-2026-10-03-195701.png` (2293×1206, 1.3 MB) becomes 2000×1052, 386 KB. A synthetic 4032×3024 phone-sized JPEG with EXIF (4.0 MB, noise-heavy so a worst case) becomes 2000×1500, 725 KB, with the EXIF gone.
 
+### Pictures kept between builds
+
+Making the resized pictures is nearly all of a build's time (on 2026-12-25: 2,499 files from `src/assets/`, 6 to 13 minutes or more on GitHub's machines, about 90% of it AVIF, then another 1 to 2 minutes for `public/`). So each build keeps what it made and the next one copies it:
+
+- Astro keeps its own in `node_modules/.astro/assets/`, named by the original's content and the settings;
+- `scripts/media.mjs dist` keeps its own in `node_modules/.cache/media/`, named by a hash of the original's bytes, the recipe (width, format, quality) and the version of sharp. It also works on as many pictures at once as the machine has cores.
+
+A new or changed picture, width or quality has a new name, so it is made afresh; nothing has to be cleared by hand. Deleting either folder is always safe.
+
+On GitHub, `.github/workflows/picture-cache.yml` builds the site after every change to main and saves the two folders, and the "Site builds" check (`build.yml`) starts from them. They are saved from main because GitHub lets a branch read main's caches and its own, never another branch's. A new version of Astro or sharp starts from nothing: that build takes as long as before, and if it runs out of time, running it again carries on from the pictures already made. Only those two folders are kept, never the rest of `node_modules/.astro/` (Astro's store of parsed posts), so the check always reads every post afresh. If Astro's image *service* is ever configured in `astro.config.mjs`, raise `pictures-v1` in both workflows: Astro does not put the service's own settings in the names.
+
 ### Opening a picture larger (every post page)
 
 A post's pictures with alt text (its cover and its body's pictures) open in a dialog when clicked, or with Enter or Space (`src/components/ImageZoom.astro`, `src/scripts/image-zoom.js`; tested in `tests/image-zoom.spec.js`). The dialog shows the same file with a larger `sizes`: the screen's width from 1200px up, a 1600px copy below that so pinching to zoom on a phone shows the detail. So a bigger file is fetched only when a reader opens one. Decorative pictures (`alt=""`) are not enlargeable, nor is anything inside a link or a button (cards, video and game posters, the project gallery, which has its own lightbox).
@@ -177,6 +188,7 @@ Found by reading `src/admin/`, `src/content.config.ts`, the components and the c
 | --- | --- |
 | Limits, formats, name rule, alt-text finder (shared) | `src/lib/media-rules.mjs` (tests: `media-rules.vitest.ts`) |
 | Build guard + `dist/media` optimiser | `scripts/media.mjs` (`npm run build`, `npm run media:check`) |
+| Pictures kept between GitHub's builds | `.github/workflows/picture-cache.yml` (saves, on main), `build.yml` (reads); `encode` in `scripts/media.mjs` (tests: `src/lib/media-cache.vitest.ts`) |
 | Alt-text build check | `src/lib/markdown/remark-image-alt.mjs` (registered in `astro.config.mjs` and `vlog/renderNotes.ts`) |
 | `Figure`, `ImageRow`, optimised `<picture>` | `src/components/article/Figure.astro`, `ImageRow.astro`, `ArticleImage.astro`, `assets.ts` |
 | Folders, name rule, size limit | `src/admin/config.ts` (the "Images" blocks) |

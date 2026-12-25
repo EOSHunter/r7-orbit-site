@@ -4,6 +4,8 @@
 # the live site never gets a failed deploy, whatever the cause (docs/DEPLOY_CLOUDFLARE.md, "Why deploys have failed").
 name: Build
 
+# A pull request from a work branch gets two runs, and both are meant: `push` builds the branch's own commit, `pull_request` builds it
+# merged with main. A run cannot be left out with an `if`: GitHub counts a skipped job as passed, which would open the gate early.
 on:
   pull_request:
   # A work branch pushed without a pull request (an agent's fix, say) is checked too, so its commit can then be moved onto main:
@@ -32,4 +34,33 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run build
+      # The resized pictures of earlier builds: making them all again is 7 to 15 minutes, nearly all of the build. Each file is named by
+      # the content and settings it was made from, so a new or changed picture is still made here. Only pictures are kept, never the
+      # rest of node_modules/.astro (Astro's store of parsed posts): every post is read afresh. They come from main
+      # (picture-cache.yml), the one branch whose caches every other branch may read. docs/IMAGES.md, "Pictures kept between builds".
+      - id: prefix
+        run: echo "value=pictures-v1-$RUNNER_OS-astro$(node -p "require('./node_modules/astro/package.json').version")-sharp$(node -p "require('./node_modules/sharp/package.json').version")" >> "$GITHUB_OUTPUT"
+      - id: pictures
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            node_modules/.astro/assets
+            node_modules/.cache/media
+          key: ${{ steps.prefix.outputs.value }}-newest
+          restore-keys: ${{ steps.prefix.outputs.value }}-
+      - id: build
+        run: npm run build
+      # Nothing to start from (a new version of Astro or sharp, say): keep what this run made, even when it ran out of time, so
+      # running it again carries on from there. A stopped run may have been halfway through writing a file, so its last ones go.
+      - if: always() && steps.build.outcome != 'success' && steps.pictures.outcome == 'success' && steps.pictures.outputs.cache-matched-key == ''
+        run: |
+          cd node_modules/.astro/assets
+          newest=$(find . -type f -printf '%T@\n' | sort -n | tail -1 | cut -d. -f1)
+          find . -type f -newermt "@$((newest - 10))" -print -delete
+      - if: always() && steps.pictures.outcome == 'success' && steps.pictures.outputs.cache-matched-key == ''
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            node_modules/.astro/assets
+            node_modules/.cache/media
+          key: ${{ steps.prefix.outputs.value }}-${{ github.run_id }}-${{ github.run_attempt }}
