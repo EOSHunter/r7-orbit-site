@@ -61,6 +61,18 @@ test('the brand text faces are split without a shared character', () => {
   }
 });
 
+// The stand-ins below must not draw a character that the face itself lacks, or the finished page changes: Plate has no comma, and the
+// one in "AI news, written by an agent" comes from Impact where the device has it.
+test('a stand-in for a brand face has a range of its own', () => {
+  const standIns = BRAND_FACES.filter((body) => body.includes('size-adjust'));
+  expect(standIns).toHaveLength(4);
+  for (const body of standIns) {
+    const range = codePoints(/unicode-range:([^;}]+)/.exec(body)?.[1] ?? '');
+    expect(range.length, body).toBeGreaterThan(0);
+    if (body.includes('Plate')) expect(range).not.toContain(','.codePointAt(0));
+  }
+});
+
 // Each face has a stand-in from the device, sized to take the same room (system.css). Without it Home's title took a third line on a phone
 // until its face arrived, and pushed the page up when it did (a layout shift of 0.04).
 for (const path of ['/', '/news/', '/blog/', '/projects/', '/authors/orion/']) {
