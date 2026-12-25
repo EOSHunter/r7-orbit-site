@@ -465,13 +465,13 @@ body:has(dialog[open]) {
     grid-row: 2;
     flex-wrap: wrap;
   }
-  .enhanced .primary {
+  .js .primary {
     display: none;
   }
-  .enhanced .toggle {
+  .js .toggle {
     display: flex;
   }
-  .enhanced .primary.open {
+  .js .primary.open {
     display: grid;
     grid-template-columns: 1fr 1fr;
     padding-block: var(--op-space-16);

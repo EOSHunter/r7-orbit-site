@@ -81,9 +81,10 @@ const clean = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
 /**
  * The words of a page that its content file says it has, checked in a page's text lines (tests/page-text.js, tests/about-text.js:
  * `title: …`, `description: …`, then `h1…: …` and so on). Returns the problems found, empty when the page shows its file's words.
- * `home` is the home page, whose browser title is the site's name and tagline rather than its own.
+ * `home` is the home page, whose browser title is the site's name and tagline rather than its own; its opening holds the first two
+ * sentences of the lead and buttons of its own (overprint/Home.astro). `heading` is for a page headed by something other than its title.
  */
-export function contentTextProblems(lines, id, { home = false } = {}) {
+export function contentTextProblems(lines, id, { home = false, heading } = {}) {
   const site = siteSettings();
   const copy = pageCopy(id);
   const problems = [];
@@ -95,13 +96,14 @@ export function contentTextProblems(lines, id, { home = false } = {}) {
   if (value('description: ') !== clean(copy.description))
     problems.push(`the description is "${value('description: ')}", the file says "${clean(copy.description)}"`);
   const h1 = lines.find((l) => /^h1(\.[\w-]+)*: /.test(l))?.replace(/^h1(\.[\w-]+)*: /, '');
-  if (h1 !== plainTitle(clean(copy.title))) problems.push(`the h1 is "${h1}", the file says "${plainTitle(clean(copy.title))}"`);
-  // The Orbit opening uses the author signature and workflow link in place of the old eyebrow.
+  const expected = heading ?? plainTitle(clean(copy.title));
+  if (h1 !== expected) problems.push(`the h1 is "${h1}", the file says "${expected}"`);
+  if (home) copy.lead = clean(copy.lead).split(/(?<=\.)\s+/).slice(0, 2).join(' ');
   for (const key of home ? ['lead'] : ['eyebrow', 'lead']) {
     if (!copy[key]) continue;
     if (!lines.some((l) => l.endsWith(`: ${clean(copy[key])}`))) problems.push(`the ${key} "${clean(copy[key])}" is not on the page`);
   }
-  for (const button of copy.buttons ?? []) {
+  for (const button of (!home && copy.buttons) || []) {
     if (!lines.some((l) => /^a(\.[\w-]+)*\.(btn|more-link)(\.[\w-]+)*: /.test(l) && l.endsWith(`: ${clean(button.label)}`)))
       problems.push(`the button "${clean(button.label)}" is not on the page`);
   }

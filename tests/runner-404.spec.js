@@ -31,14 +31,14 @@ const real = (problems) => problems.filter((m) => !m.startsWith('console error: 
 const dataSaver = (page) =>
   page.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true }, configurable: true }));
 
-/** Wait until the stage has been brought fully into view under the sticky header and the scroll has come to rest (it is smooth). */
+/** Wait until the stage has been brought fully into view and the scroll has come to rest (it is smooth). */
 async function settled(page) {
   await expect
     .poll(
       () =>
         page.evaluate(() => {
           const r = document.querySelector('[data-runner-stage]').getBoundingClientRect();
-          return r.top >= 56 && r.bottom <= innerHeight + 1;
+          return r.top >= -1 && r.bottom <= innerHeight + 1;
         }),
       { timeout: 15_000 },
     )
@@ -178,7 +178,7 @@ test('no prefetch while the stage is far away, on data-saver or on a slow connec
   page,
   browser,
 }) => {
-  await page.setViewportSize({ width: 360, height: 400 });
+  await page.setViewportSize({ width: 360, height: 300 }); // the stage starts more than two screens down
   await page.goto(PAGE, { waitUntil: 'load' });
   await page.waitForTimeout(2000);
   await expect(page.locator('link[rel="prefetch"]')).toHaveCount(0);
@@ -413,7 +413,7 @@ test('without JavaScript the stage is not drawn: no game, no empty gap', async (
   await expect(page.locator('.lost h1')).toBeVisible();
   const gap = await page.evaluate(() => {
     const lost = document.querySelector('.lost').getBoundingClientRect();
-    const footer = document.querySelector('.site-footer').getBoundingClientRect();
+    const footer = document.querySelector('main + footer').getBoundingClientRect();
     return footer.top - lost.bottom;
   });
   expect(gap, 'the footer follows the page directly').toBeLessThan(120);
@@ -466,10 +466,10 @@ for (const width of [320, 375, 768, 1280]) {
     await page.waitForTimeout(700); // past any smooth scroll still running
     expect(await overflow(), 'playing').toBeLessThanOrEqual(0);
 
-    // The HUD sits inside the stage, below the sticky header, and clear of the page's text above it.
+    // The HUD sits inside the stage, below the header, and clear of the page's text above it.
     const hud = await page.locator('.runner-hud').boundingBox();
     const box = await stage(page).boundingBox();
-    const header = await page.locator('.site-header').boundingBox();
+    const header = await page.locator('.mast').boundingBox();
     expect(hud.x + hud.width).toBeLessThanOrEqual(box.x + box.width);
     expect(hud.y).toBeGreaterThanOrEqual(box.y);
     expect(hud.y).toBeGreaterThanOrEqual(header.y + header.height - 1);
@@ -498,13 +498,13 @@ test('the stage fills a screen sensibly: about 16:9 and at most 720px on a wide 
   expect(box.height).toBeLessThanOrEqual(390 - 56 - 24);
 });
 
-test('starting the game brings the whole stage into view, clear of the sticky header', async ({ page }) => {
+test('starting the game brings the whole stage into view, clear of the header', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await wake(page);
   await expect(game(page)).toHaveAttribute('data-runner-state', 'playing', MOUNTED);
   await settled(page);
   const box = await stage(page).boundingBox();
-  const header = await page.locator('.site-header').boundingBox();
+  const header = await page.locator('.mast').boundingBox();
   expect(box.y).toBeGreaterThanOrEqual(header.y + header.height);
   expect(box.y + box.height).toBeLessThanOrEqual(720 + 1);
 });

@@ -31,7 +31,7 @@ for (const path of ['/blog/', '/news/', '/learn/', '/projects/', '/vlogs/', '/ap
     const paths = detail ? [path, detail] : [path];
     for (const url of paths) {
       if (url !== path) await page.goto(url);
-      await expect(page.locator('html.orbit-edition')).toHaveCount(1);
+      if (url !== '/about/') await expect(page.locator('html.press main.sheets')).toHaveCount(1); // About has a layout of its own
       await expect(page.locator('main h1')).toHaveCount(1);
       if (url === '/about/') await expect(page.locator('.team-flow')).toBeVisible();
       if (url !== path && ['/blog/', '/news/', '/learn/'].includes(path)) {
@@ -93,5 +93,5 @@ test('article art enlarges and the full text search leads back to the story', as
     await expect(page.locator('[data-zoom-dialog]')).toBeHidden();
   }
   await page.goto('/search/?q=' + encodeURIComponent(title));
-  await expect(page.locator(`[data-search-page] a.search-result[href="${url}"]`).first()).toBeVisible();
+  await expect(page.locator(`main .lookup a.result[href="${url}"]`).first()).toBeVisible();
 });

@@ -187,6 +187,8 @@
   }
   .sheets .toolbar .tag-list {
     max-height: 18rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
   .sheets .pagination {
     flex-wrap: wrap;

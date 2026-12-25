@@ -24,7 +24,7 @@ const bio = await renderSectionMarkdown(copy.join('\n\n').replaceAll(site.url + 
 ---
 
 <Frame {edition} title={pageTitle} {description} current="/about/">
-  <slot slot="head" />
+  <slot name="head" slot="head" />
   <section class="op-wrap feature about-lead" aria-labelledby="author-name">
     <header>
       <p class="by op-label">

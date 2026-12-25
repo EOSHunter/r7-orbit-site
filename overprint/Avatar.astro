@@ -1,5 +1,6 @@
 ---
 import { initials, type Author } from '../src/lib/authors';
+import { publicSrcset } from '../src/lib/media-srcset';
 import { mark } from './marks';
 interface Props {
   author: Author;
@@ -9,13 +10,17 @@ interface Props {
 }
 const { author, head, large, lazy } = Astro.props;
 const { avatar, avatarAlt } = author.kind === 'agent' ? mark(author.slug) : author;
-const size = head ? 168 : large ? 88 : 32;
+const size = head ? 96 : large ? 88 : 32;
+// A photo from public/ comes with its small WebP copies, so a 32px avatar is not the 800px original.
+const srcset = await publicSrcset(avatar);
 ---
 
 <span class:list={['avatar', author.kind === 'agent' ? 'art' : 'photo', { lg: large || head }]}>
   {avatar ? (
     <img
       src={avatar}
+      srcset={srcset}
+      sizes={srcset && `${size}px`}
       alt={large || head ? (avatarAlt ?? '') : ''}
       loading={lazy ? 'lazy' : 'eager'}
       width={size}

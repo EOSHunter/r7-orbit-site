@@ -2,9 +2,10 @@
 // for tests/site-settings.spec.js. tests/fixtures/site-chrome.txt holds them as they were before the settings became editable
 // in /admin, so moving a value into the settings file (or editing code around it) cannot change a word, link or order unnoticed.
 //
-// Three things are normalised because they change without anyone editing a setting: the hashed names of built files
-// (/_astro/x.Ab12Cd.js), the year in the footer, and how the CSS is delivered (Vite inlines a small stylesheet or links it, and
-// re-splits them when a page is added), so <style> blocks and stylesheet links are left out.
+// Four things are normalised because they change without anyone editing a setting: the hashed names of built files
+// (/_astro/x.Ab12Cd.js), the year in the footer, the section menus of the header (overprint/nav.ts: topics with their counts and
+// recent projects, all from the posts), and how the CSS is delivered (Vite inlines a small stylesheet or links it, and re-splits
+// them when a page is added), so <style> blocks and stylesheet links are left out.
 //
 // The first line of the fixture is the digest of the content it was captured from (the settings and src/content/, where the pages'
 // titles and descriptions are: tests/fixture-inputs.js). When the author has changed a setting or a page in /admin since, the
@@ -36,9 +37,16 @@ export const CHROME_PAGES = [
   '/search/',
   '/authors/hunter-newton/',
   '/404.html',
-  '/blog/test/',
+  '/blog/715-am/',
   '/vlogs/building-a-browser-game-with-ai-agents-in-r7-orbit/',
   '/projects/vesper-drift/',
+];
+
+/** The pages every footer ends with, after the links from the settings (overprint/Frame.astro). */
+const FOOTER_PAGES = [
+  ['Latest', '/latest/'],
+  ['Tags', '/tags/'],
+  ['Privacy', '/privacy/'],
 ];
 
 const between = (html, open, close) => {
@@ -54,6 +62,7 @@ const lines = (fragment) =>
     .replace(/<style(\s[^>]*)?>[\s\S]*?<\/style>/g, '')
     .replace(/<link rel="stylesheet"[^>]*>/g, '')
     .replace(/\/_astro\/[\w.-]+/g, '/_astro/*')
+    .replace(/(<div id="menu-[^"]*" class="submenu" hidden>)[\s\S]*?<\/div>/g, '$1[from the posts]</div>')
     .replace(/&copy; \d{4}|© \d{4}/g, '© YEAR')
     .replace(/>\s*</g, '>\n<')
     .split('\n')
@@ -73,9 +82,9 @@ export function chromeOf(dist, path) {
     `== ${path} head`,
     ...lines(between(html, '<head>', '</head>')),
     `== ${path} header`,
-    ...lines(between(html, '<header class="site-header">', '</header>')),
+    ...lines(between(html, '<header class="mast">', '</header>')),
     `== ${path} footer`,
-    ...lines(between(html, '<footer class="site-footer">', '</footer>')),
+    ...lines(between(html, '<footer>', '</footer>')),
   ];
 }
 
@@ -92,7 +101,8 @@ const decode = (s) =>
 
 /**
  * What the settings say the head, header and footer of a page hold, checked in its chrome (`chromeOf`): the nav links in order,
- * at most one of them current; the footer links in order and the footer note; the site name in the title and og:site_name.
+ * at most one of them current; the footer links in order, then the pages every footer ends with; the site name in the title and
+ * og:site_name.
  * For when the fixture is out of date. Returns the problems found.
  */
 export function chromeProblems(dist, path) {
@@ -108,13 +118,12 @@ export function chromeProblems(dist, path) {
       problems.push(`${what}: ${JSON.stringify(found)}, the settings say ${JSON.stringify(expected)}`);
   };
 
-  const nav = [...part('<nav class="site-nav"', '</nav>').matchAll(/<a href="([^"]*)"( aria-current="page")?>([^<]*)<\/a>/g)];
+  const nav = [...part('<nav class="primary"', '</nav>').matchAll(/<a href="([^"]*)"( aria-current="page")?>([^<]*)<\/a>/g)];
   same('the nav', nav.map((m) => [decode(m[3]), decode(m[1])]), site.nav.map((i) => [i.label, i.href]));
   if (nav.filter((m) => m[2]).length > 1) problems.push('more than one nav link is marked as the current page');
 
   const footer = [...part('<nav aria-label="Footer">', '</nav>').matchAll(/<a href="([^"]*)"[^>]*>(?:[^<]|<(?!\/a>))*?([^>]*)<\/a>/g)];
-  same('the footer links', footer.map((m) => [decode(m[2]), decode(m[1])]), footerLinks(site).map((l) => [l.label, l.href]));
-  if (!html.includes(`<span>${site.footer.note}</span>`)) problems.push(`the footer note "${site.footer.note}" is missing`);
+  same('the footer links', footer.map((m) => [decode(m[2]), decode(m[1])]), [...footerLinks(site).map((l) => [l.label, l.href]), ...FOOTER_PAGES]);
 
   const title = decode(html.match(/<title>([^<]*)<\/title>/)?.[1] ?? '');
   if (!title.includes(site.name)) problems.push(`the title "${title}" does not hold the site name "${site.name}"`);

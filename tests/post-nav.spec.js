@@ -1,9 +1,11 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-// The foot of a post: "Keep reading" (RelatedPosts) and Older / Newer (PrevNext) show the picture each post's card shows
-// (toCard in src/lib/post-cards.ts). Found on Nov 9, 2026: related news cards drew the empty plate, because the related list built
-// its own cards and left out a news item's picture (its topic or symbol).
+// The foot of a post: "Keep reading" (RelatedPosts) shows the picture each post's card shows (toCard in src/lib/post-cards.ts), and
+// Older / Newer (PrevNext) the title and date of each neighbour. Found on Nov 9, 2026: related news cards drew the empty plate, because the related list built
+// its own cards and left out a news item's picture (its topic or symbol). A news item's picture is its image, its big number or the
+// topic's signal.
+const PICTURE = '.card-media img, .news-stat-value, .news-signal';
 
 /** A news item with an older and a newer neighbour and at least one news item among its related cards. */
 async function newsItemWithNeighbours(page) {
@@ -20,33 +22,30 @@ async function newsItemWithNeighbours(page) {
 
 test('related news cards show the news picture, never the empty plate', async ({ page }) => {
   await page.goto(await newsItemWithNeighbours(page));
-  const cards = await page.locator('.related .card').evaluateAll((all) =>
-    all.map((c) => ({ href: (c.matches('a[href]') ? c : c.querySelector('a[href]'))?.getAttribute('href') ?? '', signal: !!c.querySelector('.news-signal'), plate: !!c.querySelector('.media-ph') })),
+  const cards = await page.locator('.related .card').evaluateAll((all, PICTURE) =>
+    all.map((c) => ({ href: (c.matches('a[href]') ? c : c.querySelector('a[href]'))?.getAttribute('href') ?? '', picture: !!c.querySelector(PICTURE), plate: !!c.querySelector('.media-ph') })),
+    PICTURE,
   );
   const news = cards.filter((c) => c.href.startsWith('/news/'));
   expect(news.length, 'related cards of a news item include news').toBeGreaterThan(0);
-  for (const c of news) expect(c, c.href).toEqual({ href: c.href, signal: true, plate: false });
+  for (const c of news) expect(c, c.href).toEqual({ href: c.href, picture: true, plate: false });
 });
 
 for (const width of [375, 1280]) {
-  test(`older and newer each show a square thumbnail beside the title at ${width}px, newer mirrored`, async ({ page }) => {
+  test(`older and newer each show a title and a date, older on the left and newer on the right at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(await newsItemWithNeighbours(page));
-    const links = page.locator('.post-nav a');
-    await expect(links).toHaveCount(2);
+    await expect(page.locator('.post-nav a')).toHaveCount(2);
+    const boxes = {};
     for (const rel of ['prev', 'next']) {
       const link = page.locator(`.post-nav a[rel="${rel}"]`);
-      const thumb = link.locator('.post-thumb');
-      await expect(thumb).toHaveCount(1);
-      await expect(thumb.locator('.news-signal')).toHaveCount(1);
-      await expect(thumb.locator('.media-ph')).toHaveCount(0);
-      const t = await thumb.boundingBox();
-      const text = await link.locator('.post-nav-text').boundingBox();
-      expect(Math.abs(t.width - t.height), 'square').toBeLessThan(1.5);
-      if (rel === 'prev') expect(t.x + t.width, 'older: picture on the left').toBeLessThanOrEqual(text.x + 1);
-      else expect(t.x, 'newer: picture on the right').toBeGreaterThanOrEqual(text.x + text.width - 1);
+      await expect(link.locator('.title')).toBeVisible();
       await expect(link.locator('time.post-nav-date')).toHaveAttribute('datetime', /^\d{4}-\d{2}-\d{2}$/);
+      boxes[rel] = await link.boundingBox();
     }
+    const { prev, next } = boxes;
+    if (width >= 900) expect(prev.x + prev.width, 'older is left of newer').toBeLessThanOrEqual(next.x + 1);
+    else expect(prev.y + prev.height, 'older is above newer').toBeLessThanOrEqual(next.y + 1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 }

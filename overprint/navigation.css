@@ -12,13 +12,14 @@
   align-items: center;
 }
 .mast .branch .expand {
+  flex: none;
   width: 1.6rem;
   min-height: var(--target);
   display: grid;
   place-items: center;
   cursor: pointer;
 }
-.mast:not(.enhanced) .expand {
+html:not(.js) .expand {
   display: none;
 }
 .branch .expand[aria-expanded='true'] svg {
@@ -106,6 +107,7 @@
   flex: auto;
   width: 100%;
   min-width: 0;
+  min-height: var(--target);
   font: 500 clamp(var(--op-size-deck), 2.35vw, 2.2rem)/1.25 var(--op-sans);
   letter-spacing: -0.03em;
   padding: 0;
@@ -116,6 +118,11 @@
 .op .lookup .query-line input:focus {
   outline: none;
   box-shadow: none;
+}
+/* The rule under the field changes from ink to cobalt, which is hard to see alone: the field shows the site's focus ring too. */
+.op .lookup .query-line input:focus-visible {
+  outline: 3px solid var(--op-focus);
+  outline-offset: var(--op-space-4);
 }
 .lookup input::placeholder {
   opacity: 1;
@@ -260,7 +267,7 @@
   }
 }
 @media (max-width: 860px) {
-  .mast.enhanced .primary.open {
+  .js .mast .primary.open {
     display: flex;
     align-items: stretch;
     flex-direction: column;
@@ -269,15 +276,15 @@
     overflow: auto;
     flex-wrap: nowrap;
   }
-  .mast.enhanced .primary.open > * {
+  .js .mast .primary.open > * {
     flex: none;
     border-bottom: var(--hair);
   }
-  .mast.enhanced .branch {
+  .js .mast .branch {
     display: grid;
     grid-template-columns: 1fr auto;
   }
-  .mast.enhanced .branch .expand {
+  .js .mast .branch .expand {
     width: var(--target);
   }
   .submenu {

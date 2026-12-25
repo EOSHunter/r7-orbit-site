@@ -28,6 +28,7 @@ import { toAppCards } from '../lib/app-cards';
 import { APP_TYPES } from '../lib/app-types';
 import { APPS_PATH, typeOf } from '../lib/apps';
 import { isPlayable, playsOnSite } from '../lib/play';
+import { artSrcset } from '../../overprint/covers';
 import { SIZES, publicSrcset } from '../lib/media-srcset';
 import { hasSections } from '../lib/sections-to-content';
 import { usesOrbitLayout } from '../lib/orbit-layout';
@@ -80,7 +81,7 @@ const license = gh?.status === 'ok' ? gh.stats.license : null;
 const cover = localImage(data.cover);
 const shareImage = localImage(data.shareImage);
 if (data.shareImage && !shareImage) throw new Error(`Project ${post.id} has a missing share image: ${data.shareImage}`);
-const coverSrcset = await publicSrcset(cover);
+const coverSrcset = artSrcset(cover) ?? (await publicSrcset(cover));
 const shots = data.gallery.map((shot) => ({ src: localImage(shot.src), alt: shot.alt, caption: shot.caption }));
 const timeline = [...data.timeline].sort((a, b) => b.date.getTime() - a.date.getTime());
 

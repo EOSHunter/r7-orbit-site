@@ -1,6 +1,6 @@
 ---
 import { site } from '../src/data/site';
-import { navItems, footerItems, type NavItem } from '../src/data/nav';
+import { navItems, footerItemsFor, type NavItem } from '../src/data/nav';
 import Finder from './Finder.astro';
 import { sections } from './nav';
 import Head from './Head.astro';
@@ -130,7 +130,7 @@ const groups = sections(edition);
           {site.name}
         </a>
         <nav aria-label="Footer">
-          {footerItems.map((item) => (
+          {footerItemsFor(nav).map((item) => (
             <a href={item.href}>{item.label}</a>
           ))}
           <a href="/latest/">Latest</a>

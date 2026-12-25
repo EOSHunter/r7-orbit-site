@@ -122,6 +122,10 @@
 .sheets .filter-active:empty {
   display: none;
 }
+/* Without script the filters would do nothing, so they are not drawn (the kit's rule in site.css is in a layer: this file wins over it). */
+html:not(.js) .sheets :is(.toolbar, [data-filter], [data-sort], [data-count]) {
+  display: none;
+}
 /* The same link works as a grid tile, a lead or a row. Filtered lists have no featured position. */
 .sheets :is(.orbit-list, .grid-cards, .app-grid) {
   display: grid;

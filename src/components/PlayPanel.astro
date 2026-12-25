@@ -6,6 +6,7 @@
 import Icon from './Icon.astro';
 import MediaPlaceholder from './MediaPlaceholder.astro';
 import { PLATFORM_LABEL, aspectRatio, playsOnSite, type PlayFields } from '../lib/play';
+import { artSrcset } from '../../overprint/covers';
 import { SIZES, publicSrcset } from '../lib/media-srcset';
 
 interface Props extends PlayFields {
@@ -39,7 +40,7 @@ const {
 const embed = playMode !== 'link';
 // A page of this site opens in the same tab: no new tab, no external icon.
 const onSite = playsOnSite(playUrl);
-const srcset = await publicSrcset(poster);
+const srcset = artSrcset(poster) ?? (await publicSrcset(poster));
 // Ids are made from the title so two panels on one page (the fixture page) never share one.
 const id = idProp
   ? `play-${idProp}`

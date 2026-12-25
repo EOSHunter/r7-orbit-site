@@ -116,14 +116,15 @@ const intro = titleParts(title);
     </header>
     <div class="story-grid">
       {stories.map(
-        ({ wide, square, alt, post, section, motion }, i) =>
+        ({ wide, wideSet, square, squareSet, alt, post, section, motion }, i) =>
           post && (
             <article class="entry">
               <figure data-motion-card>
                 <div class="cover card-media">
                   <picture>
-                    <source media="(max-width: 640px)" srcset={square} width="1080" height="1080" />
-                    <img src={wide} alt={alt} width="1600" height="900" />
+                    <source media="(max-width: 640px)" srcset={squareSet} sizes="92vw" data-full={square} width="1080" height="1080" />
+                    <img src={wide} srcset={wideSet} sizes="(min-width: 1536px) 453px, (min-width: 741px) 29vw, 92vw"
+                      data-full={wide} alt={alt} width="1600" height="900" />
                   </picture>
                   {motion && <video class="card-motion" muted playsinline preload="none" disablepictureinpicture aria-hidden="true"
                     tabindex="-1" width="800" height="450" data-mp4={motion.mp4} data-webm={motion.webm} />}

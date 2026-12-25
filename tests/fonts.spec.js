@@ -42,37 +42,19 @@ test('every face is a core file and a rest file whose unicode-ranges do not over
   }
 });
 
-const core = new Set(faces.filter((f) => f.url.includes('-core-')).flatMap((f) => codePoints(f.range)));
+// The public pages are set in Overprint's three faces (overprint/brand/system.css); the split files above serve what still uses the
+// kit's own faces. A page downloads each brand font once, from this site, and none of the kit's.
+const BRAND = [...readFileSync(new URL('../overprint/brand/system.css', import.meta.url), 'utf8').matchAll(/src:url\(\.\/([\w-]+)\.(\w+)\)/g)];
 
 for (const path of ['/', '/blog/', '/about/', '/styleguide/sections/']) {
-  test(`${path} downloads a rest font file only if its text has a character outside the core range`, async ({
-    page,
-  }) => {
+  test(`${path} downloads each brand font once and no other font`, async ({ page }) => {
+    expect(BRAND).toHaveLength(3);
     const fonts = [];
     page.on('request', (req) => {
       if (req.resourceType() === 'font') fonts.push(new URL(req.url()).pathname);
     });
     await page.goto(path, { waitUntil: 'networkidle' });
     await page.evaluate(() => document.fonts.ready);
-    const outside = await page.evaluate(
-      (coreList) => {
-        const set = new Set(coreList);
-        return [
-          ...new Set(
-            [...document.body.innerText].filter((ch) => ch.codePointAt(0) > 0x7e && !set.has(ch.codePointAt(0))),
-          ),
-        ];
-      },
-      [...core],
-    );
-    expect(
-      fonts.some((f) => f.includes('-core-')),
-      'core files are used',
-    ).toBe(true);
-    if (outside.length === 0)
-      expect(
-        fonts.filter((f) => f.includes('-rest-')),
-        'rest files',
-      ).toEqual([]);
+    expect(fonts.map((f) => f.replace(/^\/_astro\/([\w-]+)\.[\w-]+\.(\w+)$/, '$1.$2')).sort()).toEqual(BRAND.map(([, name, type]) => `${name}.${type}`).sort());
   });
 }

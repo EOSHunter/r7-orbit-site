@@ -4,6 +4,7 @@
 // chapters seek it (src/scripts/yt-facade.js). Without JavaScript the chapters are links to the video on YouTube.
 import Icon from './Icon.astro';
 import MediaPlaceholder from './MediaPlaceholder.astro';
+import { artSrcset } from '../../overprint/covers';
 import { SIZES, publicSrcset } from '../lib/media-srcset';
 
 interface Chapter {
@@ -26,7 +27,7 @@ interface Props {
 const { id, title, poster, duration, chapters = [] } = Astro.props;
 
 if (!/^[\w-]{11}$/.test(id)) throw new Error(`YouTubeFacade: "${id}" is not an 11-character YouTube id.`);
-const srcset = await publicSrcset(poster);
+const srcset = artSrcset(poster) ?? (await publicSrcset(poster));
 
 function seconds(t: string): number {
   return t.split(':').reduce((total, part) => total * 60 + Number(part), 0);

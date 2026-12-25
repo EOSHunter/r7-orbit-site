@@ -311,7 +311,7 @@ test('the editor refuses a button address that is not https or a page on the sit
   await page.getByRole('button', { name: /add section/i }).click();
   await page.getByRole('menuitem', { name: 'Button', exact: true }).click();
   await page.getByLabel('Button text').fill('Read more');
-  await page.getByLabel('Address').fill('http://example.com/more');
+  await page.getByLabel('Address', { exact: true }).fill('http://example.com/more');
   await page.getByRole('button', { name: /^save$/i }).click();
   await expect(page.getByText(/use a full https:\/\/ address, or a page on this site/i)).toBeVisible();
   expect(
@@ -320,7 +320,7 @@ test('the editor refuses a button address that is not https or a page on the sit
   ).toBe(false);
 
   // A page on this site is fine: the message goes and the save goes through.
-  const address = page.getByLabel('Address');
+  const address = page.getByLabel('Address', { exact: true });
   await address.click();
   await address.press('Control+A');
   await address.pressSequentially('/about/');

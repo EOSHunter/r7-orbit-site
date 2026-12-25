@@ -125,7 +125,7 @@ test('without JavaScript the pictures are drawn as before, with no buttons', asy
   await context.close();
 });
 
-// The featured picture above "On this page" (wide screens): a link to the full-size file that opens in the same dialog, first.
+// The featured picture beside the title: a link to the full-size file that opens in the same dialog, first.
 // Asked for 2026-11-07. Found in dist/: the first blog post that has one.
 const dist = fileURLToPath(new URL('../dist/blog/', import.meta.url));
 const FEATURED = existsSync(dist)
@@ -134,11 +134,11 @@ const FEATURED = existsSync(dist)
       .map((d) => `/blog/${d.name}/`)[0]
   : undefined;
 
-test("the post's featured picture by the contents opens larger, first, with its credit; a modified click is left to the link", async ({ page }) => {
+test("the post's featured picture at its head opens larger, first, with its credit; a modified click is left to the link", async ({ page }) => {
   test.skip(!FEATURED, 'no blog post with a featured picture in dist/');
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(FEATURED);
-  const link = page.locator('.toc-picture a[data-zoom-link]');
+  const link = page.locator('.reading-art a[data-zoom-link]');
   const alt = await link.getAttribute('data-zoom-alt');
   await expect(link).toHaveAccessibleName(`Enlarge: ${alt}`);
   const href = await link.getAttribute('href');
