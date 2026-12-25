@@ -1,5 +1,5 @@
 // Build a small, deterministic ZIP from the same lessons the reader uses.
-// Only rendered builders carry a download, so drafts cannot publish a separate asset.
+// It is served at /learn/<name>.zip while a published lesson offers it (pages/learn/[kit].zip.ts), so drafts cannot publish it.
 import { textZip } from './text-zip';
 import { deflateRawSync } from 'node:zlib';
 import prompts from '../data/design-prompts.json';
@@ -10,6 +10,8 @@ const source = import.meta.glob('../../tools/design-starter/**/*.{md,html}', {
   import: 'default',
   eager: true,
 }) as Record<string, string>;
+
+export const STARTER_KIT = 'design-guide-starter-kit';
 
 export function starterFiles() {
   const files = new Map<string, string>();

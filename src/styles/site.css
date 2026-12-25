@@ -103,7 +103,7 @@ html.menu-open { overflow: hidden; }
 /* ------------------------------------------------------------------------------------------------- Media placeholder */
 /* A photo that doesn't exist yet: the plate, the dot grid and a faded ivory mark. Swap the .media-ph for an <img>. */
 .media { position: relative; aspect-ratio: 16 / 9; background: var(--plate-gradient); overflow: hidden; }
-.media > img { width: 100%; height: 100%; object-fit: cover; }
+.media > img, .media > .poster > img { width: 100%; height: 100%; object-fit: cover; }
 .media-ph { position: absolute; inset: 0; display: grid; place-items: center; }
 .media-ph::before { content: ''; position: absolute; inset: 0; background-image: var(--grid-dot); background-size: var(--grid-size) var(--grid-size); }
 .media-ph img { width: var(--mark-size, 17%); height: auto; object-fit: contain; opacity: 0.1; }  /* height and fit undo .card-media img, which would crop the mark */
@@ -454,6 +454,7 @@ button.play { width: 100%; padding: 0; background: none; border: 0; color: inher
 .link-list .where { margin-left: auto; font: var(--fs-xs) var(--font-mono); color: var(--text-3); }
 
 /* ---------------------------------------------------------------------------- YouTubeFacade and Gallery components */
+picture.poster { display: contents; }
 .yt-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .yt .player .play:focus-visible { outline-offset: calc(-1 * var(--s-2)); }
 .yt .chapters { margin-top: var(--s-5); }

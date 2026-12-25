@@ -121,7 +121,7 @@ for (const enlarge of document.querySelectorAll<HTMLButtonElement>('[data-art]')
     const image = art.querySelector('img')!;
     // The card shows a copy near its own size: open the full one, of the crop on screen. The cover review page (Covers.astro) has a
     // full file for its wide view alone.
-    const crop = figure.querySelector('source');
+    const crop = figure.querySelector<HTMLSourceElement>('source[media]');
     const view = proof.closest<HTMLElement>('[data-view]')?.dataset.view ?? 'wide';
     const full = crop && matchMedia(crop.media).matches ? crop.dataset.full : view === 'wide' && proof.dataset.full;
     image.src = full || proof.currentSrc || proof.src;

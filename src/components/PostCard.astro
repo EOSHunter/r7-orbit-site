@@ -1,6 +1,6 @@
 ---
 import Story from '../../overprint/Story.astro';
 import type { CardData } from '../lib/cards';
-interface Props { post: CardData }
+interface Props { post: CardData; priority?: boolean }
 ---
 <Story {...Astro.props} />

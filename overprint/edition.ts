@@ -53,8 +53,10 @@ export async function loadEdition() {
       alt: proof.alt,
       wide: proof.image.src,
       wideSet: proof.cover.srcset,
+      wideAvif: proof.cover.avif,
       square: proof.square,
-      squareSet: await squareSrcset(proof.squareImage),
+      squareSet: await squareSrcset(proof.squareImage, 'webp'),
+      squareAvif: await squareSrcset(proof.squareImage, 'avif'),
       motion: proof.cover.motion,
       post: articles.find(p => p.collection === 'blog' && p.id === plate.slug),
     }];

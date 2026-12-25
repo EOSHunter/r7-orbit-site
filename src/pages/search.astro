@@ -36,3 +36,10 @@ const kinds = searchKinds(navItems);
     </ul>
   </div>
 </BaseLayout>
+
+<style is:global>
+  /* The list's place while it is fetched (Finder.astro), so what is under it does not jump when the results come. */
+  .js .result-list[aria-busy] {
+    min-height: 37.5rem;
+  }
+</style>

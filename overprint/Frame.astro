@@ -8,6 +8,9 @@ import type { ComponentProps } from 'astro/types';
 import './navigation.css';
 import type { Edition } from './edition';
 import Icon from './PressIcon.astro';
+import plate from './brand/plate.ttf?url';
+import sans from './brand/plex-sans-core.woff2?url';
+import mono from './brand/plex-mono-core.woff2?url';
 import './brand/system.css';
 import './paper.css';
 
@@ -32,6 +35,11 @@ const groups = sections(edition);
     <Head {...meta} noindex={import.meta.env.DEV || meta.noindex} />
     <script is:inline>document.documentElement.classList.add('js');</script>
     <slot name="head" />
+    {/* The three faces of brand/system.css, on every page: asked for with the page, so the text does not move when they arrive. (The
+        "rest" files hold the letters few pages print, and load only where one is.) */}
+    <link rel="preload" href={sans} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={plate} as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href={mono} as="font" type="font/woff2" crossorigin />
   </head>
   <body class="op" id="top">
     <a class="skip op-btn" href="#main">

@@ -16,8 +16,11 @@ const srcset = cover?.srcset ?? (await publicSrcset(cover?.src));
 
 <div class="card-media">
   {cover ? (
-    <img src={cover.src} srcset={srcset} sizes={srcset && sizes} alt={cover.alt} width={cover.width} height={cover.height}
-      loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : undefined} />
+    <picture>
+      {cover.avif && <source type="image/avif" srcset={cover.avif} {sizes} />}
+      <img src={cover.src} srcset={srcset} sizes={srcset && sizes} alt={cover.alt} width={cover.width} height={cover.height}
+        loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : undefined} />
+    </picture>
   ) : (
     <MediaPlaceholder />
   )}

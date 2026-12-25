@@ -10,6 +10,7 @@ import remarkFigures from './src/lib/markdown/remark-figures.mjs';
 import remarkNewsBlocks from './src/lib/markdown/remark-news-blocks.mjs';
 import remarkImageAlt from './src/lib/markdown/remark-image-alt.mjs';
 import { rehypeBodyHeadings, rehypeCodeBlocks, rehypeHeadingAnchors, rehypeNoHotlinks } from './src/lib/markdown/rehype-site.mjs';
+import { rehypeMediaPictures } from './src/lib/markdown/rehype-media.mjs';
 import { siteCodeTransformer } from './src/lib/markdown/shiki-transformer.mjs';
 import { decapUploadsByPath } from './src/admin/decap-patch.mjs';
 
@@ -122,7 +123,7 @@ export default defineConfig({
     // Astro 7 defaults to Satteri; the remark/rehype plugins in src/lib/markdown/ need the unified processor.
     processor: unified({
       remarkPlugins: [remarkImageAlt, remarkNewsBlocks, remarkCallouts, remarkFigures],
-      rehypePlugins: [rehypeHeadingIds, rehypeBodyHeadings, rehypeHeadingAnchors, rehypeCodeBlocks, rehypeNoHotlinks],
+      rehypePlugins: [rehypeHeadingIds, rehypeBodyHeadings, rehypeHeadingAnchors, rehypeCodeBlocks, rehypeNoHotlinks, rehypeMediaPictures],
     }),
   },
   // No modulepreload helper: it is an extra request on every page, and search.js is the only dynamic import.
@@ -132,7 +133,8 @@ export default defineConfig({
       modulePreload: false,
       // Small files go into the page or the stylesheet that names them, but never a font: base64 fonts made every page's CSS 21 kB
       // heavier (gzipped), and the browser draws nothing until it has the CSS.
-      assetsInlineLimit: (file, content) => !/\.(woff2?|ttf)$/.test(file) && content.length < 16384,
+      // Nor a script over 2 kB: a page's HTML has to stay small to arrive in one round trip less, and a file is downloaded once.
+      assetsInlineLimit: (file, content) => !/\.(woff2?|ttf)$/.test(file) && content.length < (/\.m?[jt]s\b/.test(file) ? 2048 : 16384),
     },
     plugins: [runnerChunkUrl(), ascentOwnThree(), decapUploadsByPath(), siteFilesModule()],
     optimizeDeps: { rolldownOptions: { plugins: [decapUploadsByPath()] } },

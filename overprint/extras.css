@@ -110,21 +110,21 @@
   background: var(--op-stock);
 }
 /* Keep the central cutout clear. Removing the poster restores the game's own aspect ratio. */
-.sheets .play-stage:has(> .play-poster) .play-start {
+.sheets .play-stage:has(.play-poster) .play-start {
   place-self: end start;
   margin: var(--op-space-16);
 }
 @media (max-width: 48rem) {
-  .sheets .play-stage:has(> .play-poster) {
+  .sheets .play-stage:has(.play-poster) {
     aspect-ratio: auto;
     grid-template-columns: minmax(0, 1fr);
   }
-  .sheets .play-stage > .play-poster {
+  .sheets .play-stage .play-poster {
     position: static;
     aspect-ratio: 16 / 9;
     height: auto;
   }
-  .sheets .play-stage:has(> .play-poster) .play-start {
+  .sheets .play-stage:has(.play-poster) .play-start {
     margin: 0;
     width: 100%;
     max-width: none;

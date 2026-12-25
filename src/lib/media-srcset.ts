@@ -22,7 +22,7 @@ export async function publicSrcset(src: string | undefined): Promise<string | un
  */
 export const SIZES = {
   /** A card in .grid-cards or .app-grid (one column on a phone, two or three after), or the wider pinned card. */
-  card: '(min-width: 1180px) 600px, (min-width: 700px) 50vw, 92vw',
+  card: '(min-width: 1180px) 600px, (min-width: 700px) 50vw, 89vw',
   /** Across the page: the video and play panels, a post's cover. */
   page: '(min-width: 1180px) 1120px, 92vw',
   /** The portrait column (.portrait: at most 20rem, 4:5); `object-fit: cover` draws a square picture at the frame's height, 25rem. */

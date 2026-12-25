@@ -1,7 +1,7 @@
 ---
 import prompts from '../../data/design-prompts.json';
 import { fieldsFor, formatPrompt, type Topic } from '../../lib/design-prompt';
-import { starterArchive } from '../../lib/design-starter';
+import { STARTER_KIT } from '../../lib/design-starter';
 // Printed inside the widget, not imported as a page style: an import puts it on every article, with or without the widget.
 import promptBuilderCss from '../../styles/prompt-builder.css?inline';
 
@@ -13,7 +13,6 @@ if (!Object.hasOwn(prompts, topic)) throw new Error('Unknown prompt builder topi
 const lesson = prompts[topic];
 const fields = fieldsFor(lesson);
 const number = Object.keys(prompts).indexOf(topic) + 1;
-const kit = 'data:application/zip;base64,' + starterArchive().toString('base64');
 ---
 
 <section
@@ -136,7 +135,7 @@ const kit = 'data:application/zip;base64,' + starterArchive().toString('base64')
     </details>
   </div>
   <div class="pb-kit">
-    <a download="design-guide-starter-kit.zip" href={kit}>
+    <a download={`${STARTER_KIT}.zip`} href={`/learn/${STARTER_KIT}.zip`}>
       Download the starter kit <span aria-hidden="true">↓</span>
     </a>
     <div class="op-caption">
