@@ -346,6 +346,9 @@
   gap: var(--op-space-16);
   padding-bottom: var(--op-space-24);
 }
+html:not(.js) .filters {
+  display: none;
+}
 .filters label {
   min-width: 0;
   flex: 1;

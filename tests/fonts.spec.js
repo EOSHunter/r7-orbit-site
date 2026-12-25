@@ -75,10 +75,11 @@ test('a stand-in for a brand face has a range of its own', () => {
 
 // Each face has a stand-in from the device, sized to take the same room (system.css). Without it Home's title took a third line on a phone
 // until its face arrived, and pushed the page up when it did (a layout shift of 0.04).
-for (const path of ['/', '/news/', '/blog/', '/projects/', '/authors/orion/']) {
-  test(`${path}: nothing moves on a phone when the fonts arrive late`, async ({ page }) => {
+// The scripts are late as well: an agent's filter bar once appeared with its script and pushed the list down.
+for (const path of ['/', '/latest/', '/news/', '/blog/', '/projects/', '/authors/orion/', '/authors/kepler/']) {
+  test(`${path}: nothing moves on a phone when the fonts and scripts arrive late`, async ({ page }) => {
     await page.setViewportSize({ width: 412, height: 823 });
-    await page.route(/\.(woff2|ttf)$/, async (route) => {
+    await page.route(/\.(woff2|ttf|js)$/, async (route) => {
       await new Promise((done) => setTimeout(done, 600));
       await route.continue();
     });

@@ -244,7 +244,9 @@ test("an agent's post: byline with avatar, name, subtitle and AI-written, and no
 test("an agent's post leaves no empty gap where the footer note was: every block of the post's column holds something, close to the next", async ({
   page,
 }) => {
-  for (const path of postPaths.filter((p) => credited(p) !== 'hunter-newton')) {
+  const paths = postPaths.filter((p) => credited(p) !== 'hunter-newton');
+  test.setTimeout(30_000 + paths.length * 500); // the time grows with every post
+  for (const path of paths) {
     await page.goto(path);
     const blocks = await page.evaluate(() => {
       const column = document.querySelector('.post-main') ?? document.querySelector('main .split > div:first-child');
@@ -292,10 +294,13 @@ test('the AI-written label is on a byline exactly when its author is an agent, o
   }
 });
 
-test("structured data names the author: a Person for Hunter's posts, an Organization for an agent's", async ({ page }) => {
+test("structured data names the author: a Person for Hunter's posts, an Organization for an agent's", () => {
   for (const path of postPaths) {
-    await page.goto(path);
-    const ld = await jsonLd(page);
+    // Read from the built file: opening every post in a browser takes longer with each day's news.
+    const ld = [...read(path).matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap(([, json]) => {
+      const data = JSON.parse(json);
+      return Array.isArray(data) ? data : (data['@graph'] ?? [data]);
+    });
     const kinds = ['BlogPosting', 'NewsArticle', 'VideoObject', 'SoftwareApplication', 'SoftwareSourceCode'];
     const main = ld.find((d) => [d['@type']].flat().some((t) => kinds.includes(t)));
     expect(main, path).toBeTruthy();
@@ -360,6 +365,9 @@ test('without JavaScript the toolbar is hidden and every card on the page is lis
   await page.goto('/latest/');
   await expect(page.locator('.toolbar')).toBeHidden();
   await expect(page.locator('[data-items] [data-item]')).toHaveCount(firstPage);
+  await page.goto('/authors/pulsar/');
+  await expect(page.locator('.filters')).toBeHidden();
+  await expect(page.locator('.works > li').first()).toBeVisible();
   await context.close();
 });
 

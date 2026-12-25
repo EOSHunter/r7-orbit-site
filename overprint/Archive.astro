@@ -37,8 +37,9 @@ const subject = images
     </span>
   </header>
   {images && <p class="archive-note">Each image opens the post it was made for.</p>}
+  {/* Not `hidden` until the script arrives: showing it then pushed the list down. Without JavaScript people.css hides it. */}
   {posts.length > 4 && (
-    <form hidden class="filters" role="search" aria-label="Filter this archive">
+    <form class="filters" role="search" aria-label="Filter this archive">
       <label>
         <span class="op-label">Find a title</span>
         <input class="op-field" name="term" type="search" placeholder="Search titles" />
@@ -165,7 +166,6 @@ const subject = images
       if (partial) partial.hidden = !active || complete;
       if (pages) pages.hidden = active && complete;
     };
-    form.hidden = false;
     form.addEventListener('submit', (e) => e.preventDefault());
     for (const reach of ['pointerenter', 'focusin']) form.addEventListener(reach, () => void load(), { once: true });
     form.addEventListener('input', () => void update());
