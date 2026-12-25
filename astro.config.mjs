@@ -128,7 +128,12 @@ export default defineConfig({
   // No modulepreload helper: it is an extra request on every page, and search.js is the only dynamic import.
   // decapUploadsByPath: /admin commits every upload of an edit, even two of the same picture (src/admin/decap-patch.mjs).
   vite: {
-    build: { modulePreload: false, assetsInlineLimit: 16384 },
+    build: {
+      modulePreload: false,
+      // Small files go into the page or the stylesheet that names them, but never a font: base64 fonts made every page's CSS 21 kB
+      // heavier (gzipped), and the browser draws nothing until it has the CSS.
+      assetsInlineLimit: (file, content) => !/\.(woff2?|ttf)$/.test(file) && content.length < 16384,
+    },
     plugins: [runnerChunkUrl(), ascentOwnThree(), decapUploadsByPath(), siteFilesModule()],
     optimizeDeps: { rolldownOptions: { plugins: [decapUploadsByPath()] } },
   },

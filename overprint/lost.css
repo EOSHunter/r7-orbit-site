@@ -1,0 +1,102 @@
+/* The 404 page (src/pages/404.astro). Loaded only there, so the other pages do not download it. */
+@layer kit {
+  .hero .t-display {
+    font-size: var(--fs-4xl);
+  }
+  .hero .t-display em {
+    white-space: nowrap;
+  }
+  .hero .orbit {
+    display: none;
+  }
+  @media (min-width: 900px) {
+    .hero .orbit {
+      display: block;
+      --orbit-size: min(100%, 22rem);
+      margin-inline: auto;
+    }
+  }
+  @media (min-width: 1480px) {
+    .hero .orbit {
+      --orbit-size: min(100%, 26rem);
+    }
+  }
+  .lost {
+    display: grid;
+    justify-items: center;
+    gap: var(--s-4);
+    padding-block: var(--s-7);
+    text-align: center;
+  }
+  .lost .orbit {
+    --orbit-size: min(100%, 14rem);
+  }
+  .lost h1 {
+    max-width: 16ch;
+  }
+  .lost .t-lead {
+    max-width: 44ch;
+    margin: 0;
+  }
+  .lost .search-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    width: min(100%, 30rem);
+  }
+  .lost .search-form .search {
+    flex: 1 1 14rem;
+  }
+  .lost .search-form .btn {
+    height: auto;
+    min-height: 40px;
+  }
+  .lost .cluster {
+    justify-content: center;
+  }
+  @media (min-width: 900px) {
+    .lost {
+      padding-block: var(--s-8);
+    }
+  }
+}
+
+.sheets .plate-grid::before {
+  display: none;
+}
+.sheets .lost {
+  padding-block: var(--flow);
+}
+.sheets .lost .orbit {
+  --orbit-size: min(100%, 10rem);
+}
+.sheets .lost .search-form {
+  gap: var(--op-space-8);
+  flex-wrap: nowrap;
+  max-width: 100%;
+}
+.sheets .lost .search {
+  min-width: 0;
+}
+.sheets .lost .search .input {
+  width: 100%;
+}
+.sheets .lost .eyebrow {
+  margin: 0;
+}
+.sheets .lost h1 {
+  max-width: 12em;
+  overflow-wrap: normal;
+}
+.sheets .lost .cluster {
+  gap: var(--op-space-8);
+}
+.sheets .runner-stage {
+  border-top: var(--rule);
+}
+@media (max-width: 740px) {
+  .sheets .lost .cluster .btn {
+    font-size: var(--op-size-caption);
+    padding-inline: var(--op-space-8);
+  }
+}

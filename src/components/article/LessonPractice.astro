@@ -1,6 +1,7 @@
 ---
-import '../../styles/card-playground.css';
-import '../../styles/lesson-practice.css';
+// Printed inside the widget, not imported as a page style: an import puts it on every article, with or without the widget.
+import cardPlaygroundCss from '../../styles/card-playground.css?inline';
+import lessonPracticeCss from '../../styles/lesson-practice.css?inline';
 import files from '../../data/tiny-notes.json';
 import steps from '../../data/agent-practice.json';
 import { textZip } from '../../lib/text-zip';
@@ -163,6 +164,7 @@ const archive =
       </a>
     </div>
   )}
+  <style is:inline set:html={cardPlaygroundCss + lessonPracticeCss}></style>
 </section>
 <script>
   import { mountLessonPractice } from '../../scripts/lesson-practice';

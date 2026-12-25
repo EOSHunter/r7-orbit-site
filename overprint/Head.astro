@@ -4,6 +4,9 @@ import { analyticsBeacon, CLOUDFLARE_BEACON_SRC } from '../src/lib/analytics';
 import { resolveSeo } from '../src/lib/seo';
 import { checkSiteLinks } from '../src/lib/site-routes';
 import { isoDate, plainTitle } from '../src/lib/text';
+import plate from './brand/plate.ttf?url';
+import sans from './brand/plex-sans.woff2?url';
+import mono from './brand/plex-mono.woff2?url';
 
 interface Props {
   /** Page title without the site name. May carry *italic* markers; they are stripped here. Ignored on the home page. */
@@ -67,6 +70,10 @@ const beacon = analyticsBeacon(process.env, noindex);
   <link rel="icon" href="/favicon.ico" sizes="48x48" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
+  {/* The three faces of brand/system.css, on every page: asked for with the page, so the text does not move when they arrive. */}
+  <link rel="preload" href={sans} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={plate} as="font" type="font/ttf" crossorigin />
+  <link rel="preload" href={mono} as="font" type="font/woff2" crossorigin />
 
   <meta property="og:type" content={ogType} />
   <meta property="og:site_name" content={site.name} />

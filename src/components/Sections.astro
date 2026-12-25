@@ -18,7 +18,8 @@ import PortraitBlock from './sections/PortraitBlock.astro';
 import { renderers } from './sections/registry';
 import '../styles/markdown.css';
 import '../styles/article.css';
-import '../styles/sections.css';
+// Printed with the blocks, not imported: an import puts it on every page that could draw blocks (each post), used or not.
+import sectionsCss from '../styles/sections.css?inline';
 
 interface Props {
   sections: readonly Section[];
@@ -60,6 +61,7 @@ const rows = layoutSections(sections).map((r) =>
 );
 ---
 
+<style is:inline set:html={sectionsCss}></style>
 <div class="sections" data-layout={layout === 'column' ? 'column' : undefined}>
   {
     rows.map((row, index) =>

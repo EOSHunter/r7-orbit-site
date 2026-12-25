@@ -2,7 +2,8 @@
 import prompts from '../../data/design-prompts.json';
 import { fieldsFor, formatPrompt, type Topic } from '../../lib/design-prompt';
 import { starterArchive } from '../../lib/design-starter';
-import '../../styles/prompt-builder.css';
+// Printed inside the widget, not imported as a page style: an import puts it on every article, with or without the widget.
+import promptBuilderCss from '../../styles/prompt-builder.css?inline';
 
 interface Props {
   topic: Topic;
@@ -142,6 +143,7 @@ const kit = 'data:application/zip;base64,' + starterArchive().toString('base64')
       ZIP · Five prompt worksheets, editable guides, a brief, a sample card and a sample skill.
     </div>
   </div>
+  <style is:inline set:html={promptBuilderCss}></style>
 </section>
 <script>
   import { mountBuilders } from '../../scripts/prompt-builder';
