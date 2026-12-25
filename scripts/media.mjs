@@ -10,9 +10,13 @@
 //                                  First it writes smaller WebP copies of every picture from public/ (x.png -> x.720w.webp) for
 //                                  the srcset of covers, posters and portraits (src/lib/media-srcset.ts).
 //
+// `dist` works on several pictures at once, and keeps every picture it makes in node_modules/.cache/media, named by the content it was
+// made from, so the next build copies it instead of making it again (GitHub's builds share that folder: .github/workflows/build.yml).
+//
 // The rules (formats, limits, messages) are in src/lib/media-rules.mjs, shared with the admin. docs/IMAGES.md explains it all.
 import { createHash } from 'node:crypto';
-import { readdir, readFile, stat, unlink, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rename, stat, unlink, writeFile } from 'node:fs/promises';
+import { availableParallelism } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
@@ -87,6 +91,60 @@ async function check() {
 
 // ---- dist: shrink what the site serves, then check what is left -----------------------------------------------------
 
+/** Where `dist` keeps the pictures it made. Only `dist` turns it on: a test that imports this file writes nothing there. */
+let cacheDir;
+/** The pictures being made right now, by cache file: an identical one asked for meanwhile waits for it. */
+const underway = new Map();
+
+/** Runs `work` on every item, `limit` at a time. The first failure stops it. */
+export async function inParallel(items, work, limit = availableParallelism()) {
+  const queue = items.values(); // shared: each worker takes the next item
+  await Promise.all(
+    Array.from({ length: limit }, async () => {
+      for (const item of queue) await work(item);
+    }),
+  );
+}
+
+/**
+ * One picture, upright and without its metadata, in `format` (sharp's name) with that format's `options`, resized first when `resize`
+ * is given. With a cache folder, a picture made before from the same bytes with the same recipe and the same sharp is read back. The
+ * recipe is both what is done and the cache's key, so changing a quality or a width here can never bring back an old picture.
+ */
+export async function encode(original, recipe, cache = cacheDir) {
+  const make = () => {
+    const { resize, format, options } = recipe;
+    let pipeline = sharp(original, { failOn: 'none' }).rotate();
+    if (resize) pipeline = pipeline.resize(resize);
+    return pipeline.toFormat(format, options).toBuffer();
+  };
+  if (!cache) return make();
+  const key = createHash('sha256').update(JSON.stringify([sharp.versions, recipe])).update(original).digest('hex');
+  const file = join(cache, `${key}.${recipe.format}`);
+  if (!underway.has(file)) underway.set(file, readOrMake(file, make).finally(() => underway.delete(file)));
+  return underway.get(file);
+}
+
+async function readOrMake(file, make) {
+  try {
+    return await readFile(file);
+  } catch {
+    const data = await make();
+    // Written under another name first, so a build stopped halfway never leaves half a picture to be read back.
+    const partial = `${file}.${process.pid}.tmp`;
+    await mkdir(dirname(file), { recursive: true });
+    await writeFile(partial, data);
+    await rename(partial, file);
+    return data;
+  }
+}
+
+/** `1920x1080 320 KB -> 1920x1080 155 KB`, for the log. */
+async function change(meta, original, data) {
+  const { width, height } = await sharp(data).metadata();
+  return { data, from: `${meta.width}x${meta.height} ${formatBytes(original.length)}`, to: `${width}x${height} ${formatBytes(data.length)}` };
+}
+
 /** Re-encodes one picture; returns the new bytes, or undefined to leave the file alone. */
 async function shrink(file) {
   const ext = extensionOf(file);
@@ -98,17 +156,17 @@ async function shrink(file) {
   const hasMetadata = Boolean(meta.exif);
   if (!tooWide && !hasMetadata && original.length <= RECOMPRESS_ABOVE_BYTES) return undefined;
 
-  let pipeline = sharp(original, { failOn: 'none' }).rotate(); // upright, and the metadata is dropped on output
-  if (tooWide) pipeline = pipeline.resize({ width: MAX_WIDTH, withoutEnlargement: true });
-  if (ext === 'png') pipeline = pipeline.png({ compressionLevel: 9, effort: 10 });
-  else if (ext === 'webp') pipeline = pipeline.webp({ quality: 82 });
-  else if (ext === 'avif') pipeline = pipeline.avif({ quality: 55 });
-  else pipeline = pipeline.jpeg({ quality: 82, mozjpeg: true });
-  const { data, info } = await pipeline.toBuffer({ resolveWithObject: true });
+  const recipe =
+    ext === 'png' ? { format: 'png', options: { compressionLevel: 9, effort: 10 } }
+    : ext === 'webp' ? { format: 'webp', options: { quality: 82 } }
+    : ext === 'avif' ? { format: 'avif', options: { quality: 55 } }
+    : { format: 'jpeg', options: { quality: 82, mozjpeg: true } };
+  if (tooWide) recipe.resize = { width: MAX_WIDTH, withoutEnlargement: true };
+  const data = await encode(original, recipe);
 
   // Keep the original when it was already smaller, unless it had to be resized or cleaned of metadata.
   if (data.length >= original.length && !tooWide && !hasMetadata) return undefined;
-  return { data, from: `${meta.width}x${meta.height} ${formatBytes(original.length)}`, to: `${info.width}x${info.height} ${formatBytes(data.length)}` };
+  return change(meta, original, data);
 }
 
 /**
@@ -117,22 +175,21 @@ async function shrink(file) {
  * The file keeps its name and format. Returns the new bytes, or undefined when it already fits or cannot be read.
  */
 export async function fitUnderLimit(file) {
+  if ((await stat(file)).size <= MAX_SHIPPED_BYTES) return undefined;
   const original = await readFile(file);
-  if (original.length <= MAX_SHIPPED_BYTES) return undefined;
   const ext = extensionOf(file);
   const meta = await sharp(original, { failOn: 'none' }).metadata();
   if ((meta.pages ?? 1) > 1) return undefined; // animated: left for the check to name
   for (const { width, quality } of fitAttempts(meta.width ?? MAX_WIDTH)) {
-    let pipeline = sharp(original, { failOn: 'none' }).rotate().resize({ width, withoutEnlargement: true });
-    if (ext === 'png') pipeline = pipeline.png({ palette: true, quality, compressionLevel: 9, effort: 3 });
-    else if (ext === 'webp') pipeline = pipeline.webp({ quality });
-    else if (ext === 'avif') pipeline = pipeline.avif({ quality: Math.round(quality * 0.7) });
-    else if (ext === 'jpg' || ext === 'jpeg') pipeline = pipeline.jpeg({ quality, mozjpeg: true });
-    else return undefined;
-    const { data, info } = await pipeline.toBuffer({ resolveWithObject: true });
-    if (data.length <= MAX_SHIPPED_BYTES) {
-      return { data, from: `${meta.width}x${meta.height} ${formatBytes(original.length)}`, to: `${info.width}x${info.height} ${formatBytes(data.length)}` };
-    }
+    const recipe =
+      ext === 'png' ? { format: 'png', options: { palette: true, quality, compressionLevel: 9, effort: 3 } }
+      : ext === 'webp' ? { format: 'webp', options: { quality } }
+      : ext === 'avif' ? { format: 'avif', options: { quality: Math.round(quality * 0.7) } }
+      : ext === 'jpg' || ext === 'jpeg' ? { format: 'jpeg', options: { quality, mozjpeg: true } }
+      : undefined;
+    if (!recipe) return undefined;
+    const data = await encode(original, { ...recipe, resize: { width, withoutEnlargement: true } });
+    if (data.length <= MAX_SHIPPED_BYTES) return change(meta, original, data);
   }
   return undefined;
 }
@@ -145,7 +202,7 @@ async function variants(file) {
   const { width = 0 } = await sharp(original, { failOn: 'none' }).metadata();
   const widths = variantWidths(width);
   for (const w of widths) {
-    const data = await sharp(original, { failOn: 'none' }).rotate().resize({ width: w }).webp({ quality: 78 }).toBuffer();
+    const data = await encode(original, { resize: { width: w }, format: 'webp', options: { quality: 78 } });
     await writeFile(variantPath(file, w), data);
   }
   return widths.length;
@@ -153,19 +210,23 @@ async function variants(file) {
 
 async function dist() {
   const dir = join(root, 'dist');
+  cacheDir = join(root, 'node_modules', '.cache', 'media');
+  sharp.concurrency(1); // one thread a picture, since several are worked on at once
   // Everything outside _astro/ (Astro's own output) and pagefind/ came from public/.
   const fromPublic = (await walk(dir)).filter((f) => !/^(_astro|pagefind)[\\/]/.test(relative(dir, f)) && isPicture(f));
   let copies = 0;
-  for (const file of fromPublic) copies += await variants(file);
+  await inParallel(fromPublic, async (file) => {
+    const made = await variants(file);
+    copies += made;
+  });
   console.log(`[media] ${copies} smaller WebP copies written for srcset`);
   const media = (await walk(join(dir, 'media'))).filter(isPicture);
-  for (const file of media) {
-    if (isVariant(file)) continue;
+  await inParallel(media.filter((file) => !isVariant(file)), async (file) => {
     const result = await shrink(file);
-    if (!result) continue;
+    if (!result) return;
     await writeFile(file, result.data);
     console.log(`[media] shrunk /${posix(relative(dir, file))}: ${result.from} -> ${result.to}`);
-  }
+  });
   // Pictures Astro copied that no page names (a picture the editor replaced, still in src/assets/): removed, not size-checked.
   const built = (await walk(join(dir, '_astro'))).filter((f) => IMAGE_EXTENSIONS.includes(extensionOf(f)));
   const texts = await Promise.all((await walk(dir)).filter((f) => TEXT_EXTENSIONS.includes(extensionOf(f))).map((f) => readFile(f, 'utf8')));
