@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { test, expect } from '@playwright/test';
+import { test, expect as baseExpect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { watchPage } from './helpers.js';
 
@@ -16,8 +16,11 @@ const FIXTURE = '/styleguide/ascent/';
 const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } });
-// One test at a time in this file: each runs WebGL on the CPU, and several at once starve each other into timeouts.
-test.describe.configure({ mode: 'default' });
+// One test at a time in this file: each runs WebGL on the CPU, and several at once starve each other into timeouts. The game's clock
+// runs slowly there too (a jump can take over five seconds to land on GitHub's machine), so every wait below is long; a wait ends
+// as soon as it is met, so this costs nothing on a fast machine.
+test.describe.configure({ mode: 'default', timeout: 180_000 });
+const expect = baseExpect.configure({ timeout: 30_000 });
 
 // The mouse lock is always refused in these tests. On Windows, Chromium locks the mouse with ClipCursor, which holds the real
 // cursor of whoever is using the machine inside the test browser's invisible window, even headless. A refusal is what the
@@ -34,8 +37,6 @@ test.beforeEach(async ({ page }) => {
 const host = (page) => page.locator('[data-ascent-host]');
 const game = (page) => page.locator('[data-ascent]');
 const play = (page) => page.getByRole('button', { name: 'Play', exact: true });
-// Loading the chunk and compiling the shaders on SwiftShader takes a few seconds when several tests run at once.
-const MOUNTED = { timeout: 30_000 };
 /** A number from the debug readout (drawn five times a second). */
 const stat = async (page, name) => parseFloat(await page.locator(`[data-stat="${name}"]`).innerText());
 /** The agent's position from the debug readout: "x, y, z". */
@@ -44,12 +45,11 @@ const position = async (page) => (await page.locator('[data-stat="position"]').i
 async function boot(page) {
   await page.goto(`${FIXTURE}?lock=0&fullscreen=0`, { waitUntil: 'networkidle' });
   await play(page).click();
-  await expect(game(page)).toHaveAttribute('data-ascent-state', 'playing', MOUNTED);
-  await expect.poll(() => stat(page, 'time'), MOUNTED).toBeGreaterThan(0.2);
+  await expect(game(page)).toHaveAttribute('data-ascent-state', 'playing');
+  await expect.poll(() => stat(page, 'time')).toBeGreaterThan(0.2);
 }
 
 test('Play loads the game; the canvas runs with no console errors', async ({ page, baseURL }) => {
-  test.setTimeout(90_000); // like its neighbours: on GitHub's machine, drawing without a graphics card, it takes over 30 s
   const problems = watchPage(page, baseURL);
   const scripts = [];
   page.on('request', (r) => r.resourceType() === 'script' && scripts.push(r.url()));
@@ -59,7 +59,7 @@ test('Play loads the game; the canvas runs with no console errors', async ({ pag
   await expect(play(page)).toBeVisible();
 
   await play(page).click();
-  await expect(game(page)).toHaveAttribute('data-ascent-state', 'playing', MOUNTED);
+  await expect(game(page)).toHaveAttribute('data-ascent-state', 'playing');
   expect(scripts.length, 'the game chunk was requested on Play').toBeGreaterThan(before);
   await expect(page.locator('[data-stat="level"]')).toHaveText('the climb (Blender)');
   await expect(page.locator('[data-stat="agent"]')).toHaveText('robot (Blender)');
@@ -69,7 +69,7 @@ test('Play loads the game; the canvas runs with no console errors', async ({ pag
   await expect(host(page)).toBeFocused();
   // Running: the sim's clock advances and frames are drawn.
   const t0 = await stat(page, 'time');
-  await expect.poll(() => stat(page, 'time'), MOUNTED).toBeGreaterThan(t0 + 0.5);
+  await expect.poll(() => stat(page, 'time')).toBeGreaterThan(t0 + 0.5);
   await expect.poll(() => stat(page, 'calls')).toBeGreaterThan(0);
   // Something was drawn: the canvas is not one flat colour. Read from a screenshot (a WebGL canvas's own pixels are cleared
   // once a frame is shown).
@@ -94,22 +94,21 @@ test('Play loads the game; the canvas runs with no console errors', async ({ pag
 });
 
 test('the keyboard moves, jumps and pauses', async ({ page }) => {
-  test.setTimeout(90_000);
   await boot(page);
   await expect.poll(() => page.locator('[data-stat="grounded"]').innerText()).toBe('yes');
   await expect.poll(() => page.locator('[data-stat="animation"]').innerText()).toBe('idle');
   // D runs right (towards +X at the start, along the open floor), and the robot runs.
   const [xs] = await position(page);
   await page.keyboard.down('KeyD');
-  await expect.poll(() => page.locator('[data-stat="animation"]').innerText(), MOUNTED).toBe('run');
-  await expect.poll(async () => (await position(page))[0], MOUNTED).toBeGreaterThan(xs + 1);
+  await expect.poll(() => page.locator('[data-stat="animation"]').innerText()).toBe('run');
+  await expect.poll(async () => (await position(page))[0]).toBeGreaterThan(xs + 1);
   await page.keyboard.up('KeyD');
-  await expect.poll(() => page.locator('[data-stat="animation"]').innerText(), MOUNTED).toBe('idle');
+  await expect.poll(() => page.locator('[data-stat="animation"]').innerText()).toBe('idle');
 
   // W runs away from the camera (towards -Z at the start), straight.
   const [x0, , z0] = await position(page);
   await page.keyboard.down('KeyW');
-  await expect.poll(async () => (await position(page))[2], MOUNTED).toBeLessThan(z0 - 1);
+  await expect.poll(async () => (await position(page))[2]).toBeLessThan(z0 - 1);
   await page.keyboard.up('KeyW');
   const [x1] = await position(page);
   expect(Math.abs(x1 - x0)).toBeLessThan(0.5);
@@ -146,7 +145,7 @@ test("the climb's first zones and the robot load only on Play; ?level=code plays
   await page.goto(`${FIXTURE}?lock=0&fullscreen=0`, { waitUntil: 'networkidle' });
   expect(files, 'nothing heavy before Play').toEqual([]);
   await play(page).click();
-  await expect(game(page)).toHaveAttribute('data-ascent-state', 'playing', MOUNTED);
+  await expect(game(page)).toHaveAttribute('data-ascent-state', 'playing');
   // The first two zones and the robot; the other zones wait until the agent nears them.
   expect(files).toHaveLength(3);
   expect(files.some((u) => /\/_astro\/zone-1\.[\w-]+\.glb$/.test(u))).toBe(true);
@@ -155,14 +154,14 @@ test("the climb's first zones and the robot load only on Play; ?level=code plays
 
   await page.goto(`${FIXTURE}?lock=0&fullscreen=0&level=code`, { waitUntil: 'networkidle' });
   await play(page).click();
-  await expect(game(page)).toHaveAttribute('data-ascent-state', 'playing', MOUNTED);
+  await expect(game(page)).toHaveAttribute('data-ascent-state', 'playing');
   await expect(page.locator('[data-stat="level"]')).toHaveText('grey boxes (code)');
   await expect(page.locator('[data-stat="agent"]')).toHaveText('robot (Blender)');
   expect(
     files.filter((u) => u.includes('/zone-')),
     'the climb is not fetched again',
   ).toHaveLength(2);
-  await expect.poll(() => stat(page, 'time'), MOUNTED).toBeGreaterThan(0.2);
+  await expect.poll(() => stat(page, 'time')).toBeGreaterThan(0.2);
   expect(problems).toEqual([]);
 });
 
@@ -172,10 +171,10 @@ test('a level and a robot that fail to load fall back to the boxes and the capsu
   await page.route('**/*.glb', (route) => route.fulfill({ status: 404, body: '' }));
   await page.goto(`${FIXTURE}?lock=0&fullscreen=0`, { waitUntil: 'networkidle' });
   await play(page).click();
-  await expect(game(page)).toHaveAttribute('data-ascent-state', 'playing', MOUNTED);
+  await expect(game(page)).toHaveAttribute('data-ascent-state', 'playing');
   await expect(page.locator('[data-stat="level"]')).toContainText('the climb did not load');
   await expect(page.locator('[data-stat="agent"]')).toContainText('capsule (the robot did not load');
-  await expect.poll(() => stat(page, 'time'), MOUNTED).toBeGreaterThan(0.2);
+  await expect.poll(() => stat(page, 'time')).toBeGreaterThan(0.2);
 });
 
 test('the page and the running game pass axe; the page does not scroll sideways at 375 px', async ({ page }) => {
@@ -183,7 +182,7 @@ test('the page and the running game pass axe; the page does not scroll sideways 
   await page.goto(`${FIXTURE}?lock=0&fullscreen=0`, { waitUntil: 'networkidle' });
   expect((await new AxeBuilder({ page }).withTags(tags).analyze()).violations).toEqual([]);
   await play(page).click();
-  await expect(game(page)).toHaveAttribute('data-ascent-state', 'playing', MOUNTED);
+  await expect(game(page)).toHaveAttribute('data-ascent-state', 'playing');
   expect((await new AxeBuilder({ page }).withTags(tags).analyze()).violations).toEqual([]);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
@@ -199,7 +198,7 @@ test('without WebGL the game says so and draws no canvas', async ({ page, baseUR
   });
   await page.goto(`${FIXTURE}?lock=0&fullscreen=0`, { waitUntil: 'networkidle' });
   await play(page).click();
-  await expect(game(page)).toHaveAttribute('data-ascent-state', 'unsupported', MOUNTED);
+  await expect(game(page)).toHaveAttribute('data-ascent-state', 'unsupported');
   await expect(game(page)).toContainText('This game needs WebGL.');
   await expect(page.locator('.ascent-canvas')).toHaveCount(0);
   expect(problems).toEqual([]);
@@ -212,7 +211,7 @@ test('Play goes full screen in the same click; leaving full screen pauses; a cli
   const problems = watchPage(page, baseURL);
   await page.goto(FIXTURE, { waitUntil: 'networkidle' });
   await play(page).click();
-  await expect(game(page)).toHaveAttribute('data-ascent-state', 'playing', MOUNTED);
+  await expect(game(page)).toHaveAttribute('data-ascent-state', 'playing');
   await expect(game(page)).toHaveAttribute('data-ascent-fullscreen', 'true');
   expect(await page.evaluate(() => document.fullscreenElement?.hasAttribute('data-ascent-host'))).toBe(true);
   // The mouse is either locked to the game, or the game says how to lock it: never a mouse that silently does nothing.
@@ -236,7 +235,6 @@ test('the HUD counts the time; the pause menu turns on assist mode and keeps the
   page,
   baseURL,
 }) => {
-  test.setTimeout(90_000);
   const problems = watchPage(page, baseURL);
   await boot(page);
   await expect(page.locator('.ascent-time')).toHaveText(/\d+:\d\d/);
@@ -269,17 +267,16 @@ test('the HUD counts the time; the pause menu turns on assist mode and keeps the
   await menu.getByRole('button', { name: 'Resume' }).click();
   await expect(game(page)).toHaveAttribute('data-ascent-paused', 'false');
   // The readout runs with the frames, which stop while paused.
-  await expect(page.locator('[data-stat="assist"]')).toHaveText(/^on/, MOUNTED);
+  await expect(page.locator('[data-stat="assist"]')).toHaveText(/^on/);
   expect(problems).toEqual([]);
 });
 
 test('a climb in progress is saved, and offered back as Continue', async ({ page }) => {
-  test.setTimeout(90_000);
   await boot(page);
-  await expect.poll(() => page.locator('[data-stat="grounded"]').innerText(), MOUNTED).toBe('yes');
+  await expect.poll(() => page.locator('[data-stat="grounded"]').innerText()).toBe('yes');
   const [, , z0] = await position(page);
   await page.keyboard.down('KeyW');
-  await expect.poll(async () => (await position(page))[2], MOUNTED).toBeLessThan(z0 - 1);
+  await expect.poll(async () => (await position(page))[2]).toBeLessThan(z0 - 1);
   await page.keyboard.up('KeyW');
   await expect.poll(() => page.locator('[data-stat="grounded"]').innerText()).toBe('yes');
   await host(page).press('Escape');
@@ -289,11 +286,11 @@ test('a climb in progress is saved, and offered back as Continue', async ({ page
   await page.goto(`${FIXTURE}?lock=0&fullscreen=0&start=0`, { waitUntil: 'networkidle' });
   await play(page).click();
   const resume = page.getByRole('button', { name: /^Continue · \d+ m · \d+:\d\d$/ });
-  await expect(resume).toBeVisible(MOUNTED);
+  await expect(resume).toBeVisible();
   await expect(page.getByRole('button', { name: 'New climb' })).toBeVisible();
   await resume.click();
   await expect(game(page)).toHaveAttribute('data-ascent-state', 'playing');
-  await expect.poll(async () => (await position(page))[2], MOUNTED).toBeCloseTo(saved.pos.z, 1);
+  await expect.poll(async () => (await position(page))[2]).toBeCloseTo(saved.pos.z, 1);
 });
 
 // Desktop only (2026-10-28): a phone or a tablet, with no mouse, gets a line saying so in place of Play, on both pages.
@@ -315,7 +312,6 @@ test.describe('on a phone', () => {
 });
 
 test('the Graphics setting switches between high and low, and is kept', async ({ page, baseURL }) => {
-  test.setTimeout(90_000);
   const problems = watchPage(page, baseURL);
   await boot(page);
   await host(page).press('Escape');
@@ -329,12 +325,11 @@ test('the Graphics setting switches between high and low, and is kept', async ({
   await page.getByRole('button', { name: 'Back' }).click();
   await page.getByRole('button', { name: 'Resume' }).click();
   await expect(game(page)).toHaveAttribute('data-ascent-paused', 'false');
-  await expect.poll(() => stat(page, 'time'), MOUNTED).toBeGreaterThan(1);
+  await expect.poll(() => stat(page, 'time')).toBeGreaterThan(1);
   expect(problems).toEqual([]);
 });
 
 test('touching the ring finishes the climb: the finish screen, and Climb again', async ({ page, baseURL }) => {
-  test.setTimeout(120_000);
   const problems = watchPage(page, baseURL);
   // A saved climb standing under the ring's near rim on the last platform: build_climb.py hangs the ring out from the
   // platform, away from the middle of the zone, its near rim 2.2 m over the platform's top.
@@ -370,14 +365,14 @@ test('touching the ring finishes the climb: the finish screen, and Climb again',
   }, JSON.stringify(save));
   await page.goto(`${FIXTURE}?lock=0&fullscreen=0&start=0`, { waitUntil: 'networkidle' });
   await play(page).click();
-  await page.getByRole('button', { name: /^Continue/ }).click(MOUNTED);
-  await expect(game(page)).toHaveAttribute('data-ascent-state', 'playing', MOUNTED);
-  await expect(page.locator('[data-stat="zones"]')).toHaveText('5 of 5', MOUNTED);
-  await expect.poll(() => page.locator('[data-stat="grounded"]').innerText(), MOUNTED).toBe('yes');
+  await page.getByRole('button', { name: /^Continue/ }).click({ timeout: 30_000 });
+  await expect(game(page)).toHaveAttribute('data-ascent-state', 'playing');
+  await expect(page.locator('[data-stat="zones"]')).toHaveText('5 of 5');
+  await expect.poll(() => page.locator('[data-stat="grounded"]').innerText()).toBe('yes');
 
   // A full jump (Space held: a tap is a short hop).
   await page.keyboard.down('Space');
-  await expect(game(page)).toHaveAttribute('data-ascent-state', 'finished', MOUNTED);
+  await expect(game(page)).toHaveAttribute('data-ascent-state', 'finished');
   await page.keyboard.up('Space');
   await expect(page.locator('.ascent-title')).toHaveText('You reached orbit');
   await expect(page.locator('.ascent-finish-stats')).toContainText('15:0');
@@ -387,7 +382,7 @@ test('touching the ring finishes the climb: the finish screen, and Climb again',
 
   await again.click();
   await expect(game(page)).toHaveAttribute('data-ascent-state', 'playing');
-  await expect.poll(async () => (await position(page))[1], MOUNTED).toBeLessThan(1);
+  await expect.poll(async () => (await position(page))[1]).toBeLessThan(1);
   expect(problems).toEqual([]);
 });
 
@@ -395,7 +390,6 @@ test('the public page /ascent/: the game in full screen on Play, the credits wit
   page,
   baseURL,
 }) => {
-  test.setTimeout(90_000);
   const problems = watchPage(page, baseURL);
   const site = JSON.parse(readFileSync(new URL('../src/data/site.json', import.meta.url), 'utf8'));
   const glbs = [];
@@ -408,7 +402,7 @@ test('the public page /ascent/: the game in full screen on Play, the credits wit
   expect(glbs, 'nothing heavy before Play').toEqual([]);
 
   await play(page).click();
-  await expect(game(page)).toHaveAttribute('data-ascent-state', 'playing', MOUNTED);
+  await expect(game(page)).toHaveAttribute('data-ascent-state', 'playing');
   await expect(game(page)).toHaveAttribute('data-ascent-fullscreen', 'true');
   expect(glbs.filter((u) => u.includes('/zone-'))).toHaveLength(2);
   await page.evaluate(() => document.exitFullscreen());
