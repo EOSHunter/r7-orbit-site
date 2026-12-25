@@ -151,11 +151,11 @@ test('the primary button goes to the project page where it is embedded; a link-m
   await expect(cards.nth(3).getByRole('link', { name: /^Details/ })).toHaveAttribute('href', '/projects/fixture-link/');
 });
 
-test('images are lazy-loaded except the first row, and every poster frame is 16:9 so nothing shifts', async ({ page }) => {
+test('images are lazy-loaded except the first, and every poster frame is 16:9 so nothing shifts', async ({ page }) => {
   await page.goto(FIXTURE);
   const imgs = variant(page, 'many').locator('.card-media img:not(.media-ph img)');
   await expect(imgs).toHaveCount(3); // first, newest and older have covers
-  expect(await imgs.evaluateAll((els) => els.map((e) => e.getAttribute('loading')))).toEqual(['eager', 'eager', 'lazy']);
+  expect(await imgs.evaluateAll((els) => els.map((e) => e.getAttribute('loading')))).toEqual(['eager', 'lazy', 'lazy']);
   for (const media of await variant(page, 'many').locator('.card-media').all()) {
     const box = await media.boundingBox();
     expect(box.width / box.height, 'a 16:9 frame whether it holds an image or the placeholder').toBeCloseTo(16 / 9, 1);

@@ -1,5 +1,17 @@
 # Decisions
 
+## Dec 25, 2026. The CI check
+- The `build` check (`ci.yml`: types, lint, tests, Lighthouse) had failed on every pull request since October 5, 178 runs. At first Lighthouse failed, then tests; then the Orbit and Overprint redesigns went straight to main, where CI did not run, and most page tests still described the old pages. Nothing on main required it, so nobody saw it pass or stop passing.
+- It runs on main too now, so a change that breaks it shows there and not on the next, unrelated pull request. Lighthouse and the waitlist tests run even when a test fails. Site builds (`build.yml`) is still the only check a merge needs.
+- The page tests follow Overprint: its header and footer, home, About, author, card and search markup. Fixtures of page text (`tests/fixtures/`) are refreshed with `UPDATE_PAGE_TEXT=1`.
+- What keeps a page inside the budgets of `PROJECT_BRIEF.md` (CSS under 40 kB, LCP under 2 s in Lighthouse's phone simulation):
+  - CSS that one kind of page uses is imported by that page (`overprint/home.css`, `lost.css`, `tags.css`, `newsletter.css`, `learn-hub.css`, `toolbar.css`). The styles of page blocks and lab widgets are printed with them (`?inline`).
+  - Fonts are files, preloaded, never base64 in the CSS. OP Sans and OP Mono are split by `unicode-range` like the kit's fonts (see "Fonts, phase 7"): every character, outline and width is the same, and `-rest` loads only for a letter outside ASCII and common punctuation.
+  - Scripts over 2 kB are files, and so is the design lessons' starter kit (`/learn/design-guide-starter-kit.zip`, made only while a published lesson offers it). HTML under about 14 kB compressed arrives a round trip sooner; an archive's is 12 kB, a design lesson's 14 kB (it was 31).
+  - A picture from `public/` in a post's body gets its size, lazy loading and the small WebP copies when the page is built (`rehype-media.mjs`). A poster or a project's cover is drawn with `Poster.astro`.
+  - An archive page holds its own twelve cards. Its filters fetch the others from `/cards/<archive>/` (`src/pages/cards/`, noindex). Before, each page held the whole archive and grew with every post.
+  - Cards show AVIF copies of the Overprint art (480, 672 and 1200 px, `overprint/covers.ts`); the exported WebP files serve a browser without AVIF. The first card's picture is preloaded ahead of the fonts (`PreloadCover.astro`).
+
 ## Dec 23, 2026. Inline links
 
 Links in running text, sources and article captions use Overprint’s cobalt link color and a visible underline. On hover the blue darkens and the underline thickens. Keep these rules together in `overprint/paper.css` so the order of the page stylesheets cannot hide links. Navigation, cards and buttons keep their own styles.
@@ -16,7 +28,7 @@ The file card exercise runs in the lesson and measures the actual width of the f
 
 The other four exercises use `DesignPlayground`. Save for skill is optional. That button saves a snapshot of the selected guide in browser session storage for the same tab. Loading the snapshots preserves edits and imported files. Clear saved guides removes the stored snapshots. The file inputs and ZIP generator run locally. The ZIP contains project-relative paths under `.agents/skills/` and never installs a skill. Browsers with blocked storage can still use Markdown downloads and file inputs.
 
-The design lessons share `PromptBuilder`. The form builds text locally. It sends no answers to an AI service and stores no answers between page loads. Each lesson renders its own copy from `src/data/design-prompts.json`. The example and sample output are illustrative. Keep the five worksheets in sync by editing that data. The ZIP embeds those worksheets and the public templates and examples in `tools/design-starter/` at render time. Only place reader-ready Markdown and HTML in that folder. A published builder makes the whole starter kit available. The editor uses a placeholder, and readers without JavaScript can still select the template, open the examples and download the kit.
+The design lessons share `PromptBuilder`. The form builds text locally. It sends no answers to an AI service and stores no answers between page loads. Each lesson renders its own copy from `src/data/design-prompts.json`. The example and sample output are illustrative. Keep the five worksheets in sync by editing that data. The ZIP embeds those worksheets and the public templates and examples in `tools/design-starter/` when the site is built. Only place reader-ready Markdown and HTML in that folder. A published builder makes the whole starter kit available. The editor uses a placeholder, and readers without JavaScript can still select the template, open the examples and download the kit.
 
 ## Dec 17, 2026. Overprint on the public site
 

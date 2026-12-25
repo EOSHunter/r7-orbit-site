@@ -5,7 +5,7 @@
 // Four things are normalised because they change without anyone editing a setting: the hashed names of built files
 // (/_astro/x.Ab12Cd.js), the year in the footer, the section menus of the header (overprint/nav.ts: topics with their counts and
 // recent projects, all from the posts), and how the CSS is delivered (Vite inlines a small stylesheet or links it, and re-splits
-// them when a page is added), so <style> blocks and stylesheet links are left out.
+// them when a page is added), so <style> blocks, stylesheet links and preloads (which name a list's newest picture) are left out.
 //
 // The first line of the fixture is the digest of the content it was captured from (the settings and src/content/, where the pages'
 // titles and descriptions are: tests/fixture-inputs.js). When the author has changed a setting or a page in /admin since, the
@@ -60,7 +60,7 @@ const between = (html, open, close) => {
 const lines = (fragment) =>
   fragment
     .replace(/<style(\s[^>]*)?>[\s\S]*?<\/style>/g, '')
-    .replace(/<link rel="stylesheet"[^>]*>/g, '')
+    .replace(/<link rel="(stylesheet|preload)"[^>]*>/g, '')
     .replace(/\/_astro\/[\w.-]+/g, '/_astro/*')
     .replace(/(<div id="menu-[^"]*" class="submenu" hidden>)[\s\S]*?<\/div>/g, '$1[from the posts]</div>')
     .replace(/&copy; \d{4}|© \d{4}/g, '© YEAR')

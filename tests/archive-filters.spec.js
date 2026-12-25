@@ -76,6 +76,67 @@ test('a shared address with filters shows them as chips on load', async ({ page 
   await expect(page.locator('[data-filters-toggle]')).toHaveAccessibleName('Filters, 2 on');
 });
 
+// An archive page held every card of the archive for its filters, so it grew with each post (75 kB of HTML on /latest/ by 2026-12-25).
+// It holds its own twelve now, and the filters fetch the others (src/pages/cards/).
+test('a page holds only its own cards, and a filter still finds the ones on the other pages', async ({ page, request }) => {
+  const html = await (await request.get('/latest/')).text();
+  expect(html.match(/ data-item\b/g)).toHaveLength(12);
+
+  await page.goto('/latest/');
+  const total = Number(await page.locator('[data-archive]').getAttribute('data-total'));
+  await expect(visible(page)).toHaveCount(12);
+  const newest = await visible(page).first().getAttribute('href');
+  await page.locator('[data-filters-toggle]').click();
+  await page.locator('[data-sort] button[data-value="oldest"]').click();
+  await expect(visible(page)).toHaveCount(total);
+  await expect(visible(page).last()).toHaveAttribute('href', newest);
+  // Every card once, oldest first.
+  const cards = await visible(page).evaluateAll((all) => all.map((card) => ({ href: card.getAttribute('href'), date: card.dataset.date })));
+  expect(new Set(cards.map((card) => card.href)).size).toBe(total);
+  expect(cards.map((card) => card.date)).toEqual(cards.map((card) => card.date).sort());
+
+  await page.locator('[data-sort] button[data-value="newest"]').click();
+  await expect(visible(page)).toHaveCount(12);
+  await expect(visible(page).first()).toHaveAttribute('href', newest);
+});
+
+// The toolbar is above the cards, so a reader is often on a card by the time the fetch it started is done.
+test('the others arriving do not take the keyboard focus from a card', async ({ page }) => {
+  await page.route('**/cards/latest/', async (route) => {
+    await new Promise((done) => setTimeout(done, 500));
+    await route.continue();
+  });
+  await page.goto('/latest/');
+  const fetched = page.waitForResponse('**/cards/latest/');
+  await page.locator('[data-search]').focus();
+  await visible(page).first().focus();
+  await fetched;
+  await expect.poll(() => page.locator('[data-items] [data-item]').count()).toBeGreaterThan(12);
+  await expect(visible(page).first()).toBeFocused();
+});
+
+test('page 2 keeps its own cards in place when the others arrive', async ({ page }) => {
+  await page.goto('/latest/page/2/');
+  const own = await visible(page).evaluateAll((all) => all.map((card) => card.getAttribute('href')));
+  await page.locator('[data-search]').fill('a');
+  await expect.poll(() => visible(page).count()).toBeGreaterThan(12);
+  await page.locator('[data-search]').fill('');
+  await expect(visible(page)).toHaveCount(12);
+  expect(await visible(page).evaluateAll((all) => all.map((card) => card.getAttribute('href')))).toEqual(own);
+});
+
+test('when the other cards cannot be fetched, the filters work on this page and say so, and the next change tries again', async ({ page }) => {
+  await page.route('**/cards/latest/', (route) => route.abort());
+  await page.goto('/latest/');
+  const count = page.locator('[data-count]');
+  await page.locator('[data-filter="kind"] button[data-value="news"]').click();
+  await expect(count).toHaveText(/^\d+ of the 12 posts on this page \(the rest did not load\)$/);
+  await expect(page.locator('nav[data-hide-filtered], [data-hide-filtered]').first()).toBeVisible();
+  await page.unroute('**/cards/latest/');
+  await page.locator('[data-filter="kind"] button[data-value="blog"]').click();
+  await expect(count).toHaveText(/^\d+ of \d+ posts$/);
+});
+
 for (const width of [375, 1280]) {
   test(`the toolbar passes axe at ${width}px, with the panel open and closed`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });

@@ -62,7 +62,7 @@ test('the sign-in popup keeps its link to the admin: no Cross-Origin-Opener-Poli
   for (const path of ['/', '/admin/']) expect(headersFor(path)['cross-origin-opener-policy'], path).toBeUndefined();
 });
 
-test('only the admin is noindex and uncached, and only it has a CSP', () => {
+test('only the admin is uncached and has a CSP; it and the pieces of pages under /cards/ are noindex', () => {
   const admin = headersFor('/admin/');
   expect(admin['x-robots-tag']).toBe('noindex, nofollow');
   expect(admin['cache-control']).toBe('no-store');
@@ -91,6 +91,7 @@ test('only the admin is noindex and uncached, and only it has a CSP', () => {
     expect(h['x-robots-tag'], path).toBeUndefined();
     expect(h['content-security-policy'], path).toBeUndefined();
   }
+  expect(headersFor('/cards/news/')['x-robots-tag']).toBe('noindex');
   expect(headersFor('/_astro/app.abc123.js')['cache-control']).toMatch(/immutable/);
 });
 

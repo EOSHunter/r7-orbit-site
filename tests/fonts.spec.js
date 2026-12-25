@@ -5,9 +5,9 @@ import { test, expect } from '@playwright/test';
 // (ASCII and the punctuation the site prints) and a "rest" file (the other Latin letters and symbols) by unicode-range, so a page
 // downloads the rest only when its text needs it. That split is worth about a third of the font bytes on every page (LCP).
 
-const css = readFileSync(new URL('../src/styles/design-system/tokens.css', import.meta.url), 'utf8');
-const faces = [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)]
-  .map((m) => m[1])
+const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
+const facesIn = (css) => [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map((m) => m[1]);
+const faces = facesIn(read('../src/styles/design-system/tokens.css'))
   .filter((body) => /url\('\/fonts\//.test(body))
   .map((body) => ({
     key: ['font-family', 'font-style', 'font-weight']
@@ -42,19 +42,44 @@ test('every face is a core file and a rest file whose unicode-ranges do not over
   }
 });
 
-// The public pages are set in Overprint's three faces (overprint/brand/system.css); the split files above serve what still uses the
-// kit's own faces. A page downloads each brand font once, from this site, and none of the kit's.
-const BRAND = [...readFileSync(new URL('../overprint/brand/system.css', import.meta.url), 'utf8').matchAll(/src:url\(\.\/([\w-]+)\.(\w+)\)/g)];
+// The public pages are set in Overprint's three faces (overprint/brand/system.css), the two text faces split the same way; the files
+// above serve what still uses the kit's own faces.
+const BRAND = facesIn(read('../overprint/brand/system.css')).map((body) => ({
+  family: /font-family:"([^"]+)"/.exec(body)[1],
+  file: /url\(\.\/([\w-]+)\.\w+\)/.exec(body)[1],
+  range: /unicode-range:([^;}]+)/.exec(body)?.[1],
+}));
+
+test('the brand text faces are split without a shared character', () => {
+  const split = Map.groupBy(BRAND.filter((f) => f.range), (f) => f.family);
+  expect([...split.keys()].sort()).toEqual(['OP Mono', 'OP Sans']);
+  for (const [family, files] of split) {
+    expect(files.map((f) => f.file.match(/-(core|rest)$/)?.[1]).sort(), family).toEqual(['core', 'rest']);
+    const [a, b] = files.map((f) => new Set(codePoints(f.range)));
+    expect([...a].filter((c) => b.has(c)), family).toEqual([]);
+  }
+});
 
 for (const path of ['/', '/blog/', '/about/', '/styleguide/sections/']) {
-  test(`${path} downloads each brand font once and no other font`, async ({ page }) => {
-    expect(BRAND).toHaveLength(3);
+  test(`${path} downloads each brand font once, a "rest" file only for a letter it prints, and no other font`, async ({ page }) => {
     const fonts = [];
     page.on('request', (req) => {
       if (req.resourceType() === 'font') fonts.push(new URL(req.url()).pathname);
     });
     await page.goto(path, { waitUntil: 'networkidle' });
     await page.evaluate(() => document.fonts.ready);
-    expect(fonts.map((f) => f.replace(/^\/_astro\/([\w-]+)\.[\w-]+\.(\w+)$/, '$1.$2')).sort()).toEqual(BRAND.map(([, name, type]) => `${name}.${type}`).sort());
+    const names = fonts.map((f) => f.replace(/^\/_astro\/([\w-]+)\.[\w-]+\.\w+$/, '$1')).sort();
+    expect(names.filter((name) => !name.endsWith('-rest'))).toEqual(['plate', 'plex-mono-core', 'plex-sans-core']);
+    // Generated content (an arrow, a quote mark) counts as printed too.
+    const printed = await page.evaluate(() =>
+      [document.body.innerText, ...[...document.querySelectorAll('*')].flatMap((el) => ['::before', '::after'].map((p) => getComputedStyle(el, p).content))].join(''),
+    );
+    const points = new Set([...printed].map((c) => c.codePointAt(0)));
+    const rest = names.filter((name) => name.endsWith('-rest'));
+    expect(new Set(rest).size).toBe(rest.length);
+    for (const name of rest) {
+      const { range } = BRAND.find((f) => f.file === name);
+      expect(codePoints(range).some((c) => points.has(c)), `${name} is needed`).toBe(true);
+    }
   });
 }

@@ -11,9 +11,6 @@ inputs: sha256:aa89c6aab5336616
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preload" href="/_astro/*" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/_astro/*" as="font" type="font/ttf" crossorigin>
-<link rel="preload" href="/_astro/*" as="font" type="font/woff2" crossorigin>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="R7 Orbit">
 <meta property="og:title" content="R7 Orbit · Mission Control for AI Agents">
@@ -129,7 +126,7 @@ inputs: sha256:aa89c6aab5336616
 <template>
 <li>
 <a class="result">
-<img width="128" height="72" alt="">
+<img width="128" height="72" alt="" loading="lazy">
 <span class="result-copy">
 <span class="result-meta op-label">
 <b>
@@ -181,9 +178,6 @@ inputs: sha256:aa89c6aab5336616
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preload" href="/_astro/*" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/_astro/*" as="font" type="font/ttf" crossorigin>
-<link rel="preload" href="/_astro/*" as="font" type="font/woff2" crossorigin>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="R7 Orbit">
 <meta property="og:title" content="Latest">
@@ -300,7 +294,7 @@ inputs: sha256:aa89c6aab5336616
 <template>
 <li>
 <a class="result">
-<img width="128" height="72" alt="">
+<img width="128" height="72" alt="" loading="lazy">
 <span class="result-copy">
 <span class="result-meta op-label">
 <b>
@@ -352,9 +346,6 @@ inputs: sha256:aa89c6aab5336616
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preload" href="/_astro/*" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/_astro/*" as="font" type="font/ttf" crossorigin>
-<link rel="preload" href="/_astro/*" as="font" type="font/woff2" crossorigin>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="R7 Orbit">
 <meta property="og:title" content="News">
@@ -471,7 +462,7 @@ inputs: sha256:aa89c6aab5336616
 <template>
 <li>
 <a class="result">
-<img width="128" height="72" alt="">
+<img width="128" height="72" alt="" loading="lazy">
 <span class="result-copy">
 <span class="result-meta op-label">
 <b>
@@ -523,9 +514,6 @@ inputs: sha256:aa89c6aab5336616
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preload" href="/_astro/*" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/_astro/*" as="font" type="font/ttf" crossorigin>
-<link rel="preload" href="/_astro/*" as="font" type="font/woff2" crossorigin>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="R7 Orbit">
 <meta property="og:title" content="Blog">
@@ -642,7 +630,7 @@ inputs: sha256:aa89c6aab5336616
 <template>
 <li>
 <a class="result">
-<img width="128" height="72" alt="">
+<img width="128" height="72" alt="" loading="lazy">
 <span class="result-copy">
 <span class="result-meta op-label">
 <b>
@@ -694,9 +682,6 @@ inputs: sha256:aa89c6aab5336616
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preload" href="/_astro/*" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/_astro/*" as="font" type="font/ttf" crossorigin>
-<link rel="preload" href="/_astro/*" as="font" type="font/woff2" crossorigin>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="R7 Orbit">
 <meta property="og:title" content="Vlogs">
@@ -812,7 +797,7 @@ inputs: sha256:aa89c6aab5336616
 <template>
 <li>
 <a class="result">
-<img width="128" height="72" alt="">
+<img width="128" height="72" alt="" loading="lazy">
 <span class="result-copy">
 <span class="result-meta op-label">
 <b>
@@ -864,9 +849,6 @@ inputs: sha256:aa89c6aab5336616
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preload" href="/_astro/*" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/_astro/*" as="font" type="font/ttf" crossorigin>
-<link rel="preload" href="/_astro/*" as="font" type="font/woff2" crossorigin>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="R7 Orbit">
 <meta property="og:title" content="Projects">
@@ -982,7 +964,7 @@ inputs: sha256:aa89c6aab5336616
 <template>
 <li>
 <a class="result">
-<img width="128" height="72" alt="">
+<img width="128" height="72" alt="" loading="lazy">
 <span class="result-copy">
 <span class="result-meta op-label">
 <b>
@@ -1035,9 +1017,6 @@ inputs: sha256:aa89c6aab5336616
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preload" href="/_astro/*" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/_astro/*" as="font" type="font/ttf" crossorigin>
-<link rel="preload" href="/_astro/*" as="font" type="font/woff2" crossorigin>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="R7 Orbit">
 <meta property="og:title" content="Repos">
@@ -1153,7 +1132,7 @@ inputs: sha256:aa89c6aab5336616
 <template>
 <li>
 <a class="result">
-<img width="128" height="72" alt="">
+<img width="128" height="72" alt="" loading="lazy">
 <span class="result-copy">
 <span class="result-meta op-label">
 <b>
@@ -1205,9 +1184,6 @@ inputs: sha256:aa89c6aab5336616
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preload" href="/_astro/*" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/_astro/*" as="font" type="font/ttf" crossorigin>
-<link rel="preload" href="/_astro/*" as="font" type="font/woff2" crossorigin>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="R7 Orbit">
 <meta property="og:title" content="Apps">
@@ -1323,7 +1299,7 @@ inputs: sha256:aa89c6aab5336616
 <template>
 <li>
 <a class="result">
-<img width="128" height="72" alt="">
+<img width="128" height="72" alt="" loading="lazy">
 <span class="result-copy">
 <span class="result-meta op-label">
 <b>
@@ -1375,9 +1351,6 @@ inputs: sha256:aa89c6aab5336616
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preload" href="/_astro/*" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/_astro/*" as="font" type="font/ttf" crossorigin>
-<link rel="preload" href="/_astro/*" as="font" type="font/woff2" crossorigin>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="R7 Orbit">
 <meta property="og:title" content="Tags">
@@ -1493,7 +1466,7 @@ inputs: sha256:aa89c6aab5336616
 <template>
 <li>
 <a class="result">
-<img width="128" height="72" alt="">
+<img width="128" height="72" alt="" loading="lazy">
 <span class="result-copy">
 <span class="result-meta op-label">
 <b>
@@ -1545,9 +1518,6 @@ inputs: sha256:aa89c6aab5336616
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preload" href="/_astro/*" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/_astro/*" as="font" type="font/ttf" crossorigin>
-<link rel="preload" href="/_astro/*" as="font" type="font/woff2" crossorigin>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="R7 Orbit">
 <meta property="og:title" content="About">
@@ -1663,7 +1633,7 @@ inputs: sha256:aa89c6aab5336616
 <template>
 <li>
 <a class="result">
-<img width="128" height="72" alt="">
+<img width="128" height="72" alt="" loading="lazy">
 <span class="result-copy">
 <span class="result-meta op-label">
 <b>
@@ -1715,9 +1685,6 @@ inputs: sha256:aa89c6aab5336616
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preload" href="/_astro/*" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/_astro/*" as="font" type="font/ttf" crossorigin>
-<link rel="preload" href="/_astro/*" as="font" type="font/woff2" crossorigin>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="R7 Orbit">
 <meta property="og:title" content="Privacy">
@@ -1833,7 +1800,7 @@ inputs: sha256:aa89c6aab5336616
 <template>
 <li>
 <a class="result">
-<img width="128" height="72" alt="">
+<img width="128" height="72" alt="" loading="lazy">
 <span class="result-copy">
 <span class="result-meta op-label">
 <b>
@@ -1886,9 +1853,6 @@ inputs: sha256:aa89c6aab5336616
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preload" href="/_astro/*" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/_astro/*" as="font" type="font/ttf" crossorigin>
-<link rel="preload" href="/_astro/*" as="font" type="font/woff2" crossorigin>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="R7 Orbit">
 <meta property="og:title" content="Search">
@@ -2003,7 +1967,7 @@ inputs: sha256:aa89c6aab5336616
 <template>
 <li>
 <a class="result">
-<img width="128" height="72" alt="">
+<img width="128" height="72" alt="" loading="lazy">
 <span class="result-copy">
 <span class="result-meta op-label">
 <b>
@@ -2055,9 +2019,6 @@ inputs: sha256:aa89c6aab5336616
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preload" href="/_astro/*" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/_astro/*" as="font" type="font/ttf" crossorigin>
-<link rel="preload" href="/_astro/*" as="font" type="font/woff2" crossorigin>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="R7 Orbit">
 <meta property="og:title" content="Hunter Newton">
@@ -2173,7 +2134,7 @@ inputs: sha256:aa89c6aab5336616
 <template>
 <li>
 <a class="result">
-<img width="128" height="72" alt="">
+<img width="128" height="72" alt="" loading="lazy">
 <span class="result-copy">
 <span class="result-meta op-label">
 <b>
@@ -2226,9 +2187,6 @@ inputs: sha256:aa89c6aab5336616
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preload" href="/_astro/*" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/_astro/*" as="font" type="font/ttf" crossorigin>
-<link rel="preload" href="/_astro/*" as="font" type="font/woff2" crossorigin>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="R7 Orbit">
 <meta property="og:title" content="Page not found">
@@ -2343,7 +2301,7 @@ inputs: sha256:aa89c6aab5336616
 <template>
 <li>
 <a class="result">
-<img width="128" height="72" alt="">
+<img width="128" height="72" alt="" loading="lazy">
 <span class="result-copy">
 <span class="result-meta op-label">
 <b>
@@ -2395,9 +2353,6 @@ inputs: sha256:aa89c6aab5336616
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preload" href="/_astro/*" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/_astro/*" as="font" type="font/ttf" crossorigin>
-<link rel="preload" href="/_astro/*" as="font" type="font/woff2" crossorigin>
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="R7 Orbit">
 <meta property="og:title" content="How Stillwater became 7:15 AM">
@@ -2516,7 +2471,7 @@ inputs: sha256:aa89c6aab5336616
 <template>
 <li>
 <a class="result">
-<img width="128" height="72" alt="">
+<img width="128" height="72" alt="" loading="lazy">
 <span class="result-copy">
 <span class="result-meta op-label">
 <b>
@@ -2568,9 +2523,6 @@ inputs: sha256:aa89c6aab5336616
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preload" href="/_astro/*" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/_astro/*" as="font" type="font/ttf" crossorigin>
-<link rel="preload" href="/_astro/*" as="font" type="font/woff2" crossorigin>
 <meta property="og:type" content="video.other">
 <meta property="og:site_name" content="R7 Orbit">
 <meta property="og:title" content="Building a browser game with AI agents">
@@ -2692,7 +2644,7 @@ inputs: sha256:aa89c6aab5336616
 <template>
 <li>
 <a class="result">
-<img width="128" height="72" alt="">
+<img width="128" height="72" alt="" loading="lazy">
 <span class="result-copy">
 <span class="result-meta op-label">
 <b>
@@ -2744,9 +2696,6 @@ inputs: sha256:aa89c6aab5336616
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preload" href="/_astro/*" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/_astro/*" as="font" type="font/ttf" crossorigin>
-<link rel="preload" href="/_astro/*" as="font" type="font/woff2" crossorigin>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="R7 Orbit">
 <meta property="og:title" content="Vesper Drift, a browser space game">
@@ -2867,7 +2816,7 @@ inputs: sha256:aa89c6aab5336616
 <template>
 <li>
 <a class="result">
-<img width="128" height="72" alt="">
+<img width="128" height="72" alt="" loading="lazy">
 <span class="result-copy">
 <span class="result-meta op-label">
 <b>

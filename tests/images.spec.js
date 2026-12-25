@@ -37,14 +37,14 @@ test('a picture from public/media is a plain image that loads; a decorative one 
   await expect(plain.nth(1)).toHaveAttribute('alt', '');
 });
 
-// Cards show the art made for them (overprint/covers.ts: built files in three sizes), or a cover from public/media (copies found by
-// name, as news items have). Either way a phone gets a small copy.
+// Cards show the art made for them (overprint/covers.ts: AVIF copies, and WebP for a browser without it), or a cover from public/media
+// (copies found by name, as news items have). Either way a phone gets a small copy.
 for (const [path, copy, chosenName] of [
-  ['/projects/', /\/_astro\/\S+\.webp 320w/, /\.webp$/],
-  ['/blog/', /\/_astro\/\S+\.webp 320w/, /\.webp$/],
+  ['/projects/', /\/_astro\/\S+\.webp 320w/, /\.avif$/],
+  ['/blog/', /\/_astro\/\S+\.webp 320w/, /\.avif$/],
   ['/news/', /\/media\/\S+\.480w\.webp 480w/, /\.\d+w\.webp$/],
 ]) {
-  test(`a card picture on ${path} reaches a phone as a small WebP copy, not the original (LCP budget)`, async ({ page }) => {
+  test(`a card picture on ${path} reaches a phone as a small copy, not the original (LCP budget)`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 });
     const sizes = new Map();
     page.on('response', async (res) => {
@@ -62,6 +62,18 @@ for (const [path, copy, chosenName] of [
     await expect.poll(() => sizes.get(chosen), chosen).toBeLessThan(60 * 1024);
   });
 }
+
+// A result's picture is 128px wide; news items sent the whole cover (up to 135 kB each) until 2026-12-25.
+test('the pictures in search results are small copies', async ({ request }) => {
+  const rows = await (await request.get('/overprint/find.json')).json();
+  expect(rows.length).toBeGreaterThan(0);
+  const pictures = [...new Set(rows.map((row) => row.thumbnail))].filter((src) => /\.(webp|avif|jpe?g|png)$/.test(src));
+  for (const src of pictures) {
+    const file = await request.get(src);
+    expect(file.ok(), src).toBe(true);
+    expect((await file.body()).length, src).toBeLessThan(60 * 1024);
+  }
+});
 
 test('an author photo drawn as an avatar is the 160px WebP copy, not the 800px original (LCP budget)', async ({
   page,
