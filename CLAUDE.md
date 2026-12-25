@@ -20,6 +20,7 @@ docs/                         TEAM (the writing team: the authors, their titles,
 astro.config.mjs              static output, trailing slashes; "site" comes from src/data/site.json
 .github/workflows/ci.yml      pull requests: npm ci, check, lint, build, test
 .github/workflows/build.yml   pull requests: `npm run build` only, as the check "Site builds" (the one to require on main: docs/DEPLOY_CLOUDFLARE.md)
+.github/workflows/picture-cache.yml   on main: builds and keeps the resized pictures, so "Site builds" makes only new ones (docs/IMAGES.md, "Pictures kept between builds"); not a check
 .github/workflows/scheduled-deploy.yml   daily Cloudflare Pages Deploy Hook (publishes future-dated posts); needs secret CF_DEPLOY_HOOK_URL
 scripts/media.mjs             picture guard (before Astro) and dist/media shrinker + 2 MB limit (after); rules in src/lib/media-rules.mjs; see docs/IMAGES.md
 scripts/check-layout.mjs      npm run check:layout [-- <file or folder>] [--strict] [--json]: REPORT-ONLY layout warnings for posts (walls of text, no picture, no hero, alt text, headings, hype words, contact...); rules and LIMITS in src/lib/layout-check.mjs; not in build, CI or Cloudflare

@@ -1,0 +1,53 @@
+# Keeps the resized pictures of main for the "Site builds" check (build.yml), so a branch makes only the pictures it adds. GitHub lets a
+# branch read its own caches and main's, never another branch's, so they have to be saved from a run on main. This is not a check:
+# nothing waits for it, and if it fails the next builds only take longer. It also leaves main's npm downloads for every branch.
+name: Picture cache
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One at a time, never stopped halfway; of several waiting, GitHub keeps the newest.
+concurrency:
+  group: picture-cache
+
+jobs:
+  pictures:
+    name: Keep the pictures
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # The same folders and prefix as build.yml: change them in both.
+      - id: prefix
+        run: echo "value=pictures-v1-$RUNNER_OS-astro$(node -p "require('./node_modules/astro/package.json').version")-sharp$(node -p "require('./node_modules/sharp/package.json').version")" >> "$GITHUB_OUTPUT"
+      - id: pictures
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            node_modules/.astro/assets
+            node_modules/.cache/media
+          key: ${{ steps.prefix.outputs.value }}-newest
+          restore-keys: ${{ steps.prefix.outputs.value }}-
+      - run: npm run build
+      # The files are named by their content, so the list of names says whether there is anything new to save.
+      - id: names
+        run: echo "value=$(ls node_modules/.astro/assets node_modules/.cache/media | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+      - if: steps.pictures.outputs.cache-matched-key != format('{0}-{1}', steps.prefix.outputs.value, steps.names.outputs.value)
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            node_modules/.astro/assets
+            node_modules/.cache/media
+          key: ${{ steps.prefix.outputs.value }}-${{ steps.names.outputs.value }}
