@@ -359,6 +359,21 @@ test('the filter is read from the address, and works together with the kind filt
   await expect(page.locator('[data-filter="author"] button[aria-pressed="true"]')).toHaveText('All');
 });
 
+test("a picture in an agent's list has its frame line on every side", async ({ page }) => {
+  // The line is drawn on the picture itself, which hides the one of its box; <picture> between the two once kept it from arriving.
+  for (const path of ['/authors/pulsar/', '/authors/pictor/', '/']) {
+    await page.goto(path);
+    const lines = await page.locator('.card-media:not(.cover)').evaluateAll((boxes) =>
+      boxes.map((box) => [box, box.querySelector('img')].map((el) => el && getComputedStyle(el).outline)),
+    );
+    expect(lines.length, path).toBeGreaterThan(0);
+    for (const [box, picture] of lines) {
+      expect(box, path).toContain('solid');
+      expect(picture, path).toBe(box);
+    }
+  }
+});
+
 test('without JavaScript the toolbar is hidden and every card on the page is listed, like the other filters', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
   const page = await context.newPage();
