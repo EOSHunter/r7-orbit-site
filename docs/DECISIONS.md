@@ -7,9 +7,10 @@
 - What keeps a page inside the budgets of `PROJECT_BRIEF.md` (CSS under 40 kB, LCP under 2 s in Lighthouse's phone simulation):
   - CSS that one kind of page uses is imported by that page (`overprint/home.css`, `lost.css`, `tags.css`, `newsletter.css`, `learn-hub.css`, `toolbar.css`). The styles of page blocks and lab widgets are printed with them (`?inline`).
   - Fonts are files, preloaded, never base64 in the CSS. OP Sans and OP Mono are split by `unicode-range` like the kit's fonts (see "Fonts, phase 7"): every character, outline and width is the same, and `-rest` loads only for a letter outside ASCII and common punctuation.
+  - Each of the three brand faces has a stand-in from the device (`… Fallback` in `system.css`), sized so that titles and leads break into the same lines, as the kit's faces had. Without them a phone without Impact drew Home's title on three lines, then moved the page up when the face arrived. Measure again if a face changes.
   - Scripts over 2 kB are files, and so is the design lessons' starter kit (`/learn/design-guide-starter-kit.zip`, made only while a published lesson offers it). HTML under about 14 kB compressed arrives a round trip sooner; an archive's is 12 kB, a design lesson's 14 kB (it was 31).
   - A picture from `public/` in a post's body gets its size, lazy loading and the small WebP copies when the page is built (`rehype-media.mjs`). A poster or a project's cover is drawn with `Poster.astro`.
-  - An archive page holds its own twelve cards. Its filters fetch the others from `/cards/<archive>/` (`src/pages/cards/`, noindex). Before, each page held the whole archive and grew with every post.
+  - An archive page holds its own twelve cards. Its filters fetch the others from `/cards/<archive>/` (`src/pages/cards/`, noindex). Before, each page held the whole archive and grew with every post. An agent's profile does the same with `/cards/authors/<slug>/` (`overprint/WorkRows.astro`).
   - Cards show AVIF copies of the Overprint art (480, 672 and 1200 px, `overprint/covers.ts`); the exported WebP files serve a browser without AVIF. The first card's picture is preloaded ahead of the fonts (`PreloadCover.astro`).
 
 ## Dec 23, 2026. Inline links

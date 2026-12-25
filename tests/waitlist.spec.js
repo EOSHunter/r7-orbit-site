@@ -94,15 +94,18 @@ test.describe('with the waitlist on (WAITLIST_PREVIEW=1, or on in Site settings)
     return posts;
   }
 
-  const hero = (page) => page.locator('.hero [data-waitlist]');
+  // The form's behaviour is tested on the band under a post. The Overprint home page (2026-12-17) does not draw the hero form, though
+  // `home.md` still asks for it: docs/PAGES.md "Waitlist".
+  const FORM_PAGE = '/styleguide/posts/blog/';
+  const band = (page) => page.locator('.waitlist-band [data-waitlist]');
 
-  test('the home page asks Cloudflare for nothing until the reader comes to the form', async ({ page }) => {
+  test('a page asks Cloudflare for nothing until the reader comes to the form', async ({ page }) => {
     const hits = await fakeTurnstile(page);
-    await page.goto('/');
+    await page.goto(FORM_PAGE);
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(500);
     expect(hits).toEqual([]);
-    await page.locator('#waitlist-hero-email').focus();
+    await page.locator('#waitlist-band-email').focus();
     await expect.poll(() => hits.length).toBe(1);
     expect(hits[0]).toBe('https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit');
     const options = await page.evaluate(() => {
@@ -131,25 +134,25 @@ test.describe('with the waitlist on (WAITLIST_PREVIEW=1, or on in Site settings)
   }) => {
     await fakeTurnstile(page);
     const posts = await answer(page, '/api/waitlist', { delay: 400 });
-    await page.goto('/');
-    await page.fill('#waitlist-hero-email', 'reader@example.com');
-    const button = hero(page).locator('button[type="submit"]');
+    await page.goto(FORM_PAGE);
+    await page.fill('#waitlist-band-email', 'reader@example.com');
+    const button = band(page).locator('button[type="submit"]');
     await button.click();
     await expect(button).toHaveAttribute('aria-disabled', 'true');
-    await expect(hero(page).locator('[data-waitlist-status]')).toHaveText(words.successMessage);
+    await expect(band(page).locator('[data-waitlist-status]')).toHaveText(words.successMessage);
     await expect(button).not.toHaveAttribute('aria-disabled', 'true');
-    await expect(page.locator('#waitlist-hero-email')).toHaveValue('');
+    await expect(page.locator('#waitlist-band-email')).toHaveValue('');
     expect(posts).toHaveLength(1);
     expect(posts[0].method()).toBe('POST');
     const body = new URLSearchParams(posts[0].postData() ?? '');
     expect(Object.fromEntries(body)).toEqual({
       email: 'reader@example.com',
       company: '',
-      source: 'hero',
+      source: 'blog',
       'cf-turnstile-response': 'token-1',
     });
     // The token is used once: the next send carries a fresh one.
-    await page.fill('#waitlist-hero-email', 'second@example.com');
+    await page.fill('#waitlist-band-email', 'second@example.com');
     await button.click();
     await expect.poll(() => posts.length).toBe(2);
     expect(new URLSearchParams(posts[1].postData() ?? '').get('cf-turnstile-response')).toBe('token-2');
@@ -173,60 +176,59 @@ test.describe('with the waitlist on (WAITLIST_PREVIEW=1, or on in Site settings)
     test(`never says it worked after ${what}`, async ({ page }) => {
       await fakeTurnstile(page);
       await answer(page, '/api/waitlist', reply);
-      await page.goto('/');
-      await page.fill('#waitlist-hero-email', 'reader@example.com');
-      await hero(page).locator('button[type="submit"]').click();
-      const status = hero(page).locator('[data-waitlist-status]');
+      await page.goto(FORM_PAGE);
+      await page.fill('#waitlist-band-email', 'reader@example.com');
+      await band(page).locator('button[type="submit"]').click();
+      const status = band(page).locator('[data-waitlist-status]');
       await expect(status).toHaveText(shown);
       await expect(status).toHaveAttribute('data-tone', 'error');
-      await expect(page.locator('#waitlist-hero-email')).toHaveValue('reader@example.com');
+      await expect(page.locator('#waitlist-band-email')).toHaveValue('reader@example.com');
     });
   }
 
   test('a network failure, or Turnstile not loading, shows the error message', async ({ page }) => {
     await page.route('https://challenges.cloudflare.com/**', (route) => route.abort());
-    await page.goto('/');
-    await page.fill('#waitlist-hero-email', 'reader@example.com');
-    await hero(page).locator('button[type="submit"]').click();
-    await expect(hero(page).locator('[data-waitlist-status]')).toHaveText(words.errorMessage);
+    await page.goto(FORM_PAGE);
+    await page.fill('#waitlist-band-email', 'reader@example.com');
+    await band(page).locator('button[type="submit"]').click();
+    await expect(band(page).locator('[data-waitlist-status]')).toHaveText(words.errorMessage);
 
     await page.unroute('https://challenges.cloudflare.com/**');
     await fakeTurnstile(page);
     await page.route('**/api/waitlist', (route) => route.abort());
-    await page.goto('/');
-    await page.fill('#waitlist-hero-email', 'reader@example.com');
-    await hero(page).locator('button[type="submit"]').click();
-    await expect(hero(page).locator('[data-waitlist-status]')).toHaveText(words.errorMessage);
+    await page.goto(FORM_PAGE);
+    await page.fill('#waitlist-band-email', 'reader@example.com');
+    await band(page).locator('button[type="submit"]').click();
+    await expect(band(page).locator('[data-waitlist-status]')).toHaveText(words.errorMessage);
   });
 
   test('the browser refuses an empty or malformed address before anything is sent', async ({ page }) => {
     await fakeTurnstile(page);
     const posts = await answer(page, '/api/waitlist');
-    await page.goto('/');
-    const button = hero(page).locator('button[type="submit"]');
+    await page.goto(FORM_PAGE);
+    const button = band(page).locator('button[type="submit"]');
     await button.click();
-    await page.fill('#waitlist-hero-email', 'not an address');
+    await page.fill('#waitlist-band-email', 'not an address');
     await button.click();
     await page.waitForTimeout(300);
     expect(posts).toEqual([]);
-    expect(await page.locator('#waitlist-hero-email').evaluate((el) => el.validity.valid)).toBe(false);
+    expect(await page.locator('#waitlist-band-email').evaluate((el) => el.validity.valid)).toBe(false);
   });
 
   test('the form: a labelled box with no example address, a live status line, a hidden honeypot, 44px targets', async ({
     page,
   }) => {
-    await page.goto('/');
-    const form = hero(page);
-    const input = page.locator('#waitlist-hero-email');
-    await expect(page.locator('label[for="waitlist-hero-email"]')).toHaveText(words.emailLabel);
+    await page.goto(FORM_PAGE);
+    const form = band(page);
+    const input = page.locator('#waitlist-band-email');
+    await expect(page.locator('label[for="waitlist-band-email"]')).toHaveText(words.emailLabel);
     await expect(input).toHaveAttribute('type', 'email');
     await expect(input).toHaveAttribute('autocomplete', 'email');
     expect(await page.locator('[data-waitlist] [placeholder]').count()).toBe(0);
     await expect(form.locator('[data-waitlist-status]')).toHaveAttribute('role', 'status');
     await expect(form.locator('input[name="company"]')).toBeHidden();
     await expect(form.locator('button[type="submit"]')).toHaveText(words.buttonLabel);
-    // The hero asks for an address only; the remove link is the band's, and the privacy page points to /waitlist/remove/.
-    await expect(form.locator('a.waitlist-remove')).toHaveCount(0);
+    await expect(form.locator('a.waitlist-remove')).toHaveCount(1);
     for (const target of [input, form.locator('button[type="submit"]')]) {
       expect((await target.boundingBox()).height).toBeGreaterThanOrEqual(44);
     }
@@ -241,10 +243,10 @@ test.describe('with the waitlist on (WAITLIST_PREVIEW=1, or on in Site settings)
   test('without JavaScript the reader sees the noscript sentence, not a form that cannot work', async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
-    await page.goto('/');
-    await expect(page.locator('.hero .waitlist-nojs')).toBeVisible();
-    await expect(page.locator('.hero .waitlist-nojs')).toHaveText(words.noscriptMessage);
-    await expect(page.locator('.hero .waitlist-form')).toBeHidden();
+    await page.goto(FORM_PAGE);
+    await expect(page.locator('.waitlist-band .waitlist-nojs')).toBeVisible();
+    await expect(page.locator('.waitlist-band .waitlist-nojs')).toHaveText(words.noscriptMessage);
+    await expect(page.locator('.waitlist-band .waitlist-form')).toBeHidden();
     await context.close();
   });
 
@@ -394,7 +396,7 @@ test.describe('with the waitlist on (WAITLIST_PREVIEW=1, or on in Site settings)
     expect(readFileSync('pagefind.yml', 'utf8')).not.toMatch(/waitlist/);
   });
 
-  for (const path of ['/', '/waitlist/remove/', '/styleguide/posts/vlogs/', BLOG, VLOG, '/styleguide/sections/']) {
+  for (const path of ['/waitlist/remove/', '/styleguide/posts/vlogs/', BLOG, VLOG, '/styleguide/sections/']) {
     test(`${path}: no axe violations, and no sideways scroll from 320 to 1480px`, async ({ page }) => {
       await page.goto(path);
       const results = await new AxeBuilder({ page }).withTags(tags).include('[data-waitlist]').analyze();
@@ -410,13 +412,13 @@ test.describe('with the waitlist on (WAITLIST_PREVIEW=1, or on in Site settings)
 
   test('the floating Turnstile box shifts nothing when Cloudflare asks the reader to tick it', async ({ page }) => {
     await fakeTurnstile(page);
-    await page.goto('/');
-    await page.locator('#waitlist-hero-email').focus();
+    await page.goto(FORM_PAGE);
+    await page.locator('#waitlist-band-email').focus();
     await page.waitForFunction(() => window.__turnstileOptions);
-    const below = page.locator('main section.hero ~ *').first();
+    const below = page.locator('.waitlist-band ~ *').first();
     const before = await below.boundingBox();
     await page.evaluate(() => window.__turnstileOptions['before-interactive-callback']());
-    const slot = page.locator('.hero [data-waitlist-challenge]');
+    const slot = page.locator('.waitlist-band [data-waitlist-challenge]');
     await expect(slot).toHaveAttribute('data-open', '');
     expect(await below.boundingBox()).toEqual(before);
     await page.evaluate(() => window.__turnstileOptions['after-interactive-callback']());

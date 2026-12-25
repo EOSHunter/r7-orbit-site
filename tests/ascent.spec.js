@@ -49,6 +49,7 @@ async function boot(page) {
 }
 
 test('Play loads the game; the canvas runs with no console errors', async ({ page, baseURL }) => {
+  test.setTimeout(90_000); // like its neighbours: on GitHub's machine, drawing without a graphics card, it takes over 30 s
   const problems = watchPage(page, baseURL);
   const scripts = [];
   page.on('request', (r) => r.resourceType() === 'script' && scripts.push(r.url()));

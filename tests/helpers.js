@@ -26,7 +26,13 @@ export function watchPage(page, baseURL) {
     if (msg.type() === 'error') problems.push(`console error: ${msg.text()}`);
   });
   page.on('pageerror', (err) => problems.push(`page error: ${err.message}`));
-  page.on('requestfailed', (req) => problems.push(`request failed: ${req.url()} (${req.failure()?.errorText})`));
+  page.on('requestfailed', (req) => {
+    const why = req.failure()?.errorText;
+    // The browser drops a picture it no longer needs: another copy fits after the window is resized, or the page is left. A picture
+    // that is missing answers 404 and is caught below.
+    if (req.resourceType() === 'image' && why === 'net::ERR_ABORTED') return;
+    problems.push(`request failed: ${req.url()} (${why})`);
+  });
   page.on('response', (res) => {
     if (res.status() >= 400 && res.request().resourceType() !== 'document') {
       problems.push(`bad response ${res.status()}: ${res.url()}`);

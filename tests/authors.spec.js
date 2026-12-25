@@ -84,9 +84,15 @@ test('R7 page: picture, name, subtitle, bio, the AI-written label, and a plain s
 test("R7 page lists everything R7 wrote, and only that, a page's worth at a time", async ({ page }) => {
   await page.goto('/authors/r7/');
   const work = page.locator('#work .works > li');
-  const hrefs = await work.locator('a.work-link').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
-  expect(hrefs.sort()).toEqual(workBy('r7').sort());
-  await expect(work.locator('visible=true')).toHaveCount(Math.min(hrefs.length, PAGE_SIZE));
+  const expected = workBy('r7').sort();
+  await expect(work).toHaveCount(Math.min(expected.length, PAGE_SIZE));
+  // The other pages, by their links.
+  const hrefs = [];
+  for (let n = 1; n <= Math.ceil(expected.length / PAGE_SIZE); n++) {
+    if (n > 1) await page.goto(`/authors/r7/page/${n}/`);
+    hrefs.push(...(await work.locator('a.work-link').evaluateAll((els) => els.map((e) => e.getAttribute('href')))));
+  }
+  expect(hrefs.sort()).toEqual(expected);
 });
 
 test('Hunter Newton page: his name, bio and photo come from his author file, or site.json where it has none, with no AI-written label', async ({ page }) => {
@@ -150,6 +156,50 @@ test('the picture at the head of an author page is large, square and inside the 
       expect(box.x + box.width, `${slug} at ${width}px`).toBeLessThanOrEqual(width);
     }
   }
+});
+
+// Pulsar's profile held every news item (124 rows, 45 kB of HTML by 2026-12-25) and grew each day. A profile holds its own page of twelve
+// now, and the filters fetch the rest (src/pages/cards/authors/).
+test("an agent's profile holds one page of its work; the filters fetch the rest and find a post on another page", async ({ page, request }) => {
+  const all = (await (await request.get('/cards/authors/pulsar/')).text()).match(/<li\b/g).length;
+  expect(all).toBeGreaterThan(12);
+  const rows = page.locator('.works > li');
+  const count = page.locator('#match-count');
+  await page.goto('/authors/pulsar/');
+  await expect(rows).toHaveCount(12);
+  await expect(count).toHaveText(String(all));
+  const newest = await rows.first().locator('h3').innerText();
+
+  await page.locator('.filters [name="sort"]').selectOption('old');
+  await expect(rows).toHaveCount(all);
+  await expect(rows.last().locator('h3')).toHaveText(newest);
+  await expect(page.locator('.page-list')).toBeHidden();
+  const oldest = await rows.first().locator('h3').innerText();
+
+  await page.locator('.filters [type="reset"]').click();
+  await expect(rows).toHaveCount(12);
+  await expect(rows.first().locator('h3')).toHaveText(newest);
+  await expect(page.locator('.page-list')).toBeVisible();
+
+  await page.locator('.filters [name="term"]').fill(oldest);
+  await expect(rows).toHaveCount(1);
+  await expect(count).toHaveText('01');
+  await page.locator('.filters [name="term"]').fill('no title has this');
+  await expect(page.locator('.no-matches').first()).toBeVisible();
+  await expect(rows).toHaveCount(0);
+});
+
+test("when the rest of an agent's work does not load, the filters say that they searched this page only", async ({ page }) => {
+  await page.route('**/cards/authors/pulsar/', (route) => route.abort());
+  await page.goto('/authors/pulsar/');
+  await page.locator('.filters [name="sort"]').selectOption('old');
+  await expect(page.locator('[data-partial]')).toBeVisible();
+  await expect(page.locator('.works > li')).toHaveCount(12);
+  await expect(page.locator('.page-list')).toBeVisible();
+  await page.unroute('**/cards/authors/pulsar/');
+  await page.locator('.filters [name="sort"]').selectOption('title');
+  await expect(page.locator('[data-partial]')).toBeHidden();
+  await expect.poll(() => page.locator('.works > li').count()).toBeGreaterThan(12);
 });
 
 test('there is no /authors/ index page', async ({ request }) => {

@@ -44,7 +44,8 @@ test('every face is a core file and a rest file whose unicode-ranges do not over
 
 // The public pages are set in Overprint's three faces (overprint/brand/system.css), the two text faces split the same way; the files
 // above serve what still uses the kit's own faces.
-const BRAND = facesIn(read('../overprint/brand/system.css')).map((body) => ({
+const BRAND_FACES = facesIn(read('../overprint/brand/system.css'));
+const BRAND = BRAND_FACES.filter((body) => body.includes('url(')).map((body) => ({
   family: /font-family:"([^"]+)"/.exec(body)[1],
   file: /url\(\.\/([\w-]+)\.\w+\)/.exec(body)[1],
   range: /unicode-range:([^;}]+)/.exec(body)?.[1],
@@ -59,6 +60,31 @@ test('the brand text faces are split without a shared character', () => {
     expect([...a].filter((c) => b.has(c)), family).toEqual([]);
   }
 });
+
+// Each face has a stand-in from the device, sized to take the same room (system.css). Without it Home's title took a third line on a phone
+// until its face arrived, and pushed the page up when it did (a layout shift of 0.04).
+for (const path of ['/', '/news/', '/blog/', '/projects/', '/authors/orion/']) {
+  test(`${path}: nothing moves on a phone when the fonts arrive late`, async ({ page }) => {
+    await page.setViewportSize({ width: 412, height: 823 });
+    await page.route(/\.(woff2|ttf)$/, async (route) => {
+      await new Promise((done) => setTimeout(done, 600));
+      await route.continue();
+    });
+    await page.goto(path, { waitUntil: 'networkidle' });
+    await page.evaluate(() => document.fonts.ready);
+    const shift = await page.evaluate(
+      () =>
+        new Promise((done) => {
+          let total = 0;
+          new PerformanceObserver((list) => {
+            for (const entry of list.getEntries()) total += entry.value;
+          }).observe({ type: 'layout-shift', buffered: true });
+          setTimeout(() => done(total), 300);
+        }),
+    );
+    expect(shift).toBeLessThan(0.005);
+  });
+}
 
 for (const path of ['/', '/blog/', '/about/', '/styleguide/sections/']) {
   test(`${path} downloads each brand font once, a "rest" file only for a letter it prints, and no other font`, async ({ page }) => {
