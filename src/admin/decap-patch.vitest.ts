@@ -45,3 +45,12 @@ describe('the fix to Decap for a draft whose branch is gone (decap-patch.mjs)', 
     await expect(run.call(down, { unpublished: true }, 'cms/blog/a')).rejects.toThrow('Server Error');
   });
 });
+
+it('adds a single Relay signups link to the installed CMS header', () => {
+  const path = 'node_modules/decap-cms-core/dist/esm/components/App/Header.js';
+  const patch = PATCHES.find((entry) => entry.file.test(path))!;
+  const result = applyPatch(patch, readFileSync(path, 'utf8'));
+  expect(result.split('/admin/relay/')).toHaveLength(2);
+  expect(result).toContain('Relay signups');
+  expect(result).toContain('app.header.media');
+});

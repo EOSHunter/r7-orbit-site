@@ -29,6 +29,15 @@ export const PATCHES = [
       'const unpublished = (options.unpublished || false) && (await this.getBranch(branch).then(() => true, error => { ' +
       'if (error && error.status === 404) return false; throw error; }));',
   },
+  // Decap builds this header only for signed-in editors. The server separately checks ownership.
+  {
+    name: 'Relay signups in the admin navigation',
+    file: /decap-cms-core[\\/]dist[\\/]esm[\\/]components[\\/]App[\\/]Header\.js$/,
+    from: 'showMediaButton && _jsx("li", {',
+    to:
+      '_jsx("li", {children:_jsx(AppHeaderButton, {as:"a",href:"/admin/relay/",children:"Relay signups"})}), ' +
+      'showMediaButton && _jsx("li", {',
+  },
 ];
 
 /** Decap's code with one fix applied. Throws when the code to change is not there. */

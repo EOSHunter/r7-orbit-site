@@ -1,0 +1,118 @@
+---
+import { guideUrl } from './links';
+import copy from './landing.json';
+import excerpts from './call-cues.json';
+const calls = copy.calls.map((item) => ({
+  ...item,
+  ...excerpts[item.id as keyof typeof excerpts],
+  source: '/relay/media/call-' + item.id,
+}));
+---
+
+<section id="explore" class="r-section r-calls">
+  <div class="op-wrap">
+    <div class="r-split">
+      <div>
+        <p class="op-label r-stamp">01 &nbsp; / &nbsp; Recorded in Relay</p>
+        <h2>{copy.callsTitle}</h2>
+      </div>
+      <div>
+        <p class="op-deck">{copy.callsIntro}</p>
+      </div>
+    </div>
+    <div id="voice" data-reel>
+      <div class="r-call-menu" role="group" aria-label="Recorded calls and full tour">
+        {calls.map((item, i) => (
+          <button
+            type="button"
+            data-call={item.id}
+            aria-current={i === 0 ? 'true' : undefined}
+            aria-controls={'call-' + item.id}
+            aria-label={'Play ' + item.label}
+          >
+            <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+              <circle cx="14" cy="14" r="14" fill="var(--ink)" />
+              <path class="r-play-mark" d="M11 8 20 14 11 20Z" fill="var(--white)" />
+              <path class="r-pause-mark" d="M10 9h3v10h-3zM15 9h3v10h-3z" fill="var(--white)" />
+            </svg>
+            <span>{item.label}</span>
+            <span class="op-label">{item.duration}</span>
+          </button>
+        ))}
+      </div>
+      {calls.map((item, i) => (
+        <div class="r-call" id={'call-' + item.id} hidden={i !== 0}>
+          <video
+            controls
+            playsinline
+            preload="none"
+            width={item.id === 'full' ? 1280 : 1536}
+            height={item.id === 'full' ? 720 : 820}
+            data-poster={item.source + '.webp'}
+            src={item.source + '.mp4'}
+            aria-label={item.title}
+          >
+            <track kind="captions" src={item.source + '.vtt'} srclang="en" label="English" default />
+          </video>
+          <div class="r-call-text">
+            <div>
+              <h3>{item.title}</h3>
+              <p>{item.body}</p>
+            </div>
+            <a class="r-link" href={guideUrl(item.guide)}>
+              Read guide ↗
+            </a>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+<script>
+  const reel = document.querySelector<HTMLElement>('[data-reel]')!;
+  const picks = Array.from(reel.querySelectorAll<HTMLButtonElement>('[data-call]'));
+  const players = picks.map((btn) =>
+    document.getElementById(btn.getAttribute('aria-controls')!)!.querySelector('video')!,
+  );
+  function activate(index: number, fromCover = false) {
+    const video = players[index];
+    if (!video.paused && !fromCover) {
+      video.pause();
+      return;
+    }
+    players.forEach((other, j) => {
+      if (j !== index) {
+        other.pause();
+        picks[j].removeAttribute('aria-current');
+      }
+      other.parentElement!.hidden = j !== index;
+    });
+    if (fromCover || !picks[index].hasAttribute('aria-current') || video.ended) video.currentTime = 0;
+    picks[index].setAttribute('aria-current', 'true');
+    const dock = document.querySelector('.r-dock')!.getBoundingClientRect().height;
+    const box = video.getBoundingClientRect();
+    if (fromCover || box.top < dock || box.bottom > innerHeight) {
+      video.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
+    void video.play().catch(() => {
+      video.controls = true;
+    });
+  }
+  picks.forEach((btn, i) => {
+    const name = btn.querySelector('span')!.textContent!;
+    const sync = () => {
+      const active = !players[i].paused;
+      btn.toggleAttribute('data-playing', active);
+      btn.setAttribute('aria-label', (active ? 'Pause ' : players[i].ended ? 'Replay ' : 'Play ') + name);
+    };
+    btn.addEventListener('click', () => activate(i));
+    for (const event of ['play', 'pause', 'ended']) players[i].addEventListener(event, sync);
+  });
+  document.querySelector('[data-hear]')?.addEventListener('click', (e) => {
+    if (e instanceof MouseEvent && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) return;
+    e.preventDefault();
+    activate(0, true);
+    picks[0].focus({ preventScroll: true });
+    history.replaceState(history.state, '', '#voice');
+  });
+</script>

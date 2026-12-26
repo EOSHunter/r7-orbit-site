@@ -6,6 +6,7 @@ import { onRequest as removeFunction } from '../../functions/api/waitlist-remove
 import {
   joinWaitlist,
   leaveWaitlist,
+  updateRelayLaunchList,
   MESSAGES,
   sameOrigin,
   SITEVERIFY_URL,
@@ -15,7 +16,7 @@ import {
 } from './waitlist-api';
 import { TURNSTILE_TEST_SECRET } from './waitlist';
 
-// The two endpoints (src/lib/waitlist-api.ts, wired up by functions/api/*.ts) against a real SQLite database made from the real
+// The list endpoints (src/lib/waitlist-api.ts, wired up by functions/api/*.ts) against a real SQLite database made from the real
 // migration, standing in for D1 (same SQL dialect: D1 is SQLite). Siteverify is a fake: no test calls Cloudflare.
 
 // node:sqlite is built into Node 22.13 and later (engines allows 22.12, where it needs a flag): without it these tests are skipped.
@@ -405,5 +406,45 @@ describe('public/_routes.json', () => {
       include: ['/api/*'],
       exclude: [],
     });
+  });
+});
+
+describe.skipIf(!sqlite)('Relay release emails', () => {
+  const signup = { ...good, intent: 'join' };
+  const verified = siteverify(() => ({ success: true, action: 'relay_launch' }));
+  it('passes a normalized address and explicit intent to Relay only after verification', async () => {
+    const { ctx, rows } = setup();
+    await joinWaitlist(ctx({ body: good }));
+    const change = vi.fn(async () => true);
+    const send = (intent: string) =>
+      updateRelayLaunchList({ ...ctx({ body: { ...signup, intent } }), fetch: verified }, change);
+    expect((await send('join')).status).toBe(200);
+    expect((await send('remove')).status).toBe(200);
+    expect(change.mock.calls).toEqual([
+      ['reader@example.com', false],
+      ['reader@example.com', true],
+    ]);
+    expect(rows()).toHaveLength(1);
+    change.mockResolvedValueOnce(false);
+    expect((await send('join')).status).toBe(404);
+    change.mockRejectedValueOnce(new Error('unavailable'));
+    expect((await send('join')).status).toBe(503);
+  });
+  it('keeps the private preview closed and rejects unrelated challenges and unknown actions', async () => {
+    const { ctx } = setup();
+    const change = vi.fn(async () => true);
+    const preview = { ...ctx({ body: signup }), enabled: false, fetch: verified };
+    expect((await updateRelayLaunchList(preview, change)).status).toBe(404);
+    expect((await updateRelayLaunchList(ctx({ body: signup }), change)).status).toBe(400);
+    expect((await updateRelayLaunchList({ ...ctx({ body: good }), fetch: verified }, change)).status).toBe(400);
+    expect(
+      (
+        await updateRelayLaunchList(
+          { ...ctx({ body: signup, origin: 'https://other.example' }), fetch: verified },
+          change,
+        )
+      ).status,
+    ).toBe(403);
+    expect(change).not.toHaveBeenCalled();
   });
 });

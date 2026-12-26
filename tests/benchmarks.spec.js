@@ -13,7 +13,8 @@ for (const viewport of viewports) {
       expect((await new AxeBuilder({ page }).include('.bench').analyze()).violations).toEqual([]);
     };
     await page.goto('/benchmarks/');
-    await expect(page.locator('#primary a[aria-current="page"]')).toHaveAttribute('href', '/benchmarks/');
+    await expect(page.locator('#primary a[href="/benchmarks/"]')).toHaveCount(0);
+    await expect(page.locator('#primary a[href="/relay/"]')).toHaveText('Get Relay');
     await check();
     if (await page.locator('.ranking a').count()) {
       await page.locator('.ranking a').first().press('Enter');

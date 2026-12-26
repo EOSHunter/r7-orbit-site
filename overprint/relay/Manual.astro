@@ -1,0 +1,263 @@
+---
+import data from './guides.json';
+import Screens from './Screens.astro';
+import shots from './screens.json';
+import R7 from './R7.astro';
+import Shell from './Shell.astro';
+export function getStaticPaths() {
+  return ['', ...data.pages.map((p) => p.slug)].map((topic) => ({ params: { topic: topic || undefined } }));
+}
+const topic = Astro.params.topic || '';
+const pages = data.pages;
+const page = pages.find((p) => p.slug === topic);
+const href = (slug: string) => '/relay-hub/' + (slug ? slug + '/' : '');
+const groups = [
+  { name: 'Learn Relay', list: ['getting-started', 'docs', 'r7', 'providers', 'voice', 'skills', 'tutorials'] },
+  { name: 'Releases', list: ['downloads', 'updates', 'roadmap'] },
+  { name: 'Help', list: ['faq', 'support', 'privacy'] },
+];
+const chapter = (slug: string) => pages.find((p) => p.slug === slug)!;
+const num = (n: number) => String(n + 1).padStart(2, '0');
+const labels = pages.flatMap((p) =>
+  p.sections.map((s, i) => ({
+    t: p.title,
+    h: s.heading,
+    url: href(p.slug) + '#section-' + (i + 1),
+    body: [p.summary, s.body, ...('steps' in s ? s.steps || [] : []), 'note' in s ? s.note || '' : ''].join(' '),
+  })),
+);
+const next = pages[(pages.findIndex((p) => p.slug === topic) + 1) % pages.length];
+---
+
+<Shell {topic} title={(page?.title ?? data.title) + (page ? ' · Relay' : '')} description={page?.summary ?? data.intro}>
+  <div slot="finder" class="r-finder">
+    <div class="op-wrap r-guide-top">
+      <nav aria-label="Location" class="op-label">
+        <a href="/relay/">Relay</a> <span>/</span> <a href="/relay-hub/">Guides</a>
+        {page && (
+          <>
+            <span>/</span>
+            <span aria-current="page">{page.title}</span>
+          </>
+        )}
+      </nav>
+      <div class="r-search" role="search" aria-label="Relay documentation">
+        <label>
+          <svg
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <circle cx="10" cy="10" r="7" />
+            <path d="M15 15l6 6" />
+          </svg>
+          <input
+            type="search"
+            autocomplete="off"
+            data-guide-search
+            placeholder="Search Relay guides"
+            aria-label="Search Relay guides"
+            aria-controls="guide-results"
+          />
+        </label>
+        <div id="guide-results" hidden>
+          <p class="op-label" role="status"></p>
+          <ol></ol>
+        </div>
+        <script
+          type="application/json"
+          id="r-index"
+          set:html={JSON.stringify(labels).replaceAll('<', '\\u003c')}
+        ></script>
+      </div>
+    </div>
+  </div>
+  <div class="op-wrap r-guide">
+    {!page ? (
+      <div class="r-index">
+        <header class="r-index-hero">
+          <div>
+            <p class="r-stamp op-label">Documentation &nbsp; / &nbsp; Windows</p>
+            <h1>
+              {data.title}
+              <span>.</span>
+            </h1>
+            <p class="op-deck">{data.intro}</p>
+            <div class="r-actions">
+              <a class="op-btn" href={href('getting-started')}>
+                Get started →
+              </a>
+              <a class="r-link" href={href('support')}>
+                Troubleshooting ↗
+              </a>
+            </div>
+          </div>
+          <R7 id="library" mode="voice" />
+        </header>
+        {groups.map((group, i) => (
+          <section class="r-books">
+            <div>
+              <p class="op-label">Section &nbsp; / &nbsp; {num(i)}</p>
+              <h2>{group.name}</h2>
+            </div>
+            <div>
+              {group.list.map((slug) => (
+                <a href={href(slug)}>
+                  <strong>{chapter(slug).title}</strong>
+                  <span>{chapter(slug).summary}</span>
+                  <b aria-hidden="true">↗</b>
+                </a>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+    ) : (
+      <div class="r-reading">
+        <nav aria-label="All guides" class="r-guide-nav">
+          <details open>
+            <summary class="op-label">All guides</summary>
+            {groups.map((group) => (
+              <section>
+                <h2 class="op-label">{group.name}</h2>
+                {group.list.map((id) => (
+                  <a href={href(id)} aria-current={id === topic ? 'page' : undefined}>
+                    {chapter(id).title}
+                  </a>
+                ))}
+              </section>
+            ))}
+          </details>
+        </nav>
+        <article>
+          <header class="r-chapter">
+            <p class="r-stamp op-label">
+              Guide {num(pages.indexOf(page))} &nbsp; / &nbsp; {pages.length}
+            </p>
+            <h1>{page.title}</h1>
+            <p class="op-deck">{page.summary}</p>
+            {topic in shots.guides && (
+              <p class="r-disclosure">Screenshots use a test profile and sample data. Select an image to enlarge it.</p>
+            )}
+          </header>
+          <nav aria-label="On this page" class="r-toc">
+            <p class="op-label">On this page</p>
+            {page.sections.map((s, i) => (
+              <a href={'#section-' + (i + 1)}>{s.heading}</a>
+            ))}
+          </nav>
+          {page.sections.map((s, i) => (
+            <section class="r-chapter-part" id={'section-' + (i + 1)}>
+              <h2>{s.heading}</h2>
+              <p>{s.body}</p>
+              {'steps' in s && s.steps && (
+                <ol>
+                  {s.steps.map((step) => (
+                    <li>{step}</li>
+                  ))}
+                </ol>
+              )}
+              <Screens {topic} section={i} heading={s.heading} />
+              {'note' in s && s.note && <div class="r-aside">{s.note}</div>}
+            </section>
+          ))}
+          <div class="r-forward">
+            <a href={href('')}>← All guides</a>
+            <a href={href(next.slug)}>{next.title} →</a>
+          </div>
+        </article>
+        <aside class="r-side" aria-label="Related guides">
+          <R7 mode={topic} id="guide" />
+          <p class="op-label">Related guides</p>
+          {Array.from(new Set([next.slug, 'providers', 'tutorials', 'faq', 'support']))
+            .filter((s) => s !== topic)
+            .slice(0, 3)
+            .map((id) => (
+              <a href={href(id)}>{chapter(id).title} ↗</a>
+            ))}
+        </aside>
+      </div>
+    )}
+  </div>
+</Shell>
+<script>
+  const list: { t: string; h: string; url: string; body: string }[] = JSON.parse(
+    document.getElementById('r-index')!.textContent || '[]',
+  );
+  const input = document.querySelector<HTMLInputElement>('[data-guide-search]')!;
+  const pane = document.getElementById('guide-results')!;
+  const ol = pane.querySelector('ol')!,
+    status = pane.querySelector('p')!;
+  const normalize = (s: string) =>
+    s
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
+  function search() {
+    const q = normalize(input.value);
+    ol.replaceChildren();
+    pane.hidden = !q;
+    if (!q) return;
+    const tokens = q.split(' ');
+    const ranked = list
+      .map((item) => {
+        const title = normalize(item.t + ' ' + item.h),
+          body = normalize(item.body);
+        if (!tokens.every((v) => title.includes(v) || body.includes(v))) return { item, score: 0 };
+        return { item, score: 1 + tokens.filter((v) => title.includes(v)).length * 2 + (title.includes(q) ? 5 : 0) };
+      })
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score);
+    status.textContent = ranked.length
+      ? ranked.length + ' matching section' + (ranked.length === 1 ? '' : 's')
+      : 'No matches. Try voice, account or preview.';
+    for (const { item } of ranked) {
+      const li = document.createElement('li'),
+        a = document.createElement('a'),
+        label = document.createElement('small');
+      a.href = item.url;
+      label.textContent = item.t;
+      a.append(label, item.h);
+      li.append(a);
+      ol.append(li);
+      a.addEventListener('click', () => (pane.hidden = true));
+    }
+  }
+  input.addEventListener('input', search);
+  input.addEventListener('focus', search);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      ol.querySelector('a')?.focus();
+    } else if (e.key === 'Enter' && !pane.hidden) ol.querySelector('a')?.click();
+  });
+  pane.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      const links = Array.from(ol.querySelectorAll('a'));
+      const i = links.indexOf(document.activeElement as HTMLAnchorElement);
+      if (i < 0) return;
+      e.preventDefault();
+      (links[i + (e.key === 'ArrowDown' ? 1 : -1)] || input).focus();
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !pane.hidden) {
+      input.focus();
+      pane.hidden = true;
+    }
+  });
+  for (const type of ['pointerdown', 'focusin'])
+    document.addEventListener(type, (e) => {
+      if (e.target instanceof Element && !e.target.closest('.r-search')) pane.hidden = true;
+    });
+  const nav = document.querySelector<HTMLDetailsElement>('.r-guide-nav details');
+  if (nav) {
+    const small = matchMedia('(max-width: 840px)');
+    nav.open = !small.matches;
+    small.addEventListener('change', () => (nav.open = !small.matches));
+  }
+</script>

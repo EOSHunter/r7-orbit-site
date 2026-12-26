@@ -1,0 +1,463 @@
+---
+import '../../../overprint/brand/system.css';
+import relay from '../../../overprint/relay/relay.svg?raw';
+const mark = 'data:image/svg+xml;base64,' + Buffer.from(relay).toString('base64');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Relay signups · R7 Orbit admin</title>
+    <link rel="icon" href={mark} />
+  </head>
+  <body class="op">
+    <header>
+      <div class="wrap top">
+        <a class="brand" href="/admin/">
+          <img src="/assets/r7-mark-ink.svg" width="32" height="30" alt="" />
+          R7 Orbit
+        </a>
+        <a href="/admin/" class="back">
+          ← Content manager
+        </a>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="heading">
+        <div>
+          <p class="op-label section">
+            <img src={mark} width="28" height="28" alt="" />
+            Relay &nbsp; / &nbsp; Launch email
+          </p>
+          <h1>Relay signups</h1>
+          <p id="hint">Checking your admin sign-in…</p>
+          <noscript>Enable JavaScript to view the list.</noscript>
+        </div>
+        <div class="total" id="total" hidden>
+          <span class="op-label">Confirmed</span>
+          <strong id="count"></strong>
+        </div>
+      </div>
+      <div class="access" id="access">
+        <a class="op-btn" href="/admin/" id="login" hidden>
+          Sign in with GitHub ↗
+        </a>
+        <button class="op-btn is-alt" id="retry" hidden>
+          Try again
+        </button>
+      </div>
+      <section id="list" hidden aria-labelledby="recipients">
+        <div class="toolbar">
+          <h2 id="recipients">Confirmed signups</h2>
+          <div class="buttons">
+            <button type="button" class="op-btn is-alt" id="export">
+              Download CSV
+            </button>
+            <button type="button" class="op-btn" id="compose">
+              Write email
+            </button>
+          </div>
+        </div>
+        <p id="notice" role="status"></p>
+        <button type="button" id="resume" hidden>
+          Resume delivery
+        </button>
+        <div id="addresses">
+          <div class="filter">
+            <label>
+              <span class="op-label">Find an email</span>
+              <input type="search" autocomplete="off" spellcheck="false" id="search" placeholder="Search addresses" />
+            </label>
+            <button type="button" id="refresh">
+              Refresh list
+            </button>
+          </div>
+          <p role="status" id="status"></p>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col" class="op-label">
+                  Email address
+                </th>
+                <th scope="col" class="op-label">
+                  Signed up
+                </th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <nav id="pages" aria-label="Signup pages">
+            <button type="button" id="previous">
+              ← Previous
+            </button>
+            <span id="range" class="op-label"></span>
+            <button type="button" id="next">
+              Next →
+            </button>
+          </nav>
+          <p class="fine">Search filters this table. The CSV and launch email use all confirmed Relay signups.</p>
+        </div>
+      </section>
+    </main>
+    <dialog id="email" aria-labelledby="editor-title">
+      <div class="bar">
+        <span class="op-label">Relay &nbsp; / &nbsp; Resend</span>
+        <button id="close" type="button" aria-label="Close email editor">
+          Close ×
+        </button>
+      </div>
+      <h2 id="editor-title" tabindex="-1">
+        Write launch email
+      </h2>
+      <p id="audience"></p>
+      <div id="editor">
+        <label for="subject" class="op-label">
+          Subject
+        </label>
+        <input id="subject" type="text" maxlength="150" autocomplete="off" />
+        <label for="body" class="op-label">
+          Message
+        </label>
+        <textarea id="body" rows="8" maxlength="30000" aria-describedby="format"></textarea>
+        <p class="fine" id="format">
+          Use plain text and full https:// links. We’ll add the unsubscribe link.
+        </p>
+        <div class="buttons">
+          <button class="op-btn is-alt" type="button" id="save">
+            Save draft
+          </button>
+          <button class="op-btn" type="button" id="review">
+            Review email →
+          </button>
+        </div>
+      </div>
+      <div id="reviewed" hidden>
+        <article>
+          <h3 id="review-subject"></h3>
+          <p id="review-body"></p>
+        </article>
+        <p class="fine" id="review-info">
+          Sending closes signups. Each person gets a separate email with an unsubscribe link. We share a limit of 100
+          emails a day with Meridian, so delivery may take several days.
+        </p>
+        <div class="buttons">
+          <button class="op-btn is-alt" type="button" id="edit">
+            Back to edit
+          </button>
+          <button class="op-btn" type="button" id="send">
+            Send
+          </button>
+        </div>
+      </div>
+      <p role="status" id="feedback"></p>
+    </dialog>
+    <script>
+      import '../../admin/relay-signups';
+    </script>
+  </body>
+</html>
+<style>
+  [hidden] {
+    display: none !important;
+  }
+  .wrap {
+    width: min(1080px, 100% - var(--op-gutter) * 2);
+    margin-inline: auto;
+  }
+  header {
+    border-bottom: 2px solid var(--op-key);
+  }
+  .top,
+  .brand,
+  .section,
+  .heading,
+  .toolbar,
+  .filter,
+  .buttons,
+  .bar,
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+  }
+  .top {
+    min-height: 72px;
+  }
+  .brand,
+  .back {
+    color: var(--op-key);
+    text-decoration: none;
+  }
+  .brand {
+    gap: 8px;
+    font: 30px/1 var(--op-type);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .back,
+  button:not(.op-btn) {
+    font-weight: 600;
+    font-size: 16px;
+  }
+  .back:hover {
+    text-decoration: underline;
+  }
+  .heading {
+    padding: clamp(38px, 6vw, 76px) 0 36px;
+    align-items: flex-end;
+  }
+  .section {
+    justify-content: start;
+    gap: 10px;
+  }
+  h1 {
+    font: 400 clamp(54px, 8.5vw, 112px)/0.98 var(--op-type);
+    margin: 18px 0;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+  }
+  #hint {
+    font-size: clamp(17px, 1.7vw, 21px);
+    max-width: 58ch;
+  }
+  .total {
+    padding: 16px 24px 20px;
+    background: var(--op-ticket);
+    min-width: 182px;
+  }
+  .total strong {
+    display: block;
+    margin-top: 8px;
+    font: 400 72px/1 var(--op-type);
+  }
+  .toolbar {
+    border-top: 2px solid var(--op-key);
+    padding: 24px 0;
+  }
+  h2 {
+    font-size: clamp(28px, 3vw, 38px);
+  }
+  .buttons {
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: start;
+  }
+  .filter {
+    background: var(--op-stock);
+    padding: 16px 22px;
+  }
+  .filter label {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex: 1;
+  }
+  input,
+  textarea {
+    color: var(--op-key);
+    background: white;
+    border: 1px solid var(--op-slate);
+    padding: 8px 12px;
+    min-width: 0;
+    font-size: 16px;
+  }
+  input {
+    width: min(100%, 340px);
+  }
+  textarea {
+    width: 100%;
+  }
+  button:not(.op-btn) {
+    color: var(--op-marine);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    border: 0;
+    background: none;
+    padding: 8px 0;
+  }
+  button:disabled:not(.op-btn) {
+    color: var(--op-slate);
+    text-decoration: none;
+    cursor: default;
+  }
+  #status:not(:empty),
+  #feedback:not(:empty) {
+    margin-top: 14px;
+    font-weight: 600;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    margin-top: 20px;
+  }
+  th {
+    border-bottom: 2px solid var(--op-key);
+  }
+  th,
+  :global(#rows td) {
+    padding: 14px 4px;
+  }
+  th:last-child,
+  :global(#rows td:last-child) {
+    text-align: right;
+    white-space: nowrap;
+  }
+  :global(#rows td) {
+    overflow-wrap: anywhere;
+    border-bottom: 1px solid var(--op-rule);
+    font-size: 17px;
+  }
+  :global(#rows td:last-child) {
+    color: var(--op-slate);
+  }
+  nav {
+    padding-block: 14px;
+  }
+  .fine {
+    color: var(--op-slate);
+    font-size: 15px;
+    margin-top: 20px;
+  }
+  main {
+    padding-bottom: 64px;
+  }
+  dialog {
+    background: var(--op-paper);
+    border: 2px solid;
+    color: var(--op-key);
+    width: min(94vw, 710px);
+    max-height: 90dvh;
+    padding: clamp(18px, 3vw, 34px);
+  }
+  dialog::backdrop {
+    background: rgba(16, 24, 44, 0.64);
+  }
+  .bar {
+    border-bottom: 1px solid var(--op-key);
+    margin-bottom: 22px;
+  }
+  dialog h2 {
+    margin-bottom: 12px;
+  }
+  #notice:not(:empty) {
+    margin: 0 0 20px;
+    border-left: 5px solid var(--op-marine);
+    padding: 12px 16px;
+    background: var(--op-stock);
+  }
+  #editor label {
+    display: block;
+    margin: 18px 0 6px;
+  }
+  #editor input,
+  #editor textarea {
+    display: block;
+    width: 100%;
+    line-height: 1.5;
+    font-family: inherit;
+  }
+  #editor textarea {
+    resize: vertical;
+    min-height: 120px;
+  }
+  dialog .buttons {
+    margin-top: 20px;
+    justify-content: flex-end;
+  }
+  dialog .fine {
+    margin-top: 10px;
+  }
+  dialog article {
+    background: white;
+    padding: 20px;
+    margin-top: 18px;
+    overflow-wrap: anywhere;
+  }
+  #review-subject {
+    border-bottom: 1px solid var(--op-rule);
+    padding-bottom: 12px;
+    font-size: 21px;
+  }
+  #review-body {
+    white-space: pre-wrap;
+    padding-top: 12px;
+  }
+  dialog button:disabled,
+  .op-btn:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+  #editor-title:focus {
+    outline: none;
+  }
+  @media (max-width: 760px) {
+    .heading,
+    .toolbar {
+      align-items: start;
+      flex-direction: column;
+    }
+    .total {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 8px 14px;
+    }
+    .total strong {
+      font-size: 34px;
+      margin: 0;
+    }
+    .filter {
+      padding: 12px;
+      align-items: end;
+    }
+    .filter label {
+      display: grid;
+      gap: 6px;
+      min-width: 0;
+    }
+    .filter input {
+      width: 100%;
+    }
+  }
+  @media (max-width: 520px) {
+    .brand {
+      font-size: 22px;
+      gap: 6px;
+    }
+    .brand img {
+      width: 24px;
+    }
+    .back {
+      font-size: 14px;
+    }
+    .top {
+      min-height: 58px;
+      gap: 10px;
+    }
+    .buttons,
+    .buttons .op-btn {
+      width: 100%;
+    }
+    :global(#rows td) {
+      font-size: 14px;
+    }
+    :global(#rows td:last-child) {
+      font-size: 13px;
+    }
+    .op-label {
+      font-size: 11px;
+    }
+    nav {
+      gap: 6px;
+    }
+    button:not(.op-btn) {
+      font-size: 14px;
+    }
+  }
+</style>

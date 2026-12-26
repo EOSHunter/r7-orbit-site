@@ -1,0 +1,92 @@
+---
+import copy from './landing.json';
+import launch from '../../src/data/relay-launch.json';
+import { site } from '../../src/data/site';
+import { HONEYPOT_FIELD, TURNSTILE_SCRIPT } from '../../src/lib/waitlist';
+const words = copy.launch;
+const siteKey = site.waitlist.turnstileSiteKey.trim();
+const enabled = launch.enabled && !!siteKey && !import.meta.env.RELAY_PAGES;
+---
+
+<section id="launch" class="r-launch" aria-labelledby="launch-title">
+  <div class="op-wrap">
+    <div>
+      <p class="op-label r-stamp">Relay &nbsp; / &nbsp; Windows</p>
+      <h2 id="launch-title">{words.heading}</h2>
+      <p class="op-deck" id="launch-explain">
+        {words.body}
+      </p>
+    </div>
+    <div
+      data-relay-launch
+      data-waitlist={enabled ? 'relay' : undefined}
+      data-sitekey={enabled ? siteKey : undefined}
+      data-script={enabled ? TURNSTILE_SCRIPT : undefined}
+      data-endpoint="/api/relay-launch"
+      data-action="relay_launch"
+      data-error={site.waitlist.errorMessage}
+      data-success={words.success}
+      data-joined={words.success}
+      data-removed={words.removed}
+    >
+      <form method="post" data-waitlist-form autocomplete="off">
+        <label class="op-label" for="launch-email">
+          {site.waitlist.emailLabel}
+        </label>
+        <div class="r-launch-row">
+          <input
+            type="email"
+            name="email"
+            id="launch-email"
+            autocomplete="email"
+            inputmode="email"
+            aria-describedby="launch-explain launch-info"
+            maxlength="254"
+            spellcheck="false"
+            required
+            disabled
+          />
+          <button type="submit" class="op-btn" disabled>
+            {words.button}
+          </button>
+        </div>
+        <input type="hidden" name="intent" value="join" />
+        <div hidden>
+          <input type="text" name={HONEYPOT_FIELD} tabindex="-1" autocomplete="off" />
+        </div>
+        <div data-waitlist-challenge></div>
+      </form>
+      <div class="r-launch-info" id="launch-info">
+        <p role="status" data-waitlist-status></p>
+        {enabled ? <p>{words.privacy}</p> : <p data-launch-preview>{words.preview}</p>}
+        <button type="button" data-intent hidden>
+          {words.remove}
+        </button>
+        <noscript>{site.waitlist.noscriptMessage}</noscript>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  import '../../src/scripts/waitlist.js';
+  const list = document.querySelector<HTMLElement>('[data-relay-launch][data-waitlist]');
+  if (list && location.origin === 'https://r7orbit.io') {
+    const form = list.querySelector('form')!;
+    const input = form.querySelector<HTMLInputElement>('[type=email]')!;
+    const submit = form.querySelector('button')!;
+    const mode = form.querySelector<HTMLInputElement>('[name=intent]')!;
+    const toggle = list.querySelector<HTMLButtonElement>('[data-intent]')!;
+    const status = list.querySelector<HTMLElement>('[data-waitlist-status]')!;
+    toggle.hidden = input.disabled = submit.disabled = false;
+    toggle.addEventListener('click', () => {
+      if (form.hasAttribute('aria-busy')) return;
+      mode.value = mode.value === 'join' ? 'remove' : 'join';
+      list.dataset.success = mode.value === 'join' ? list.dataset.joined! : list.dataset.removed!;
+      const previous = submit.textContent;
+      submit.textContent = toggle.textContent;
+      toggle.textContent = previous;
+      status.textContent = '';
+      input.focus();
+    });
+  }
+</script>

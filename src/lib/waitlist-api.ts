@@ -1,4 +1,4 @@
-// The two waitlist endpoints, as plain functions of a Request: functions/api/waitlist.ts and functions/api/waitlist-remove.ts
+// Waitlist and Relay launch endpoints as plain functions of a Request. Files under functions/api/
 // (Cloudflare Pages Functions) only call these. Kept here, in src/lib, so lint, `astro check` and Vitest cover them; nothing here
 // is imported by a page, so none of it reaches the built site.
 //
@@ -6,7 +6,7 @@
 // (503) -> the waitlist is on in the settings this deploy was built from (404) -> read the body (form or JSON, 4 KB at most) ->
 // honeypot filled: answer as if it worked, store nothing -> a plain address (400) -> Turnstile's Siteverify accepts the token
 // (400) -> the database write. Success is only ever sent once the row is stored (or was already there, or, for removal, is gone).
-// Nothing but the address, the time and the source is stored: no IP address, no user agent, and no email is ever sent.
+// The general waitlist stores no IP or user agent and sends no mail. Relay has its own confirmed list in Cloudflare D1.
 import { HONEYPOT_FIELD, isWaitlistSource, normaliseEmail, TURNSTILE_FIELD, type WaitlistSource } from './waitlist';
 
 // ---- The parts of Cloudflare's runtime used here (instead of a dependency on @cloudflare/workers-types) ------------------
@@ -138,7 +138,12 @@ async function readFields(request: Request): Promise<Fields | 'too-large' | unde
 }
 
 /** Asks Turnstile whether the token is good. False on any doubt: a missing or oversized token, an error, a timeout. */
-export async function verifyTurnstile(token: string, secret: string, fetcher: typeof fetch = fetch): Promise<boolean> {
+export async function verifyTurnstile(
+  token: string,
+  secret: string,
+  fetcher: typeof fetch = fetch,
+  action?: string,
+): Promise<boolean> {
   if (!token || token.length > MAX_TOKEN) return false;
   try {
     const response = await fetcher(SITEVERIFY_URL, {
@@ -147,8 +152,8 @@ export async function verifyTurnstile(token: string, secret: string, fetcher: ty
       signal: AbortSignal.timeout(8000),
     });
     if (!response.ok) return false;
-    const result = (await response.json()) as { success?: unknown };
-    return result.success === true;
+    const result = (await response.json()) as { success?: unknown; action?: unknown };
+    return result.success === true && (!action || result.action === action);
   } catch {
     return false;
   }
@@ -160,8 +165,8 @@ interface Checked {
   fields: Fields;
 }
 
-/** Everything both endpoints check before touching the list. Returns the Response to send when a check fails. */
-async function check(ctx: WaitlistContext): Promise<Response | Checked | 'honeypot'> {
+/** Everything the endpoints check before touching the list. Returns the Response to send when a check fails. */
+async function check(ctx: WaitlistContext, action?: string): Promise<Response | Checked | 'honeypot'> {
   const { request, env } = ctx;
   if (request.method !== 'POST') return fail(405, MESSAGES.method, { Allow: 'POST' });
   if (!sameOrigin(request, ctx.siteUrl)) return fail(403, MESSAGES.origin);
@@ -180,7 +185,7 @@ async function check(ctx: WaitlistContext): Promise<Response | Checked | 'honeyp
   const email = normaliseEmail(fields.email);
   if (!email) return fail(400, MESSAGES.invalidEmail);
   const token = fields[TURNSTILE_FIELD] ?? fields.turnstile ?? '';
-  if (!(await verifyTurnstile(token, secret, ctx.fetch))) return fail(400, MESSAGES.turnstile);
+  if (!(await verifyTurnstile(token, secret, ctx.fetch, action))) return fail(400, MESSAGES.turnstile);
   return { db, email, fields };
 }
 
@@ -217,4 +222,23 @@ export async function leaveWaitlist(ctx: WaitlistContext): Promise<Response> {
     return fail(500, MESSAGES.removeFailed);
   }
   return ok();
+}
+
+/** The launch form shares the abuse checks, never the general Orbit list. */
+export async function updateRelayLaunchList(
+  ctx: WaitlistContext,
+  change: (email: string, remove: boolean) => Promise<boolean>,
+): Promise<Response> {
+  if (!ctx.enabled) return fail(404, MESSAGES.closed);
+  const checked = await check(ctx, 'relay_launch');
+  if (checked === 'honeypot') return ok();
+  if (checked instanceof Response) return checked;
+  const { email, fields } = checked;
+  if (fields.intent !== 'join' && fields.intent !== 'remove') return fail(400, MESSAGES.badBody);
+  const remove = fields.intent === 'remove';
+  try {
+    return (await change(email, remove)) ? ok() : fail(404, MESSAGES.closed);
+  } catch {
+    return fail(503, remove ? MESSAGES.removeFailed : MESSAGES.saveFailed);
+  }
 }

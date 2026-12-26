@@ -1,0 +1,51 @@
+---
+import shots from './screens.json';
+interface Props {
+  topic: string;
+  section: number;
+  heading: string;
+}
+const { topic, section, heading } = Astro.props;
+const sequence = shots.guides[topic as keyof typeof shots.guides]?.[section] ?? [];
+const views = sequence.map((key) => shots.images[key as keyof typeof shots.images]);
+const id = (n: number) => 'screen-' + section + '-' + n;
+---
+
+{views.length > 0 && (
+  <div class="r-views" role="group" aria-label={'Relay screenshots for ' + heading}>
+    {views.length > 1 && (
+      <div class="r-views-choices">
+        {views.map((shot, i) => (
+          <button type="button" aria-controls={id(i)} aria-pressed={i === 0}>
+            {shot.label}
+          </button>
+        ))}
+      </div>
+    )}
+    {views.map(({ file, alt, width, height }, i) => (
+      <figure id={id(i)} hidden={i > 0}>
+        <button type="button" data-art aria-label={'Enlarge screenshot of ' + alt}>
+          <img src={'/overprint/relay/screens/' + file} {width} {height} alt={alt} loading="lazy" decoding="async" />
+        </button>
+        <figcaption>{alt}</figcaption>
+      </figure>
+    ))}
+  </div>
+)}
+<script>
+  for (const group of document.querySelectorAll('.r-views')) {
+    const buttons = group.querySelectorAll<HTMLButtonElement>('.r-views-choices button');
+    const panels = group.querySelectorAll('figure');
+    buttons.forEach((button, index) => {
+      button.addEventListener('click', () => {
+        buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(index === i)));
+        panels.forEach((panel, i) => (panel.hidden = index !== i));
+      });
+    });
+  }
+  const viewer = document.querySelector('#full-art');
+  if (viewer) {
+    viewer.setAttribute('aria-label', 'Enlarged Relay screenshot');
+    viewer.querySelector('button')?.setAttribute('aria-label', 'Close screenshot');
+  }
+</script>

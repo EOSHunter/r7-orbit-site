@@ -1,0 +1,362 @@
+{
+  "author": "r7",
+  "draft": true,
+  "date": "2026-12-26",
+  "title": "Relay guides",
+  "intro": "Connect Claude or Codex, work through a first project with R7 and find answers about the Windows preview.",
+  "pages": [
+    {
+      "slug": "getting-started",
+      "title": "Getting started",
+      "summary": "Choose Claude or Codex and build a small page you can test without touching an existing project.",
+      "sections": [
+        {
+          "heading": "Connect your account",
+          "body": "Relay can use your Claude Code or Codex sign-in. Choose a provider you have access to. For Codex, install the Codex command-line tool (CLI) on your PC first.",
+          "steps": [
+            "In an empty chat, choose Connect Codex or Claude. You can also open Settings, then General and Connected accounts.",
+            "Find Claude Code or Codex. If your account says Signed out, choose Sign in and finish in your browser. If it already says Active, you’re ready.",
+            "Choose an available model above the message box. You can type your first request before setting up voice."
+          ]
+        },
+        {
+          "heading": "Make a new project",
+          "body": "Try a score counter. A single button and a number give you something concrete to check after R7 finishes.",
+          "steps": [
+            "Choose New or open project. Enter a name such as Score counter. Leave Create a GitHub repository off and choose Create project.",
+            "In the chat header, choose Plan. Ask R7 to plan an index.html page with a score that starts at zero and a button that adds one point.",
+            "Read the plan. If it looks right, choose Build it to let R7 edit the project files."
+          ],
+          "note": "Already have files? Use Browse… and Open folder in the same project dialog. Only open a folder you trust."
+        },
+        {
+          "heading": "Check the result",
+          "body": "Ask R7 to show index.html in Preview. Press the button twice. The score should read 2. If it jumps to 4, tell R7 exactly what you pressed and what happened. Try the same two presses after the fix."
+        }
+      ]
+    },
+    {
+      "slug": "docs",
+      "title": "Workspace guide",
+      "summary": "Find the files, notes and conversations behind a project, and see which tasks are waiting for you.",
+      "sections": [
+        {
+          "heading": "Projects and chats",
+          "body": "A project has a working folder. Chats inside that project can share files. Use the plus button beside the project name to start another chat in that folder. The New chat button at the top of the sidebar starts a conversation outside your projects."
+        },
+        {
+          "heading": "Files and Docs",
+          "body": "Choose Open work panel in the chat header to see the project tools. Open Files to inspect or edit what R7 built. Open Docs to keep a plan, a list of decisions or notes for a later chat. Type @ in the message box to pick a saved document."
+        },
+        {
+          "heading": "Preview and Browser",
+          "body": "Use Preview to run a static HTML file beside the chat. If the project needs a local server, open Browser and choose Run site for a supported project. If you already have the server running, enter its local address."
+        },
+        {
+          "heading": "Whiteboard and Terminal",
+          "body": "Use Whiteboard to draw a flow or point out a missing step. If you want to run a command yourself, open Terminal and choose PowerShell, Claude Code or Codex CLI. Check the folder before running anything that changes files."
+        },
+        {
+          "heading": "Overview",
+          "body": "Choose Project overview in the chat header. Running shows active work. Needs you lists tasks with a question or a failure. Open a task to read its conversation before deciding what to do next."
+        }
+      ]
+    },
+    {
+      "slug": "r7",
+      "title": "Meet R7",
+      "summary": "R7 is the face and voice of the model you choose in Relay. The same model answers when you type or speak.",
+      "sections": [
+        {
+          "heading": "Choose how R7 works",
+          "body": "The menu in the chat header controls what R7 can do with the project. Ask lets R7 read the files and explain them. Plan gives you a proposal to review. Build allows file changes. Switching modes leaves work underway, so use Stop to cancel a running request."
+        },
+        {
+          "heading": "Draw together",
+          "body": "A diagram can help when a rule is hard to describe. For a game, you might draw what happens when a player hits a rock.",
+          "steps": [
+            "In Build, open Whiteboard and ask R7 to sketch the path from a collision to a new round.",
+            "Select a box and ask R7 to add a decision after it. Check which branches lead to another turn and which end the game.",
+            "On an unmuted call, look for Live. Ask R7 to point to where the paths meet. R7 has a separate cursor."
+          ],
+          "note": "Select Live to pause automatic board sharing. You can still ask R7 to work on the saved board."
+        },
+        {
+          "heading": "Keep a decision for later",
+          "body": "Open Settings, then Memory. With Automatic memory on, choose Add memory, select Project, write the rule and choose Save. Turn off Remember across projects to keep that memory within the project."
+        }
+      ]
+    },
+    {
+      "slug": "providers",
+      "title": "AI providers",
+      "summary": "Connect Claude Code or Codex, switch accounts and check model usage by chat or project.",
+      "sections": [
+        {
+          "heading": "Choose the account that does the work",
+          "body": "System CLI is the sign-in you use with a provider’s command-line tool on this PC. Relay remembers one active account per provider across your projects.",
+          "steps": [
+            "Finish any calls and tasks. Open Settings, then General and Connected accounts.",
+            "For a separate profile, choose Add account under Claude Code or Codex and finish signing in through your browser.",
+            "Choose Switch beside a signed-in account to make it active. Check the Active label before sending project details."
+          ],
+          "note": "If you changed accounts outside Relay, choose Refresh accounts and models. The next request can share recent conversation and project details with the selected provider."
+        },
+        {
+          "heading": "Check usage",
+          "body": "The weekly meter in the sidebar follows the selected provider. A dash means Relay has no weekly reading. Open Project overview and select Usage to see which chats and tasks used the model. The dollar amounts are estimates at API rates. Your account’s limits and any separate service charges depend on what you use."
+        },
+        {
+          "heading": "Disconnect a profile",
+          "body": "Disconnect leaves the system CLI signed in outside Relay. Remove deletes a Relay profile and its local login data. Your projects and chats stay on the PC."
+        }
+      ]
+    },
+    {
+      "slug": "voice",
+      "title": "Voice setup",
+      "summary": "Whisper turns speech into text on your PC. Phonon reads replies aloud. Your selected Claude or Codex model answers online.",
+      "sections": [
+        {
+          "heading": "Set up local speech",
+          "body": "Allow about 2 GB of space and an internet connection for the first download. Ash is the default local voice. R7 · Local Qwen requires separate setup and a compatible NVIDIA graphics card.",
+          "steps": [
+            "Open Settings, then Voice. Choose Local Phonon under Call voice.",
+            "Expand Local voice setup and choose Set up local speech. Wait for the download to finish.",
+            "In Phonon voice studio, choose a voice and press Preview. Choose Use for calls if you want that voice. In use marks the current choice."
+          ]
+        },
+        {
+          "heading": "Dictate a draft",
+          "body": "Dictation lets you check the wording before you send a request. Use it outside a call.",
+          "steps": [
+            "Click the chat box. Hold Ctrl + Space while you speak, then release to edit the draft.",
+            "Read the text and correct any names before sending. During dictation, Esc restores the original draft."
+          ],
+          "note": "For hands-free dictation, choose the microphone, speak and select Done. Change the keyboard shortcut in Settings under Voice and Hold to dictate."
+        },
+        {
+          "heading": "Have a conversation",
+          "body": "Calls let you speak to the selected model and hear its reply while you work. If R7 answers while you’re still thinking, increase Pause before replying under Turn taking in Voice settings.",
+          "steps": [
+            "Choose the phone button next to the message box. Allow microphone access if prompted.",
+            "Ask a question about the project. Use Mute to pause the microphone and Unmute to continue.",
+            "Choose End call to hang up. Submitted requests and background tasks can keep running."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "skills",
+      "title": "Skills",
+      "summary": "Save instructions for a job you repeat, then choose them by name in a chat.",
+      "sections": [
+        {
+          "heading": "Create a review checklist",
+          "body": "Suppose every page you build needs a quick check on a phone. Make a skill that tells R7 which problems to look for.",
+          "steps": [
+            "Open Settings, then Skills. Choose New skill.",
+            "In Name, enter phone-review. Use lowercase letters or numbers with single hyphens between words.",
+            "In When to use it, describe the job. For example, review a page before sharing it with phone users.",
+            "In Instructions, ask for a list of controls that run off the screen, text that gets cut off and buttons that are hard to reach. Ask R7 to say which checks it could run.",
+            "Choose Save skill."
+          ],
+          "note": "Relay saves skills you create on this PC for use across projects. Leave passwords and API keys out of the instructions."
+        },
+        {
+          "heading": "Use it in a chat",
+          "body": "Type / and start entering phone-review. Choose the skill from the list, name the page you want reviewed and send the request. Compare the report with the page on your own phone."
+        }
+      ]
+    },
+    {
+      "slug": "tutorials",
+      "title": "Tutorials",
+      "summary": "Point to a problem on a page, divide the work between agents, or carry a plan into your next chat.",
+      "sections": [
+        {
+          "heading": "Show R7 which button to move",
+          "body": "Try this on a page you run locally. Moving a button in the frozen view shows R7 where you want it. You can review the suggested position before asking for an edit.",
+          "steps": [
+            "Choose Build. Open Browser, start your project with Run site if supported, and wait for the local page to load.",
+            "Select Give R7 feedback on this local page by the address bar.",
+            "Choose Move and drag the button to the proposed spot. Use Pin to identify a control or Circle to mark a larger area.",
+            "Keep Browser visible. In chat, explain the change and send the message. The new annotations go with it.",
+            "Once the edit finishes, close feedback and reload the page. Check the position and try the button."
+          ],
+          "note": "Closing feedback discards unsent notes. The feedback tools appear on local pages served over HTTP from localhost or 127.0.0.1 with a port number."
+        },
+        {
+          "heading": "Split work between two agents",
+          "body": "Give each agent its own file so they can work in the same folder without overwriting each other. For a game, one can make the title screen while the other writes the controls page.",
+          "steps": [
+            "In Build, tell R7 the controls and ask it to start a task for the title screen in index.html. Ask the first agent to add a link from index.html to controls.html.",
+            "From the main chat, ask R7 to start a second task for controls.html. Give that agent the control list and ask for a link back to index.html.",
+            "Open Project overview. Select Running to follow the tasks or Needs you to find questions and failures.",
+            "To correct one agent while it works, open its chat, type the correction and choose Steer. Leave the other agent running.",
+            "When both finish, open the title screen. Follow the link to the controls page and back. Check that the listed keys match the game."
+          ]
+        },
+        {
+          "heading": "Bring a plan into a fresh chat",
+          "body": "Save the rules you want to keep in a named document. In the next chat you can point to that document directly.",
+          "steps": [
+            "Open Docs, select This project and choose New doc. Enter a title such as Game rules and choose Create.",
+            "Write down how to score and what ends a round. Choose Save or wait for Saved locally.",
+            "Start a new chat in the same project. Type @ and select Game rules from the suggestions.",
+            "Choose Ask. Ask R7 to explain how the round ends and compare the answer with your document."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "downloads",
+      "title": "Downloads",
+      "summary": "Relay is in private preview for Windows x64. There’s no public download yet.",
+      "sections": [
+        {
+          "heading": "What you’ll need",
+          "body": "Use an account with access to Claude Code or Codex. The Codex option requires the Codex command-line tool on your PC. You can work entirely by typing."
+        },
+        {
+          "heading": "Local voice",
+          "body": "For spoken replies, allow about 2 GB of disk space for the first Phonon and Whisper download. You’ll also need a microphone for calls or dictation."
+        }
+      ]
+    },
+    {
+      "slug": "updates",
+      "title": "Updates",
+      "summary": "Build notes for Relay 0.1.53, the Windows developer preview.",
+      "sections": [
+        {
+          "heading": "Find a project by name",
+          "body": "Ask R7 to find a project you worked on before. Relay checks its saved projects and local Codex and Claude project lists. In Build, you can ask to continue in the original folder."
+        },
+        {
+          "heading": "Review a file change",
+          "body": "Open Versions in Files to inspect saved changes. Use Compare files under a reply to review the edits. Undo change and Redo change apply to the files listed. Relay won’t overwrite a newer edit."
+        },
+        {
+          "heading": "Control access in Build",
+          "body": "New profiles leave Full access in Build off. Switching it on lets Claude and Codex run commands, use the network and change files beyond the project with your Windows permissions. It applies to future requests in regular Build chats and calls."
+        }
+      ]
+    },
+    {
+      "slug": "roadmap",
+      "title": "Roadmap",
+      "summary": "Relay is in private preview. The roadmap and release dates are still open.",
+      "sections": [
+        {
+          "heading": "Access to Relay",
+          "body": "Hunter plans to make Relay free to download and use. The code is private. The planned preview keeps Claude and Codex sign-in and uses local speech."
+        }
+      ]
+    },
+    {
+      "slug": "faq",
+      "title": "Frequently asked questions",
+      "summary": "Answers about accounts, voice, project files and what keeps running after you hang up.",
+      "sections": [
+        {
+          "heading": "What is Relay?",
+          "body": "Relay is a Windows workspace for building projects with AI. You can discuss a change with R7, sketch it on a whiteboard, let R7 edit files and try the result beside your chat."
+        },
+        {
+          "heading": "Do I need a separate R7 account?",
+          "body": "No. Choose your Claude Code or Codex account. R7 is how you talk to the model you select in Relay."
+        },
+        {
+          "heading": "Can I use Claude?",
+          "body": "Yes. Open Connected accounts, find Claude Code and sign in. Pick an available Claude model for the chat. It answers both typed and spoken requests."
+        },
+        {
+          "heading": "Do I need a microphone?",
+          "body": "You can type every request. For dictation or calls, set up local speech and use a microphone. The planned preview uses local voices."
+        },
+        {
+          "heading": "Can I use R7 offline?",
+          "body": "Claude and Codex need a connection to answer requests. Once set up, Whisper and Phonon handle speech on your PC."
+        },
+        {
+          "heading": "Can R7 change my files?",
+          "body": "Yes, in Build. Use Ask to understand a project or Plan to review a proposal before you allow edits. Check which folder is open before choosing Build it."
+        },
+        {
+          "heading": "Does hanging up stop the work?",
+          "body": "End call releases the microphone. Submitted requests and workers can keep running. Use Stop on the request or Stop task for a background agent."
+        },
+        {
+          "heading": "What counts toward my usage?",
+          "body": "Chat requests, spoken requests and background agents use the connected account. Its usage limits apply. Optional services you enable can have separate charges."
+        }
+      ]
+    },
+    {
+      "slug": "support",
+      "title": "Troubleshooting",
+      "summary": "Check the account, microphone, page or task behind a problem before starting over.",
+      "sections": [
+        {
+          "heading": "The model list is empty",
+          "body": "Open Settings, then General and Connected accounts. If Claude Code says Unable to verify, choose Refresh accounts and models. For Codex, check that the Codex CLI is installed. Sign in if needed, then choose Refresh models. If a previous model is unavailable, pick one from the refreshed list."
+        },
+        {
+          "heading": "The voice preview works but calls won’t start",
+          "body": "A voice preview only tests playback. A call also needs transcription, microphone access and a connected model.",
+          "steps": [
+            "In Settings under Voice, choose Local Phonon. If you see Transcription needed, expand Local voice setup and select Set up transcription.",
+            "When setup finishes, select Check voice setup again. Check that Windows allows microphone access.",
+            "Try dictating a short draft in chat. If the words appear, check that you have a model selected and try the call again."
+          ]
+        },
+        {
+          "heading": "A page passes its checks but a button fails",
+          "body": "A page can load and fit a phone screen even when its buttons do nothing. On a local page in Browser, open feedback and choose Record issue. Reproduce the failure, review the recorded steps, then choose Attach issue. Send a message explaining what you expected.",
+          "note": "Record issue captures up to 30 seconds of clicks, page changes and errors. If an automatic check failed, Fix and recheck sends details of that failure to R7."
+        },
+        {
+          "heading": "An agent stopped making progress",
+          "body": "Open Project overview and choose Needs you. If the task is waiting on a question, open the chat and answer it. For a failure, read the last message and check the affected files before asking the agent to try again."
+        }
+      ]
+    },
+    {
+      "slug": "privacy",
+      "title": "Privacy and permissions",
+      "summary": "See what Relay saves on this PC, what your selected provider can receive and which controls affect access.",
+      "sections": [
+        {
+          "heading": "What goes to the model",
+          "body": "Claude or Codex can receive recent messages, selected documents and relevant project files. Switching providers can share that context on the next turn. Check the active account before sending. Keep credentials out of messages and attachments."
+        },
+        {
+          "heading": "Calls and transcripts",
+          "body": "Whisper transcribes speech on your PC. Relay saves call transcripts by default and doesn’t save the microphone audio. Turn off Save voice transcripts on this PC in Voice settings to keep new spoken turns only until you quit. Typed messages still save."
+        },
+        {
+          "heading": "Memory and earlier chats",
+          "body": "In Settings under Memory, review Saved memories. Relevant memories can go to the selected model. Use Forget memory to remove an entry. Reference past chats lets R7 send matching excerpts from earlier conversations. Remember across projects controls whether details can carry between projects."
+        },
+        {
+          "heading": "Browser tabs",
+          "body": "Use R7 access to this tab in Browser. Off keeps it private, Read allows inspection, Interact adds one click or form change per request, and Auto allows several steps. New tabs default to Auto with full Build access on, or Off otherwise. Your own choice takes priority."
+        },
+        {
+          "heading": "Project access",
+          "body": "In Settings under General, Full access in Build is off by default. Turning it on allows commands, network access and changes beyond the project. A checkpoint can’t undo those outside changes.",
+          "note": "With full access off, you can enable Allow Claude project checks for trusted projects. Checks run in the local Codex sandbox, where code can still read other files on this PC."
+        },
+        {
+          "heading": "Desktop control",
+          "body": "Desktop control can click and type in your Windows session. Your model can receive screenshots and labels from the selected window. Close private content first. Press Ctrl + Alt + F9 to stop control. This leaves changes already made in place."
+        },
+        {
+          "heading": "API connections",
+          "body": "Under Settings and General, review Use Windows API keys automatically. When enabled, Relay can use a matching key for a service you ask for. Custom connections remain available when you turn automatic access off. Only save an address you trust because it receives the key."
+        }
+      ]
+    }
+  ]
+}

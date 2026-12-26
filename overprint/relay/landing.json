@@ -1,0 +1,145 @@
+{
+  "author": "kepler",
+  "draft": true,
+  "date": "2026-12-26",
+  "title": "Relay for Windows",
+  "summary": "Build with Claude or Codex in Relay for Windows. Hear Hunter talk to R7 and watch R7 open the browser, project overview, and memory settings.",
+  "hero": "WHAT ARE WE BUILDING TODAY?",
+  "intro": "Relay is a Windows app for building games, websites, and apps with Claude or Codex. Talk through a sketch on the whiteboard, then try the result beside your chat.",
+  "meetTitle": "Meet R7",
+  "meet": "R7 is the name Relay gives the AI model you choose. Whether you pick Claude or Codex, that model answers when you type or call. Share your sketch with R7, then switch to Build mode to let it edit your project files.",
+  "exploreTitle": "What you can do in Relay",
+  "features": [
+    {
+      "id": "voice",
+      "label": "Voice",
+      "title": "Talk through a change",
+      "body": "Call R7 while you sketch, or hold Ctrl + Space in chat to describe a change. Release the keys to edit your message before you send it.",
+      "guide": "voice"
+    },
+    {
+      "id": "board",
+      "label": "Whiteboard",
+      "title": "Point to the part you mean",
+      "body": "Select a box and ask R7 to draw what happens next. R7 has a separate cursor, so you can keep drawing while it points to a step.",
+      "guide": "r7"
+    },
+    {
+      "id": "agents",
+      "label": "Agents",
+      "title": "Give each agent a job",
+      "body": "Ask one agent to build a game and another to write the instructions. Each gets a separate chat. You can correct a typo with the second agent while the first keeps working.",
+      "guide": "tutorials"
+    },
+    {
+      "id": "feedback",
+      "label": "Feedback",
+      "title": "Show where the button belongs",
+      "body": "Open a local page in Relay’s Browser. Use Move to drag a button to the spot you want. Keep the page in view and ask R7 to make the change in Build mode.",
+      "guide": "tutorials"
+    },
+    {
+      "id": "memory",
+      "label": "Memory",
+      "title": "Keep a decision across chats",
+      "body": "Save your site’s color palette in project memory so R7 can use it in a later chat. If you change your mind, edit or remove that memory.",
+      "guide": "r7"
+    },
+    {
+      "id": "skills",
+      "label": "Skills",
+      "title": "Reuse your playtest checklist",
+      "body": "A skill is a set of instructions you can reuse. Save the checks you want for every game, then type / in chat to pick that skill for the next one.",
+      "guide": "skills"
+    },
+    {
+      "id": "checks",
+      "label": "Checks",
+      "title": "Find a missing file",
+      "body": "If a page links to a missing picture, Relay can flag the filename under the reply. Choose Fix and recheck to send R7 the error and ask for a repair.",
+      "guide": "support"
+    },
+    {
+      "id": "work",
+      "label": "Projects",
+      "title": "Find the task waiting on you",
+      "body": "If you’re building a site and a game, the Needs you filter in the project overview shows open questions and failed tasks across both projects. Select a task to pick up its conversation.",
+      "guide": "docs"
+    }
+  ],
+  "filmCaption": "The film shows Claude and Codex in Hunter’s private build of Relay. R7’s voice here is studio narration. In the app, you can choose a local voice for calls.",
+  "faq": [
+    {
+      "q": "What does Relay add to Claude or Codex?",
+      "a": "You can show R7 how a bug happens. If a button breaks on a local page, choose Record issue in Relay’s Browser. Repeat the clicks, review the steps, and attach them to your next message."
+    },
+    {
+      "q": "Can I try Relay now?",
+      "a": "Relay is still private. You can watch Hunter’s recorded call with R7 and explore the guides."
+    },
+    {
+      "q": "Do I need both Claude and Codex?",
+      "a": "Either one can answer as R7. In the Windows app, use the picker above the message box to choose a model from the account you’ve connected."
+    },
+    {
+      "q": "What stays on my PC when I talk to R7?",
+      "a": "With a Phonon voice like Ash, Whisper turns speech into text on your PC and Phonon reads replies aloud there. The model you choose processes your request online and can receive recent messages and relevant project files."
+    }
+  ],
+  "callsTitle": "Hear Hunter and R7 on a call",
+  "callsIntro": "Pick a moment from Hunter’s recorded call in his development build of Relay. Listen as R7 answers and opens panels on screen.",
+  "calls": [
+    {
+      "id": "tour",
+      "label": "Take a tour",
+      "title": "Can you show me around?",
+      "body": "Hunter asks for a tour, and R7 opens Overview to show where to check on tasks.",
+      "guide": "docs"
+    },
+    {
+      "id": "recent",
+      "label": "Catch up",
+      "title": "What did we work on lately?",
+      "body": "R7 catches Hunter up on recent tests and the work on Relay’s icons.",
+      "guide": "privacy"
+    },
+    {
+      "id": "browser",
+      "label": "Open Browser",
+      "title": "How do I share a page with R7?",
+      "body": "Hunter says “Next” and R7 opens Browser to explain the permissions for reading and clicking.",
+      "guide": "privacy"
+    },
+    {
+      "id": "memory",
+      "label": "Check Memory",
+      "title": "What does R7 remember?",
+      "body": "Another “Next” takes Hunter to Memory, where he can review saved details and search past chats.",
+      "guide": "r7"
+    },
+    {
+      "id": "close",
+      "label": "Close Settings",
+      "title": "Can I close a panel by voice?",
+      "body": "Hunter asks to close Settings, and R7 confirms the panel is closed.",
+      "guide": "voice"
+    },
+    {
+      "id": "full",
+      "label": "See the whole tour",
+      "title": "Inside Relay with R7",
+      "body": "R7 takes Hunter through the workspace in this four-minute edit of their call.",
+      "guide": "docs"
+    }
+  ],
+  "launch": {
+    "heading": "Get the launch email",
+    "body": "Confirm your email to get one notice when Relay launches. This won’t add you to Orbit’s weekly list.",
+    "button": "Notify me",
+    "success": "If you’re still subscribed, you’re all set. Otherwise, check your inbox for the confirmation link.",
+    "remove": "Remove my email",
+    "removed": "You’re off the Relay release list.",
+    "preview": "This offline preview doesn’t accept signups.",
+    "privacy": "Cloudflare stores your address on a separate Relay list, and Resend sends the confirmation and launch emails. To leave the list, choose “Remove my email” and submit your address."
+  }
+}

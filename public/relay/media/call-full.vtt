@@ -1,0 +1,263 @@
+WEBVTT
+
+00:00.380 --> 00:03.560
+[R7] Hey, I'm R7,
+the AI agent inside Relay.
+
+00:03.880 --> 00:05.550
+Today, I'm your tour guide.
+
+00:05.750 --> 00:08.860
+All Hunter has to do is say, "Next."
+
+00:09.680 --> 00:11.360
+[Hunter] So it's an ADE.
+
+00:11.440 --> 00:13.900
+It's an agentic development environment.
+
+00:14.300 --> 00:17.990
+You know, it's like, similar to, like,
+using Claude and Codex,
+
+00:18.180 --> 00:21.390
+except you get both of them in one.
+
+00:21.840 --> 00:25.190
+And this one is specifically using R7.
+
+00:25.430 --> 00:29.310
+So you can hop into a call with him
+and speak in real time.
+
+00:30.910 --> 00:34.560
+Hey, R7. Can you tell me
+what we've worked on lately?
+
+00:36.070 --> 00:39.300
+[R7] Lately, it's been a run
+of nine benchmarks on Astra,
+
+00:39.510 --> 00:41.840
+some Relay branding and icon work.
+
+00:42.280 --> 00:45.230
+[Hunter] Ah, cool. Can you tell me
+your features and capabilities,
+
+00:45.250 --> 00:47.820
+and what you can do
+and control inside of Relay?
+
+00:49.220 --> 00:52.650
+[R7] I can build and test things,
+manage your Relay Docs,
+
+00:52.680 --> 00:55.210
+find work across your projects, browse,
+
+00:55.240 --> 00:59.530
+and change how Relay looks and behaves,
+including my own personality.
+
+00:59.550 --> 01:03.060
+The main limit is that desktop control
+is off right now.
+
+01:04.480 --> 01:06.880
+[Hunter] Do you think you could
+give me, like, a quick tour,
+
+01:06.900 --> 01:09.940
+and just, like, open some of the panels
+and tell me what they are?
+
+01:11.810 --> 01:15.430
+[R7] Sure. First stop is Overview,
+on screen now.
+
+01:15.720 --> 01:18.240
+It's where you check on tasks
+and how they're going.
+
+01:18.380 --> 01:21.890
+We'll take it one panel at a time
+so you're not chasing me around.
+
+01:22.100 --> 01:24.790
+So say "Next" and I'll open Files.
+
+01:25.300 --> 01:26.400
+[Hunter] Next.
+
+01:28.080 --> 01:29.580
+[R7] This is Files,
+
+01:29.600 --> 01:32.320
+where anything saved in this chat's
+folder shows up.
+
+01:32.450 --> 01:35.650
+And it's empty right now,
+so not much sightseeing.
+
+01:35.700 --> 01:38.170
+Say "Next" and we'll visit Docs.
+
+01:38.910 --> 01:40.000
+[Hunter] Next.
+
+01:41.450 --> 01:42.790
+[R7] This is Docs,
+
+01:42.900 --> 01:46.580
+where written things like plans,
+notes, and reports live.
+
+01:46.740 --> 01:48.610
+And you don't have any here yet.
+
+01:48.680 --> 01:50.720
+Say "Next" for the browser.
+
+01:51.360 --> 01:52.500
+[Hunter] Next.
+
+01:54.000 --> 01:55.930
+[R7] Stop four is the browser,
+
+01:56.110 --> 01:58.890
+for viewing web pages right here in Relay.
+
+01:58.910 --> 02:01.340
+To have me read or click a live page,
+
+02:01.450 --> 02:05.590
+choose Read, Interact, or Auto
+beside its address.
+
+02:05.720 --> 02:08.780
+Then say "Next" for Skills and Memory.
+
+02:09.690 --> 02:10.830
+[Hunter] Next.
+
+02:12.150 --> 02:13.680
+[R7] This is Skills,
+
+02:13.770 --> 02:17.550
+a set of saved instructions
+that help me handle specialized jobs.
+
+02:17.690 --> 02:20.980
+Say "Next" for Memory, the last stop.
+
+02:21.710 --> 02:22.950
+[Hunter] Next.
+
+02:24.290 --> 02:25.950
+[R7] Last stop is Memory,
+
+02:26.030 --> 02:28.640
+where you'll find what I remember
+from past chats,
+
+02:28.760 --> 02:31.390
+along with the memory controls
+and chat search.
+
+02:31.460 --> 02:34.200
+That's the tour. And no gift shop.
+
+02:35.330 --> 02:37.880
+[Hunter] Awesome. Can you close
+the settings panel now, please?
+
+02:39.210 --> 02:41.320
+[R7] Done. The panel's closed.
+
+02:41.790 --> 02:44.520
+[Hunter] All right. So if I wanted
+you to open
+
+02:44.700 --> 02:49.130
+the Opus 5.6 Relay benchmark
+for Last Stand,
+
+02:49.140 --> 02:52.300
+could you go ahead and run that server
+and open it in the browser?
+
+02:53.750 --> 02:55.750
+I actually have no idea if this will work.
+
+02:56.830 --> 02:59.510
+[R7] I couldn't find an Opus 5.6 version
+
+02:59.530 --> 03:01.590
+of Last Stand in your saved projects.
+
+03:01.720 --> 03:04.020
+[Hunter] That's okay.
+Thank you. You can end the call.
+
+03:06.620 --> 03:08.070
+So I have benchmarks set up.
+
+03:08.110 --> 03:10.620
+So I have seven different tasks,
+
+03:10.640 --> 03:13.190
+and just so I can test different models.
+
+03:13.720 --> 03:16.140
+And so I can tell him, like,
+"Run all seven benchmark tests
+
+03:16.160 --> 03:19.770
+with, you know, whatever model
+is set to whatever effort level,"
+
+03:20.010 --> 03:21.600
+and he will show me that.
+
+03:21.880 --> 03:24.480
+So he will start running them,
+and then whenever all of them are done,
+
+03:24.490 --> 03:28.040
+he will track the tokens spent,
+how long they took,
+
+03:28.610 --> 03:31.360
+and, like, the API pricing,
+
+03:31.710 --> 03:34.760
+just so I can actually see, like,
+total costs and everything,
+
+03:34.780 --> 03:36.040
+which is pretty interesting.
+
+03:36.260 --> 03:39.230
+And then he will create a new task folder,
+
+03:39.530 --> 03:42.000
+and there you'll be able to see
+all the agents running.
+
+03:44.010 --> 03:46.680
+Hey, can you go ahead
+and open the game in the browser?
+
+03:49.020 --> 03:51.950
+[R7] Your site is running on port 60231
+
+03:51.970 --> 03:53.500
+and open in Relay.
+
+03:53.590 --> 03:54.780
+[Hunter] Awesome.
+
+03:59.900 --> 04:02.820
+[Music fades]

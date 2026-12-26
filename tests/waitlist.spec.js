@@ -6,7 +6,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { TURNSTILE_TEST_SITE_KEY } from '../src/lib/waitlist.ts';
 
 // The waitlist (docs/PAGES.md "Waitlist"). Two halves, for what the build draws (src/lib/waitlist.ts, waitlistState):
-// - the waitlist off in Site settings: no page has any of it, and /waitlist/remove/ does not exist;
+// - the Orbit waitlist off in Site settings: the independent Relay form may still run, and /waitlist/remove/ does not exist;
 // - the forms drawn: in a WAITLIST_PREVIEW=1 build (forced on with Cloudflare's test key; CI runs this file again after one:
 //   WAITLIST_PREVIEW=1 npm run build && npx playwright test tests/waitlist.spec.js), or in a normal build once the author has
 //   turned the waitlist on with the widget's own site key. The forms are tested with whichever key the build put in them.
@@ -35,11 +35,16 @@ function htmlFiles(dir = dist, prefix = '') {
 test.describe('with the waitlist off (the normal build)', () => {
   test.skip(preview, 'this build draws the waitlist forms');
 
-  test('no page carries the form, its styles, its script or Turnstile', () => {
+  test('no Orbit waitlist runs, including on the separate Relay signup page', () => {
     const files = htmlFiles();
     expect(files.length).toBeGreaterThan(20);
     for (const file of files) {
       const html = readFileSync(join(dist, file), 'utf8');
+      if (file === 'relay/index.html') {
+        expect(html, file).not.toContain('/api/waitlist');
+        expect(html, file).not.toMatch(/data-waitlist(?![\w-]|="relay")/);
+        continue;
+      }
       expect(html, file).not.toMatch(
         /data-waitlist|class="waitlist|challenges\.cloudflare\.com|\/api\/waitlist|turnstile/i,
       );

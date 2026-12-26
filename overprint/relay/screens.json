@@ -1,0 +1,500 @@
+{
+  "guides": {
+    "getting-started": [
+      [
+        "welcome",
+        "signin",
+        "accounts",
+        "model"
+      ],
+      [
+        "projects",
+        "plan"
+      ],
+      [
+        "counter",
+        "preview"
+      ]
+    ],
+    "docs": [
+      [
+        "main",
+        "sidebar"
+      ],
+      [
+        "files",
+        "docs",
+        "chooser"
+      ],
+      [
+        "counter",
+        "run"
+      ],
+      [
+        "board",
+        "terminal"
+      ],
+      [
+        "tasks",
+        "needs"
+      ]
+    ],
+    "r7": [
+      [
+        "ask",
+        "plan",
+        "modes"
+      ],
+      [
+        "board-one",
+        "board"
+      ],
+      [
+        "memory",
+        "remember"
+      ]
+    ],
+    "providers": [
+      [
+        "apis",
+        "accounts",
+        "model"
+      ],
+      [
+        "tasks",
+        "usage"
+      ],
+      [
+        "disconnect"
+      ]
+    ],
+    "voice": [
+      [
+        "voice",
+        "studio"
+      ],
+      [
+        "idle",
+        "dictate",
+        "draft"
+      ],
+      [
+        "idle",
+        "call",
+        "mute",
+        "transcript"
+      ]
+    ],
+    "skills": [
+      [
+        "skills",
+        "new-skill"
+      ],
+      [
+        "slash"
+      ]
+    ],
+    "tutorials": [
+      [
+        "run",
+        "access",
+        "feedback",
+        "move"
+      ],
+      [
+        "tasks",
+        "needs"
+      ],
+      [
+        "new-doc",
+        "rules",
+        "chooser",
+        "ask"
+      ]
+    ],
+    "updates": [
+      [
+        "sidebar"
+      ],
+      [
+        "files",
+        "versions"
+      ],
+      [
+        "general"
+      ]
+    ],
+    "support": [
+      [
+        "accounts",
+        "model"
+      ],
+      [
+        "whisper",
+        "studio",
+        "draft"
+      ],
+      [
+        "feedback",
+        "issue"
+      ],
+      [
+        "needs"
+      ]
+    ],
+    "privacy": [
+      [
+        "model"
+      ],
+      [
+        "transcript"
+      ],
+      [
+        "memory"
+      ],
+      [
+        "access"
+      ],
+      [
+        "general"
+      ],
+      [
+        "desktop"
+      ],
+      [
+        "apis"
+      ]
+    ]
+  },
+  "images": {
+    "welcome": {
+      "file": "welcome.webp",
+      "width": 1394,
+      "height": 1050,
+      "label": "New chat",
+      "alt": "The Connect Codex or Claude button in an empty chat."
+    },
+    "signin": {
+      "file": "signin.webp",
+      "width": 605,
+      "height": 750,
+      "label": "Sign in",
+      "alt": "Sign-in options for Codex and Claude Code."
+    },
+    "accounts": {
+      "file": "accounts.webp",
+      "width": 605,
+      "height": 750,
+      "label": "Connected accounts",
+      "alt": "Active Codex and Claude Code profiles with Add account and refresh controls."
+    },
+    "model": {
+      "file": "model.webp",
+      "width": 908,
+      "height": 210,
+      "label": "Model",
+      "alt": "Claude and Sonnet selected above the message box."
+    },
+    "projects": {
+      "file": "projects.webp",
+      "width": 605,
+      "height": 875,
+      "label": "Add project",
+      "alt": "The Add project dialog with Score counter entered as the project name."
+    },
+    "plan": {
+      "file": "plan.webp",
+      "width": 1225,
+      "height": 716,
+      "label": "Plan",
+      "alt": "Plan selected in the chat header and Build it below the proposed steps."
+    },
+    "counter": {
+      "file": "counter.webp",
+      "width": 1750,
+      "height": 1075,
+      "label": "Split view",
+      "alt": "A chat and the running score counter side by side."
+    },
+    "preview": {
+      "file": "preview.webp",
+      "width": 624,
+      "height": 1075,
+      "label": "Preview",
+      "alt": "The score reads 2 after two presses of Add one."
+    },
+    "main": {
+      "file": "main.webp",
+      "width": 1750,
+      "height": 1075,
+      "label": "Workspace",
+      "alt": "R7 and the project chat alongside the list of projects."
+    },
+    "sidebar": {
+      "file": "sidebar.webp",
+      "width": 344,
+      "height": 483,
+      "label": "Sidebar",
+      "alt": "New chat and the plus button beside Score counter in the sidebar."
+    },
+    "files": {
+      "file": "files.webp",
+      "width": 1750,
+      "height": 305,
+      "label": "Files",
+      "alt": "The Files tab with index.html in the project folder."
+    },
+    "docs": {
+      "file": "docs.webp",
+      "width": 624,
+      "height": 390,
+      "label": "Docs",
+      "alt": "This project and New doc in the Docs tab."
+    },
+    "chooser": {
+      "file": "chooser.webp",
+      "width": 810,
+      "height": 415,
+      "label": "@ mention",
+      "alt": "The Game rules document suggested after typing @Game."
+    },
+    "run": {
+      "file": "run.webp",
+      "width": 1750,
+      "height": 278,
+      "label": "Run site",
+      "alt": "Run site on the right side of the Browser toolbar."
+    },
+    "board": {
+      "file": "board.webp",
+      "width": 1750,
+      "height": 1075,
+      "label": "R7 pointer",
+      "alt": "The second branch of the collision diagram with R7 pointing to the rock."
+    },
+    "terminal": {
+      "file": "terminal.webp",
+      "width": 1750,
+      "height": 312,
+      "label": "Terminal",
+      "alt": "The Terminal tab with PowerShell selected and the project folder above the prompt."
+    },
+    "tasks": {
+      "file": "tasks.webp",
+      "width": 1750,
+      "height": 710,
+      "label": "Overview",
+      "alt": "Project overview showing one running task and one that needs attention."
+    },
+    "needs": {
+      "file": "needs.webp",
+      "width": 1750,
+      "height": 559,
+      "label": "Needs you",
+      "alt": "The Needs you filter showing the task waiting for an answer."
+    },
+    "ask": {
+      "file": "ask.webp",
+      "width": 1398,
+      "height": 215,
+      "label": "Ask",
+      "alt": "Ask selected in the chat header."
+    },
+    "modes": {
+      "file": "modes.webp",
+      "width": 503,
+      "height": 123,
+      "label": "Build",
+      "alt": "Build selected next to the project overview and work panel controls."
+    },
+    "board-one": {
+      "file": "board-one.webp",
+      "width": 1750,
+      "height": 1075,
+      "label": "Diagram",
+      "alt": "The first branch of a collision diagram in Whiteboard."
+    },
+    "memory": {
+      "file": "memory.webp",
+      "width": 1180,
+      "height": 918,
+      "label": "Memory",
+      "alt": "Memory settings for saving information and referring to past chats."
+    },
+    "remember": {
+      "file": "remember.webp",
+      "width": 1180,
+      "height": 918,
+      "label": "Add memory",
+      "alt": "A new memory with Project selected as the scope."
+    },
+    "apis": {
+      "file": "apis.webp",
+      "width": 1180,
+      "height": 918,
+      "label": "General",
+      "alt": "Connected accounts and API connections in General settings."
+    },
+    "usage": {
+      "file": "usage.webp",
+      "width": 1243,
+      "height": 275,
+      "label": "Usage",
+      "alt": "Project usage before any tracked calls."
+    },
+    "disconnect": {
+      "file": "disconnect.webp",
+      "width": 605,
+      "height": 303,
+      "label": "Disconnect",
+      "alt": "Confirmation before disconnecting a system CLI account from Relay."
+    },
+    "voice": {
+      "file": "voice.webp",
+      "width": 1180,
+      "height": 918,
+      "label": "Local voice setup",
+      "alt": "Local Phonon selected and Set up local speech under Local voice setup."
+    },
+    "studio": {
+      "file": "studio.webp",
+      "width": 1180,
+      "height": 918,
+      "label": "Preview a voice",
+      "alt": "Phonon voice studio with Finch selected, Preview and Use for calls."
+    },
+    "idle": {
+      "file": "idle.webp",
+      "width": 908,
+      "height": 188,
+      "label": "Message box",
+      "alt": "Microphone for dictation and phone for a call beside the message box."
+    },
+    "dictate": {
+      "file": "dictate.webp",
+      "width": 908,
+      "height": 216,
+      "label": "Dictating",
+      "alt": "Dictation in progress with the words in the message box and a Done timer."
+    },
+    "draft": {
+      "file": "draft.webp",
+      "width": 908,
+      "height": 216,
+      "label": "Edit draft",
+      "alt": "The transcribed request ready to edit before sending."
+    },
+    "call": {
+      "file": "call.webp",
+      "width": 930,
+      "height": 1026,
+      "label": "In a call",
+      "alt": "R7 listening, with microphone and end call controls below the chat."
+    },
+    "mute": {
+      "file": "mute.webp",
+      "width": 908,
+      "height": 216,
+      "label": "Muted",
+      "alt": "The crossed-out microphone next to the end call button."
+    },
+    "transcript": {
+      "file": "transcript.webp",
+      "width": 1180,
+      "height": 918,
+      "label": "Voice settings",
+      "alt": "Pause before replying and Save transcripts on this PC under Turn taking."
+    },
+    "skills": {
+      "file": "skills.webp",
+      "width": 1180,
+      "height": 570,
+      "label": "Skills",
+      "alt": "The Skills panel and New skill button."
+    },
+    "new-skill": {
+      "file": "new-skill.webp",
+      "width": 1180,
+      "height": 918,
+      "label": "New skill",
+      "alt": "The phone-review skill with its name, description and instructions filled in."
+    },
+    "slash": {
+      "file": "slash.webp",
+      "width": 900,
+      "height": 360,
+      "label": "Skill picker",
+      "alt": "The phone-review suggestion after typing /phone in a chat."
+    },
+    "access": {
+      "file": "access.webp",
+      "width": 1750,
+      "height": 315,
+      "label": "Browser controls",
+      "alt": "The access selector and feedback controls for a local page in Browser."
+    },
+    "feedback": {
+      "file": "feedback.webp",
+      "width": 1750,
+      "height": 1075,
+      "label": "Feedback",
+      "alt": "Feedback tools above the sample counter, including Move and Record issue."
+    },
+    "move": {
+      "file": "move.webp",
+      "width": 1750,
+      "height": 1075,
+      "label": "Move",
+      "alt": "The selected Reset button and its proposed position below the counter."
+    },
+    "new-doc": {
+      "file": "new-doc.webp",
+      "width": 624,
+      "height": 431,
+      "label": "Create",
+      "alt": "The title Game rules in the New doc form."
+    },
+    "rules": {
+      "file": "rules.webp",
+      "width": 624,
+      "height": 784,
+      "label": "Game rules",
+      "alt": "Scoring and the end of a round in the saved Game rules document."
+    },
+    "versions": {
+      "file": "versions.webp",
+      "width": 1750,
+      "height": 635,
+      "label": "Versions",
+      "alt": "The Versions panel before the first file checkpoint."
+    },
+    "general": {
+      "file": "general.webp",
+      "width": 1180,
+      "height": 918,
+      "label": "Build access",
+      "alt": "Full access in Build turned off in General settings."
+    },
+    "whisper": {
+      "file": "whisper.webp",
+      "width": 1180,
+      "height": 918,
+      "label": "Transcription",
+      "alt": "The Set up transcription option when Phonon is installed and Whisper is missing."
+    },
+    "issue": {
+      "file": "issue.webp",
+      "width": 1750,
+      "height": 535,
+      "label": "Review issue",
+      "alt": "Recorded steps with the Attach issue control."
+    },
+    "desktop": {
+      "file": "desktop.webp",
+      "width": 605,
+      "height": 555,
+      "label": "Desktop control",
+      "alt": "The confirmation that appears before desktop control is enabled for this chat."
+    }
+  }
+}
