@@ -378,3 +378,9 @@ The Benchmarks link opens `/benchmarks/` with one row per model and effort, orde
 Only reviewed results from new runs go in `src/data/benchmarks/`. One result per model key and project can be current. The site creates the model page and ranking from the first published result. Provider, model ID and effort determine the key. Both development and production start empty. The marks come from the [OpenAI logo kit](https://openai.com/brand/) and [Anthropic's pinned-tab icon](https://www.anthropic.com/images/icons/safari-pinned-tab.svg).
 
 [Publishing from Relay](BENCHMARKS.md) uses a local review and a checked branch. The reader stays static. Each playable build opens on its own origin. The launch catalog matches the seven Revision D briefs in Relay.
+
+## R7 Trash Day, an app people download (2026-12-26)
+
+Hunter chose a page of its own design for R7 Trash Day, under Projects. It is a normal `projects` entry (`src/content/projects/r7-trash-day.md`), so the archive, search, menu and sitemap work as usual, and `src/pages/projects/r7-trash-day/[...page].astro` draws it with `overprint/trash/TrashDay.astro` instead of the project template. The page has a working copy of the app with made-up files (`src/lib/trash-pc.ts`); it reads nothing from the visitor's computer. The Apps page stays for things that run in the browser, so this is not on it.
+
+The installer is `public/downloads/R7-Trash-Day-Setup.exe`, built in the app's own project. Replace that file to publish a new version: the address stays the same and the page reads its size at build time. It is not signed, by choice, so the page explains the Windows warning. `node overprint/trash/make-art.mjs` redraws the cover, its hover clip and the share image.

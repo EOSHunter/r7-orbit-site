@@ -1,0 +1,44 @@
+---
+// R7, the homepage computer, with a face that moves (r7.ts). His eyes are only dots, so the whole dots do the looking.
+// computer.svg is Computer.astro without its face and pointer.
+import computer from './computer.svg?url';
+
+interface Props {
+  class?: string;
+  pointer?: boolean;
+}
+const { class: name, pointer = false } = Astro.props;
+const dot = 'M4 0H28V4H32V32H28V36H4V32H0V4H4Z';
+const happy = 'M0 0v-22h9v-10h10v-10h26v10h10v10h9V0H46v-15H36v-8h-9v8h-9V0z';
+const arrow = 'M0 0 183 77 105 94 159 166 121 193 68 117 19 175Z';
+---
+
+<div class:list={['r7', name]} data-mood="hm" aria-hidden="true">
+  <img src={computer} alt="" width="710" height="540" />
+  <svg viewBox="0 0 710 540">
+    <g transform="rotate(-7 345 269)" fill="var(--op-stock)">
+      <g class="face">
+        <g class="open">
+          <g class="eyes">
+            {[255, 357].map((x) => <g transform={`translate(${x} 184)`}><path class="lid" d={dot} /></g>)}
+          </g>
+          <path class="hm" d="M296 252h52v11h-52z" />
+          <path class="oh" d="M308 244h28v9h9v17h-9v9h-28v-9h-9v-17h9zM310 254v15h24v-15z" fill-rule="evenodd" />
+        </g>
+        <g class="smile">
+          <path transform="translate(234 221)" d={happy} />
+          <path transform="translate(346 221)" d={happy} />
+          <path d="M281 244h17v10h11v7h26v-7h11v-10h17v19h-11v10h-12v6h-36v-6h-12v-10h-11Z" />
+        </g>
+      </g>
+    </g>
+    {pointer && (
+      <g class="pointer">
+        <g transform="rotate(6) scale(.82)" stroke="var(--op-key)" stroke-width="5">
+          <path transform="translate(9 10)" d={arrow} fill="var(--op-key)" />
+          <path d={arrow} fill="var(--op-ticket)" />
+        </g>
+      </g>
+    )}
+  </svg>
+</div>
