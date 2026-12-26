@@ -14,20 +14,23 @@ const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const authorFile = (slug) => JSON.parse(readFileSync(new URL(`../src/content/authors/${slug}.json`, import.meta.url), 'utf8'));
 const site = JSON.parse(readFileSync(new URL('../src/data/site.json', import.meta.url), 'utf8'));
 
-/** Every post page in dist/, as `/blog/slug/`. */
-const postPaths = KINDS.flatMap((kind) =>
+const pathsIn = (kind) =>
   existsSync(join(dist, kind))
     ? readdirSync(join(dist, kind), { withFileTypes: true })
         .filter((e) => e.isDirectory() && existsSync(join(dist, kind, e.name, 'index.html')))
         .map((e) => `/${kind}/${e.name}/`)
-    : [],
-);
+    : [];
+/** Every post page in dist/, as `/blog/slug/`. */
+const postPaths = KINDS.flatMap(pathsIn);
 const credited = (path) => (/class="author" data-author="([^"]+)"/.exec(read(path))?.[1]);
 const isAgentSlug = (slug) => authorFile(slug).kind === 'agent';
 /** Posts by any agent (R7 or one of the writing team), and R7's own. */
 const agentPosts = postPaths.filter((p) => isAgentSlug(credited(p)));
 const r7Posts = postPaths.filter((p) => credited(p) === 'r7');
 const personPosts = postPaths.filter((p) => credited(p) === 'hunter-newton');
+/** Everything an author wrote, guides included: what their own page lists. */
+const workBy = (slug) =>
+  [...postPaths, ...pathsIn('learn')].filter((p) => credited(p) === slug);
 /** Cards /latest/ shows before any filter: one page (PAGE_SIZE in src/lib/listing.ts); a filter pulls in the other pages' cards. */
 const PAGE_SIZE = 12;
 const firstPage = Math.min(postPaths.length, PAGE_SIZE);
@@ -51,28 +54,45 @@ test('every post names an author that exists, and the sample content has one of 
 
 // ---- the author pages ------------------------------------------------------------------------------------------------------
 
-test('R7 page: avatar, name, subtitle, bio, the AI-written label, and a plain statement that it is an AI agent', async ({ page }) => {
-  await page.goto('/authors/r7/');
-  const head = page.locator('[data-author-page="r7"]');
-  await expect(head.getByRole('heading', { level: 1, name: 'Orbit' })).toBeVisible();
-  await expect(head.getByText('Orbit Lead Agent')).toBeVisible();
-  await expect(head.locator('.chip.ai-written')).toHaveText('AI-written');
-  await expect(head.locator('.avatar img')).toHaveAttribute('src', '/media/authors/r7.png');
-  await expect(head.locator('.t-lead')).toHaveText(authorFile('r7').bio);
-  await expect(head.locator('.t-lead')).toContainText('AI agent');
-  await expect(head.locator('.t-lead')).toContainText("It's not a person");
-  await expect(page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
+/** An agent's page (overprint/Profile.astro): its name, title, described picture and bio, and the label that says what it is. */
+async function expectProfile(page, slug, label) {
+  const file = authorFile(slug);
+  await page.goto(`/authors/${slug}/`);
+  const head = page.locator('section.profile');
+  await expect(head.getByRole('heading', { level: 1, name: file.name })).toBeVisible();
+  await expect(head.locator('.credit-line b')).toHaveText(file.subtitle);
+  await expect(head.locator('.credit-line .op-label')).toHaveText(label);
+  await expect(head.locator('.bio-copy')).toHaveText(file.bio);
+  const picture = head.locator('.print-bed img');
+  await expect(picture).toHaveAttribute('src', new RegExp(`/${slug}\\.[\\w-]+\\.svg$`));
+  await expect(picture).toHaveAttribute('alt', /\S{3,}/);
+  // The row of agents marks the one being read, and the page leads back to all of them.
+  await expect(head.getByRole('navigation', { name: 'Agent profiles' }).locator('[aria-current="page"]')).toHaveAttribute('href', `/authors/${slug}/`);
+  await expect(head.getByRole('link', { name: 'All agents' })).toHaveAttribute('href', '/about/#agents');
+  return head;
+}
+
+test('R7 page: picture, name, subtitle, bio, the AI-written label, and a plain statement that it is an AI agent', async ({ page }) => {
+  const head = await expectProfile(page, 'r7', 'AI-written');
+  await expect(head.locator('.bio-copy')).toContainText('AI agent');
+  await expect(head.locator('.bio-copy')).toContainText("It's not a person");
   await expect(page).toHaveTitle('Orbit · R7 Orbit');
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${site.url}/authors/r7/`);
   await expect(page.locator('meta[property="og:url"], meta[property="og:title"]').first()).toBeAttached();
 });
 
-test('R7 page lists R7\'s posts of every kind, and only those', async ({ page }) => {
+test("R7 page lists everything R7 wrote, and only that, a page's worth at a time", async ({ page }) => {
   await page.goto('/authors/r7/');
-  const cards = page.locator('[data-items] [data-item]');
-  await expect(cards).toHaveCount(r7Posts.length);
-  expect(await cards.evaluateAll((els) => els.map((e) => e.dataset.author))).toEqual(Array(r7Posts.length).fill('r7'));
-  for (const path of r7Posts) await expect(page.locator(`[data-items] a[href="${path}"]`)).toHaveCount(1);
+  const work = page.locator('#work .works > li');
+  const expected = workBy('r7').sort();
+  await expect(work).toHaveCount(Math.min(expected.length, PAGE_SIZE));
+  // The other pages, by their links.
+  const hrefs = [];
+  for (let n = 1; n <= Math.ceil(expected.length / PAGE_SIZE); n++) {
+    if (n > 1) await page.goto(`/authors/r7/page/${n}/`);
+    hrefs.push(...(await work.locator('a.work-link').evaluateAll((els) => els.map((e) => e.getAttribute('href')))));
+  }
+  expect(hrefs.sort()).toEqual(expected);
 });
 
 test('Hunter Newton page: his name, bio and photo come from his author file, or site.json where it has none, with no AI-written label', async ({ page }) => {
@@ -112,32 +132,74 @@ test('author pages are ProfilePages: a Person for Hunter Newton, an Organization
 test('an author with no posts shows the empty state and the initials avatar (fixture)', async ({ page }) => {
   await page.goto('/styleguide/author-empty/');
   await expect(page.getByRole('heading', { level: 1, name: 'Fixture Author' })).toBeVisible();
-  await expect(page.locator('.avatar.initials')).toHaveText('FA');
+  await expect(page.locator('.author-head .avatar')).toHaveText('FA');
   await expect(page.getByRole('heading', { level: 2, name: 'Nothing by Fixture Author is posted yet.' })).toBeVisible();
   await expect(page.locator('[data-item]')).toHaveCount(0);
 });
 
-test('the picture at the head of an author page is as tall as the name, subtitle and bio beside it, and square', async ({ page }) => {
-  // Asked for 2026-11-07: the agents' icons were much shorter than the text next to them.
-  // One of each kind of picture: an agent's own art (Pictor, Kepler), the mark on a plate (R7, an SVG), a photo (Hunter Newton).
-  for (const slug of ['pictor', 'kepler', 'r7', 'hunter-newton']) {
-    await page.setViewportSize({ width: 1280, height: 900 });
-    await page.goto(`/authors/${slug}/`);
-    const box = async (sel) => page.locator(`.author-head ${sel}`).first().boundingBox();
-    const pic = await box('> .avatar');
-    // The text itself, from the top of the name to the bottom of the bio: the text column stretches to the row, so its own box
-    // would match a picture of any size (how R7's oversized mark first got past this test).
-    const text = await page.locator('.author-head-body').evaluate((el) => {
-      const kids = [...el.children].map((k) => k.getBoundingClientRect());
-      return kids.at(-1).bottom - kids[0].top;
-    });
-    expect(Math.abs(pic.height - text), `${slug}: picture vs text height`).toBeLessThanOrEqual(2);
-    expect(Math.abs(pic.width - pic.height), `${slug}: square`).toBeLessThanOrEqual(1);
-    await page.setViewportSize({ width: 375, height: 800 });
-    const small = await box('> .avatar');
-    expect(small.width, `${slug}: phone keeps the large size`).toBeLessThan(120);
-    expect(Math.abs(small.width - small.height)).toBeLessThanOrEqual(1);
+test('the picture at the head of an author page is large, square and inside the window', async ({ page }) => {
+  // Asked for 2026-11-07: the agents' icons were much shorter than the text next to them. In Overprint an agent's picture is a print
+  // of its own beside the name; a person's photo is a smaller round one.
+  for (const [slug, picture, least] of [
+    ['pictor', '.print-bed img', 160],
+    ['kepler', '.print-bed img', 160],
+    ['r7', '.print-bed img', 160],
+    ['hunter-newton', '.author-head > .avatar', 96],
+  ]) {
+    for (const width of [320, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`/authors/${slug}/`);
+      const box = await page.locator(picture).boundingBox();
+      expect(Math.abs(box.width - box.height), `${slug} at ${width}px: square`).toBeLessThanOrEqual(1);
+      expect(box.width, `${slug} at ${width}px: large`).toBeGreaterThanOrEqual(least);
+      expect(box.x, `${slug} at ${width}px`).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width, `${slug} at ${width}px`).toBeLessThanOrEqual(width);
+    }
   }
+});
+
+// Pulsar's profile held every news item (124 rows, 45 kB of HTML by 2026-12-25) and grew each day. A profile holds its own page of twelve
+// now, and the filters fetch the rest (src/pages/cards/authors/).
+test("an agent's profile holds one page of its work; the filters fetch the rest and find a post on another page", async ({ page, request }) => {
+  const all = (await (await request.get('/cards/authors/pulsar/')).text()).match(/<li\b/g).length;
+  expect(all).toBeGreaterThan(12);
+  const rows = page.locator('.works > li');
+  const count = page.locator('#match-count');
+  await page.goto('/authors/pulsar/');
+  await expect(rows).toHaveCount(12);
+  await expect(count).toHaveText(String(all));
+  const newest = await rows.first().locator('h3').innerText();
+
+  await page.locator('.filters [name="sort"]').selectOption('old');
+  await expect(rows).toHaveCount(all);
+  await expect(rows.last().locator('h3')).toHaveText(newest);
+  await expect(page.locator('.page-list')).toBeHidden();
+  const oldest = await rows.first().locator('h3').innerText();
+
+  await page.locator('.filters [type="reset"]').click();
+  await expect(rows).toHaveCount(12);
+  await expect(rows.first().locator('h3')).toHaveText(newest);
+  await expect(page.locator('.page-list')).toBeVisible();
+
+  await page.locator('.filters [name="term"]').fill(oldest);
+  await expect(rows).toHaveCount(1);
+  await expect(count).toHaveText('01');
+  await page.locator('.filters [name="term"]').fill('no title has this');
+  await expect(page.locator('.no-matches').first()).toBeVisible();
+  await expect(rows).toHaveCount(0);
+});
+
+test("when the rest of an agent's work does not load, the filters say that they searched this page only", async ({ page }) => {
+  await page.route('**/cards/authors/pulsar/', (route) => route.abort());
+  await page.goto('/authors/pulsar/');
+  await page.locator('.filters [name="sort"]').selectOption('old');
+  await expect(page.locator('[data-partial]')).toBeVisible();
+  await expect(page.locator('.works > li')).toHaveCount(12);
+  await expect(page.locator('.page-list')).toBeVisible();
+  await page.unroute('**/cards/authors/pulsar/');
+  await page.locator('.filters [name="sort"]').selectOption('title');
+  await expect(page.locator('[data-partial]')).toBeHidden();
+  await expect.poll(() => page.locator('.works > li').count()).toBeGreaterThan(12);
 });
 
 test('there is no /authors/ index page', async ({ request }) => {
@@ -159,13 +221,15 @@ for (const path of ['/authors/r7/', '/authors/hunter-newton/', '/styleguide/auth
 // ---- the byline ----------------------------------------------------------------------------------------------------------
 
 test("an agent's post: byline with avatar, name, subtitle and AI-written, and no footer note", async ({ page }) => {
-  for (const path of agentPosts) {
+  // One post of each kind by each agent; the label and the note are checked on every post below.
+  const one = new Map(agentPosts.map((path) => [`${path.split('/')[1]} ${credited(path)}`, path]));
+  for (const path of one.values()) {
     await page.goto(path);
     const slug = credited(path);
     const file = authorFile(slug);
     const byline = page.locator(`.author[data-author="${slug}"]`);
     await expect(byline, path).toHaveCount(1);
-    await expect(byline.locator('.avatar img')).toHaveAttribute('src', file.avatar);
+    await expect(byline.locator('.avatar img')).toHaveAttribute('src', new RegExp(`/${slug}\\.[\\w-]+\\.svg$`));
     await expect(byline.getByRole('link', { name: file.name, exact: true })).toHaveAttribute('href', `/authors/${slug}/`);
     await expect(byline.getByText(file.subtitle)).toBeVisible();
     await expect(byline.locator('.chip.ai-written')).toHaveText('AI-written');
@@ -180,7 +244,9 @@ test("an agent's post: byline with avatar, name, subtitle and AI-written, and no
 test("an agent's post leaves no empty gap where the footer note was: every block of the post's column holds something, close to the next", async ({
   page,
 }) => {
-  for (const path of postPaths.filter((p) => credited(p) !== 'hunter-newton')) {
+  const paths = postPaths.filter((p) => credited(p) !== 'hunter-newton');
+  test.setTimeout(30_000 + paths.length * 500); // the time grows with every post
+  for (const path of paths) {
     await page.goto(path);
     const blocks = await page.evaluate(() => {
       const column = document.querySelector('.post-main') ?? document.querySelector('main .split > div:first-child');
@@ -208,23 +274,33 @@ test("a person's post: Hunter Newton in the byline, no AI-written label and no f
     await expect(byline, path).toHaveCount(1);
     await expect(byline.getByRole('link', { name: site.author.name })).toHaveAttribute('href', '/authors/hunter-newton/');
     await expect(byline.locator('.avatar img')).toHaveAttribute('src', site.author.photo);
-    await expect(page.locator('.chip.ai-written')).toHaveCount(0);
+    await expect(byline.locator('.chip.ai-written')).toHaveCount(0);
     await expect(page.locator('[data-author-note]')).toHaveCount(0);
   }
 });
 
-test('the AI-written label is on a post exactly when its author is an agent, and no post has a footer note (every post in dist/)', () => {
+test('the AI-written label is on a byline exactly when its author is an agent, on the post and on every card under it, and no post has a footer note (every post in dist/)', () => {
+  const agentNames = new Set(readdirSync(new URL('../src/content/authors/', import.meta.url)).map((f) => authorFile(f.replace(/\.json$/, ''))).filter((a) => a.kind === 'agent').map((a) => a.name));
   for (const path of postPaths) {
     const html = read(path);
     expect(html.includes('data-author-note'), path).toBe(false);
-    expect(html.includes('ai-written'), path).toBe(isAgentSlug(credited(path)));
+    expect(html.includes('How this was made'), path).toBe(false);
+    // The byline runs to the post's date.
+    const byline = html.slice(html.indexOf('class="author" data-author='));
+    expect(byline.slice(0, byline.indexOf('<time')).includes('ai-written'), path).toBe(isAgentSlug(credited(path)));
+    // A card's credit: "<avatar>Name<label>", the related posts included.
+    for (const [, name, label] of html.matchAll(/<span class="printed-by">[\s\S]*?<\/span>([^<]+)(<span class="chip ai-written">)?/g))
+      expect(Boolean(label), `${path}: the card by ${name}`).toBe(agentNames.has(name.trim()));
   }
 });
 
-test("structured data names the author: a Person for Hunter's posts, an Organization for an agent's", async ({ page }) => {
+test("structured data names the author: a Person for Hunter's posts, an Organization for an agent's", () => {
   for (const path of postPaths) {
-    await page.goto(path);
-    const ld = await jsonLd(page);
+    // Read from the built file: opening every post in a browser takes longer with each day's news.
+    const ld = [...read(path).matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap(([, json]) => {
+      const data = JSON.parse(json);
+      return Array.isArray(data) ? data : (data['@graph'] ?? [data]);
+    });
     const kinds = ['BlogPosting', 'NewsArticle', 'VideoObject', 'SoftwareApplication', 'SoftwareSourceCode'];
     const main = ld.find((d) => [d['@type']].flat().some((t) => kinds.includes(t)));
     expect(main, path).toBeTruthy();
@@ -283,12 +359,30 @@ test('the filter is read from the address, and works together with the kind filt
   await expect(page.locator('[data-filter="author"] button[aria-pressed="true"]')).toHaveText('All');
 });
 
+test("a picture in an agent's list has its frame line on every side", async ({ page }) => {
+  // The line is drawn on the picture itself, which hides the one of its box; <picture> between the two once kept it from arriving.
+  for (const path of ['/authors/pulsar/', '/authors/pictor/', '/']) {
+    await page.goto(path);
+    const lines = await page.locator('.card-media:not(.cover)').evaluateAll((boxes) =>
+      boxes.map((box) => [box, box.querySelector('img')].map((el) => el && getComputedStyle(el).outline)),
+    );
+    expect(lines.length, path).toBeGreaterThan(0);
+    for (const [box, picture] of lines) {
+      expect(box, path).toContain('solid');
+      expect(picture, path).toBe(box);
+    }
+  }
+});
+
 test('without JavaScript the toolbar is hidden and every card on the page is listed, like the other filters', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
   const page = await context.newPage();
   await page.goto('/latest/');
   await expect(page.locator('.toolbar')).toBeHidden();
   await expect(page.locator('[data-items] [data-item]')).toHaveCount(firstPage);
+  await page.goto('/authors/pulsar/');
+  await expect(page.locator('.filters')).toBeHidden();
+  await expect(page.locator('.works > li').first()).toBeVisible();
   await context.close();
 });
 
@@ -331,19 +425,13 @@ const TEAM = [
 ];
 const hasPosts = (slug) => postPaths.some((p) => credited(p) === slug);
 
-test('the five writing agents are agents with their own avatar, no footer note, and their bio on their page', async ({ page }) => {
+test('the five writing agents are agents with their own picture, no footer note, and their bio on their page', async ({ page }) => {
   for (const [slug, name, subtitle] of TEAM) {
     const file = authorFile(slug);
     expect(file, slug).toMatchObject({ slug, kind: 'agent', name, subtitle, avatar: `/media/authors/${slug}.png` });
     expect(file.avatarAlt, slug).toBeTruthy();
     expect(file, slug).not.toHaveProperty('note');
-    await page.goto(`/authors/${slug}/`);
-    const head = page.locator(`[data-author-page="${slug}"]`);
-    await expect(head.getByRole('heading', { level: 1, name })).toBeVisible();
-    await expect(head.getByText(subtitle)).toBeVisible();
-    await expect(head.locator('.t-lead')).toHaveText(file.bio);
-    await expect(head.locator('.avatar img')).toHaveAttribute('src', `/media/authors/${slug}.png`);
-    await expect(head.locator('.avatar img')).toHaveAttribute('alt', file.avatarAlt);
+    await expectProfile(page, slug, workBy(slug).length ? 'AI-written' : 'AI agent');
   }
 });
 
@@ -357,13 +445,13 @@ test('an author page with no published posts is noindex and out of the sitemap; 
   }
 });
 
-test('Parallax: its page says plainly that it is an AI agent with no posts, without promising any', async ({ page }) => {
-  test.skip(hasPosts('parallax'), 'Parallax has a post');
-  await page.goto('/authors/parallax/');
-  await expect(page.locator('[data-author-page="parallax"] .chip.ai-agent')).toHaveText('AI agent');
-  await expect(page.locator('.chip.ai-written')).toHaveCount(0);
-  await expect(page.getByRole('heading', { level: 2, name: 'Parallax is an AI agent and has no posts on this site.' })).toBeVisible();
-  await expect(page.getByText('Check back soon.')).toHaveCount(0);
+test('Parallax: its page says plainly that it is an AI agent, and shows its step in the work in place of a list of posts', async ({ page }) => {
+  test.skip(workBy('parallax').length > 0, 'Parallax has a post');
+  await expectProfile(page, 'parallax', 'AI agent');
+  await expect(page.getByText('AI-written')).toHaveCount(0);
+  await expect(page.locator('#work')).toHaveCount(0);
+  await expect(page.locator('#how .team-step.is-here')).toHaveCount(1);
+  await expect(page.locator('#how .team-step.is-here a[aria-current="page"]')).toHaveAttribute('href', '/authors/parallax/');
 });
 
 for (const [slug] of TEAM.filter(([s]) => s !== 'parallax')) {

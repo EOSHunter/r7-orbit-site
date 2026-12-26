@@ -24,8 +24,8 @@ const Heading = `h${level}` as 'h2' | 'h3';
 <ul class:list={['app-grid', few && 'few']} data-apps>
   {apps.map((app, i) => (
     <li data-type={app.type}>
-      {/* On the hub the first row (at most three cards) loads at once; the rest wait until they are near the screen. */}
-      <AppCard {app} {level} eager={eager && i < 3} />
+      {/* On the hub the first poster loads at once and first; on a phone it is the only one in the first screen. */}
+      <AppCard {app} {level} eager={eager && i === 0} />
     </li>
   ))}
   {showSoon && (

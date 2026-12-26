@@ -1,6 +1,7 @@
 import { proofFor } from './covers';
 import type { APIRoute } from 'astro';
 import { loadEdition } from './edition';
+import { publicSrcset } from '../src/lib/media-srcset';
 import { toCards } from '../src/lib/post-cards';
 import { plainTitle, longDate } from '../src/lib/text';
 
@@ -14,16 +15,20 @@ export interface Hit {
   portrait: boolean;
 }
 
+// A result's picture is drawn 128px wide: the smallest copy that is sharp there on most screens.
+const copyFor = (srcset = '') =>
+  srcset.split(', ').map(copy => copy.split(' ')).find(([, width]) => parseInt(width) >= 256)?.[0];
+
 // Fetched on first use. Only the visible matches request images, never a hover clip.
 export const GET: APIRoute = async () => {
   const { agents, authors, all, plates } = await loadEdition();
   const cards = await toCards(all);
-  const rows: Hit[] = cards.map((c, i) => {
+  const rows: Hit[] = await Promise.all(cards.map(async (c, i) => {
     const p = all[i];
     const author = c.author ? authors.get(c.author) : undefined;
     const photo = 'cover' in c ? c.cover : undefined;
     const plate = plates.find((m) => m.post?.id === p.id && p.collection === 'blog');
-    const thumb = proofFor(c.href)?.thumb || plate?.wide || photo?.srcset?.split(', ')[0]?.split(' ')[0] || photo?.src;
+    const thumb = proofFor(c.href)?.thumb || plate?.wide || copyFor(photo?.srcset ?? (await publicSrcset(photo?.src))) || photo?.src;
     return {
       title: plainTitle(c.title),
       href: c.href,
@@ -41,7 +46,7 @@ export const GET: APIRoute = async () => {
       thumbnail: thumb || author?.avatar || '/assets/r7-mark-ink.svg',
       portrait: !thumb,
     };
-  });
+  }));
   rows.push(
     ...agents.map((a) => ({
       type: 'agents',

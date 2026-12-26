@@ -1,8 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 
-// A vlog's card shows its cover (the post's picture, with its hover clip); the player on the vlog's page shows its poster
-// (a frame of the video). Decided 2026-11-07, when the vlogs got studio images: before, cards showed the poster first.
+// A vlog's card and the player on its page show the same picture: the art made for it (overprint/covers.ts, Dec 17, 2026), or the
+// post's cover on the card and its poster (a frame of the video) in the player where a vlog has no art.
 const dir = new URL('../src/content/vlogs/', import.meta.url);
 const field = (text, key) => text.match(new RegExp(String.raw`^${key}:\s*(\S+)`, 'm'))?.[1]?.replace(/^["']|["']$/g, '');
 const vlogs = readdirSync(dir)
@@ -12,13 +12,15 @@ const vlogs = readdirSync(dir)
   .map((v) => ({ ...v, cover: field(v.text, 'cover'), poster: field(v.text, 'poster') }))
   .filter((v) => v.cover && v.poster && v.cover !== v.poster);
 
-test('a vlog card shows the cover, and the player on its page shows the poster', async ({ page }) => {
+test('a vlog card and the player on its page show the art made for it, else the cover and the poster', async ({ page }) => {
   test.skip(!vlogs.length, 'no published vlog with both a cover and a different poster');
   for (const v of vlogs) {
     await page.goto('/vlogs/');
     const card = page.locator(`a.card[href="/vlogs/${v.slug}/"]`).first();
-    await expect(card.locator('.card-media img').first(), `${v.slug}: card picture`).toHaveAttribute('src', v.cover);
+    const picture = await card.locator('.card-media img').first().getAttribute('src');
+    const art = /^\/_astro\/art\.[\w-]+\.webp$/.test(picture);
+    if (!art) expect(picture, `${v.slug}: card picture`).toBe(v.cover);
     await page.goto(`/vlogs/${v.slug}/`);
-    await expect(page.locator('.yt-poster').first(), `${v.slug}: player poster`).toHaveAttribute('src', v.poster);
+    await expect(page.locator('.yt-poster').first(), `${v.slug}: player poster`).toHaveAttribute('src', art ? picture : v.poster);
   }
 });

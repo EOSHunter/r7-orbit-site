@@ -5,6 +5,8 @@
 // and blocks above and below the grid. The grid and the filter are code. /games/ redirects here (public/_redirects).
 import AppsSection from '../../components/AppsSection.astro';
 import Icon from '../../components/Icon.astro';
+import PreloadCover from '../../components/PreloadCover.astro';
+import { proofFor } from '../../../overprint/covers';
 import Sections from '../../components/Sections.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { site } from '../../data/site';
@@ -16,7 +18,6 @@ import { APPS_LABEL, APPS_PATH, appsPageLd } from '../../lib/apps';
 import { headTitleFor, jsonLdString } from '../../lib/seo';
 import { appsCopy, loadSitePage } from '../../lib/site-pages-queries';
 import { titleParts } from '../../lib/text';
-import '../../styles/orbit-media.css';
 
 const apps = await getApps();
 const cards = toAppCards(apps);
@@ -34,6 +35,7 @@ const copy = appsCopy(entry);
 ---
 
 <BaseLayout title={headTitleFor(title, seoTitle)} {description} current={APPS_PATH} noindex={apps.length === 0}>
+  <PreloadCover slot="head" cover={cards[0] && (proofFor(cards[0].href)?.cover ?? cards[0].cover)} />
   <script slot="head" type="application/ld+json" set:html={jsonLdString(appsPageLd(site, apps, description))} />
   <div class="container wide">
     <header class="page-head">

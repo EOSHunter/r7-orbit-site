@@ -10,6 +10,8 @@ import PreviewBadge from './PreviewBadge.astro';
 import MediaPlaceholder from './MediaPlaceholder.astro';
 import PostCard from './PostCard.astro';
 import Sections from './Sections.astro';
+import PreloadCover from './PreloadCover.astro';
+import { SIZES } from '../lib/media-srcset';
 import YouTubeFacade from './YouTubeFacade.astro';
 import WaitlistForm from './WaitlistForm.astro';
 import VideoJsonLd from './vlog/VideoJsonLd.astro';
@@ -30,7 +32,6 @@ import { headTitleFor } from '../lib/seo';
 import { waitlist } from '../lib/waitlist-queries';
 import ImageZoom from './ImageZoom.astro';
 import '../styles/markdown.css';
-import '../styles/orbit-media.css';
 
 // content.config.ts builds the vlog schema through a helper that widens the extra fields; this is their real shape.
 interface VlogFields {
@@ -116,6 +117,7 @@ const breadcrumbs = JSON.stringify({
   current="/vlogs/"
   noindex={noindex}
 >
+  {poster && data.youtubeId && <PreloadCover slot="head" cover={{ src: poster }} sizes={SIZES.page} />}
   <VideoJsonLd
     slot="head"
     name={title}

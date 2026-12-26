@@ -11,10 +11,10 @@ import type { LearnCardData } from '../../lib/cards';
 import { getLearn, type SitePost } from '../../lib/content-queries';
 import { hubGroups, LEARN_LABEL, LEARN_PATH, type LearnPost } from '../../lib/learn';
 import { toCard } from '../../lib/post-cards';
-import { headTitleFor } from '../../lib/seo';
+import { breadcrumbLd, collectionPageLd, headTitleFor, jsonLdString } from '../../lib/seo';
 import { loadSitePage } from '../../lib/site-pages-queries';
 import { titleParts } from '../../lib/text';
-import '../../styles/orbit-hubs.css';
+import { site } from '../../data/site';
 
 // The schema's inferred types lose the `learn` fields (content.config.ts builds each schema from a loose shape): they are LearnFields.
 const posts = (await getLearn()) as (SitePost<'learn'> & LearnPost)[];
@@ -27,9 +27,11 @@ const groups = await Promise.all(
     cards: (await Promise.all(some.map((post) => toCard(post)))) as LearnCardData[],
   })),
 );
+const ld = [collectionPageLd(site, { path: LEARN_PATH, name: title, description }), breadcrumbLd(site, [{ name: LEARN_LABEL, path: LEARN_PATH }])];
 ---
 
 <BaseLayout title={headTitleFor(title, seoTitle)} {description} current={LEARN_PATH} noindex={posts.length === 0}>
+  <script slot="head" type="application/ld+json" set:html={jsonLdString(ld)} />
   <div class="container wide">
     <header class="page-head">
       <p class="eyebrow brass">

@@ -221,7 +221,7 @@
 /* The play button: small mono capitals between two brass hairlines, in the place and the look of the game's own prompt
    (.runner-prompt in runner.css), so the poster hands over to the game without a jump. It is a real button, over the whole
    stage's click area, with a visible focus ring. */
-.runner-play {
+.runner-stage .runner-play {
   position: absolute;
   left: 50%;
   bottom: clamp(var(--s-3), 5%, var(--s-7));

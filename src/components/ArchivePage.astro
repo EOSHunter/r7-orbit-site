@@ -6,6 +6,8 @@
 // name in code (src/lib/listing.ts), shared with the navigation.
 import ArchiveList from './ArchiveList.astro';
 import Icon from './Icon.astro';
+import PreloadCover from './PreloadCover.astro';
+import { proofFor } from '../../overprint/covers';
 import Sections from './Sections.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import type { CollectionName } from '../lib/content';
@@ -64,7 +66,11 @@ const list = {
   empty: entry.text('emptyHeading'),
   emptyText: entry.text('emptyText'),
   what: info ? info.noun : 'posts',
+  cardsUrl: pages > 1 ? `/cards/${collection ?? 'latest'}/` : undefined,
 };
+// The first card's picture (Story.astro), when the list is the first thing under the heading.
+const top = introSections.length === 0 ? cards[first] : undefined;
+const topCover = top && (proofFor(top.href)?.cover ?? ('cover' in top ? top.cover : undefined));
 const ld = [
   collectionPageLd(site, { path: pageUrl(base, page), name: label, description }),
   breadcrumbLd(site, [{ name: label, path: base }, ...(page > 1 ? [{ name: `Page ${page}` }] : [])]),
@@ -77,6 +83,7 @@ const ld = [
   current={collection ? base : undefined}
   noindex={posts.length === 0}
 >
+  <PreloadCover slot="head" cover={topCover} />
   <script slot="head" type="application/ld+json" set:html={jsonLdString(ld)} />
   {page > 1 && <link slot="head" rel="prev" href={pageUrl(base, page - 1)} />}
   {page < pages && <link slot="head" rel="next" href={pageUrl(base, page + 1)} />}

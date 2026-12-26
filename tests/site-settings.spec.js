@@ -48,7 +48,7 @@ test.describe('the current section is found by address', () => {
   const cases = [
     ['/', '/#latest'],
     ['/blog/', '/blog/'],
-    ['/blog/test/', '/blog/'],
+    ['/blog/715-am/', '/blog/'],
     ['/vlogs/', '/vlogs/'],
     ['/projects/vesper-drift/', '/projects/'],
     ['/apps/', '/apps/'],
@@ -62,7 +62,7 @@ test.describe('the current section is found by address', () => {
     test(`${path}: ${current ?? 'no nav item'} is current`, async ({ page }) => {
       const response = await page.goto(path);
       test.skip(response.status() === 404, `${path} is not published any more`);
-      const marked = page.locator('#site-nav a[aria-current="page"]');
+      const marked = page.locator('#primary a[aria-current="page"]');
       if (current === null) await expect(marked).toHaveCount(0);
       else {
         await expect(marked).toHaveCount(1);
@@ -79,8 +79,8 @@ test.describe('a nav label renamed in /admin', () => {
     test(`keeps the current section, the links and the search chips (${width}px)`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/styleguide/nav/');
-      const nav = page.locator('#site-nav');
-      if (width < 1000) await page.getByRole('button', { name: 'Open menu' }).click();
+      const nav = page.locator('#primary');
+      if (width < 861) await page.getByRole('button', { name: 'Menu', exact: true }).click();
       await expect(nav.getByRole('link', { name: 'Renamed blog' })).toHaveAttribute('aria-current', 'page');
       await expect(nav.locator('a[aria-current="page"]')).toHaveCount(1);
       // Same addresses, same order, new labels.
@@ -89,7 +89,7 @@ test.describe('a nav label renamed in /admin', () => {
         .evaluateAll((as) => as.map((a) => [a.textContent.trim(), a.getAttribute('href')]));
       expect(links).toEqual(NAV_FIXTURE.map((i) => [`Renamed ${i.label.toLowerCase()}`, i.href]));
       // The footer link that comes from the nav, and the search page's archive chips, follow the new labels.
-      await expect(page.locator('.site-footer').getByRole('link', { name: 'Renamed apps' })).toHaveAttribute(
+      await expect(page.getByRole('navigation', { name: 'Footer' }).getByRole('link', { name: 'Renamed apps' })).toHaveAttribute(
         'href',
         '/apps/',
       );
@@ -106,7 +106,7 @@ test.describe('a nav label renamed in /admin', () => {
       // And the renamed link still goes to the archive.
       await nav.getByRole('link', { name: 'Renamed blog' }).click();
       await expect(page).toHaveURL(/\/blog\/$/);
-      await expect(page.locator('#site-nav a[aria-current="page"]')).toHaveAttribute('href', '/blog/');
+      await expect(page.locator('#primary a[aria-current="page"]')).toHaveAttribute('href', '/blog/');
     });
   }
 

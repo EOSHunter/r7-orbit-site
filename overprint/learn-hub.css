@@ -1,0 +1,56 @@
+/* The Learning Hub index (src/components/LearnHub.astro). Loaded only there, so the other pages do not download it. */
+@layer kit {
+  .learn-jump {
+    padding-bottom: var(--s-6);
+  }
+  .learn-jump ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .learn-jump .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+  }
+  .learn-jump-count {
+    font-family: var(--font-mono);
+    color: var(--text-3);
+  }
+}
+
+.sheets .lesson-list .story-info > p {
+  max-width: 80ch;
+}
+.sheets .learn-jump {
+  padding-block: var(--op-space-24) var(--op-space-32);
+}
+.sheets .learn-jump .chip {
+  background: var(--lesson-paper);
+  min-height: var(--target);
+  border: var(--rule);
+  font-size: var(--op-size-ui);
+}
+.sheets .learn-jump .chip:is(:hover, :focus-visible) {
+  color: var(--op-key);
+  background: var(--op-ticket);
+  box-shadow: var(--ink-shadow);
+}
+.sheets .learn-jump-count {
+  color: var(--op-marine);
+  font: 600 var(--op-size-caption) var(--op-mono);
+}
+.sheets .learn-jump + * {
+  margin: 0;
+}
+.sheets .section:has(.lesson-list) .section-head {
+  padding-bottom: var(--op-space-16);
+  margin: 0;
+  border-bottom: var(--rule);
+}
+.sheets .section:has(.lesson-list) .section-head .t-lead {
+  margin-top: var(--op-space-12);
+}
+.sheets .section:has(.lesson-list) .lesson-list .imprint-story:first-child {
+  border: 0;
+}

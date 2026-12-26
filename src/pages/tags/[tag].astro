@@ -13,6 +13,7 @@ import { toCards } from '../../lib/post-cards';
 
 import { usesOrbitLayout } from '../../lib/orbit-layout';
 import '../../styles/orbit-archive.css';
+import '../../../overprint/tags.css';
 
 export async function getStaticPaths() {
   const posts = await getAllPosts();

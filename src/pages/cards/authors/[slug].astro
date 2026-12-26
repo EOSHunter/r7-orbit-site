@@ -1,0 +1,19 @@
+---
+// Every row of an agent's work, as a piece of HTML with no page around it, for the filters of a profile with more than one page
+// (overprint/Archive.astro). See ../[list].astro.
+import { loadEdition } from '../../../../overprint/edition';
+import { workOf } from '../../../../overprint/work';
+import WorkRows from '../../../../overprint/WorkRows.astro';
+import { pageCount } from '../../../lib/listing';
+
+export const partial = true;
+
+export async function getStaticPaths() {
+  const { agents, plates } = await loadEdition();
+  return agents
+    .filter((agent) => pageCount(workOf(agent).posts.length) > 1)
+    .map((agent) => ({ params: { slug: agent.slug }, props: { agent, plates } }));
+}
+---
+
+<WorkRows {...Astro.props} />

@@ -35,8 +35,8 @@
   min-height: var(--op-space-32);
 }
 .dl input[type='checkbox'] {
-  width: var(--op-size-deck);
-  height: var(--op-size-deck);
+  width: var(--op-space-24);
+  height: var(--op-space-24);
   margin: 0;
   accent-color: var(--op-cobalt);
 }

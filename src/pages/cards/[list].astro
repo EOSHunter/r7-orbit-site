@@ -1,0 +1,22 @@
+---
+// Every card of an archive, newest first, as a piece of HTML with no page around it: /cards/news/, /cards/latest/ and so on. An
+// archive page (ArchiveList) holds only its own twelve cards and fetches these when a filter is first used, so a page does not get
+// heavier with each post. Kept out of search by public/_headers and out of the sitemap like every dynamic route.
+import PostCard from '../../components/PostCard.astro';
+import { getAllPosts, getPosts } from '../../lib/content-queries';
+import { KINDS } from '../../lib/listing';
+import { toCards } from '../../lib/post-cards';
+
+export const partial = true;
+
+export async function getStaticPaths() {
+  const kinds = await Promise.all(
+    KINDS.map(async ({ collection }) => ({ params: { list: collection }, props: { posts: await getPosts(collection) } })),
+  );
+  return [{ params: { list: 'latest' }, props: { posts: await getAllPosts() } }, ...kinds];
+}
+
+const cards = await toCards(Astro.props.posts, { filterable: true });
+---
+
+{cards.map((post) => <PostCard post={{ ...post, filterable: true }} />)}

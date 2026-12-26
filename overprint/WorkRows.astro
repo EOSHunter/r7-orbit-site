@@ -1,0 +1,55 @@
+---
+// The rows of an agent's work: one page of twelve on the profile (Archive.astro), or all of them for its filters to fetch
+// (src/pages/cards/authors/), so a profile does not get heavier with each post.
+import type { Agent, Edition } from './edition';
+import { toCards } from '../src/lib/post-cards';
+import { isoDate, shortDate, plainTitle } from '../src/lib/text';
+import { paginate } from '../src/lib/listing';
+import { proofFor } from './covers';
+import { labels, workOf } from './work';
+import CardMedia from '../src/components/CardMedia.astro';
+import Icon from './PressIcon.astro';
+
+interface Props {
+  agent: Agent;
+  plates: Edition['plates'];
+  /** Leave it out for every row. */
+  page?: number;
+}
+const { agent, plates, page } = Astro.props;
+const work = workOf(agent);
+const { images, gallery } = work;
+const posts = page ? paginate(work.posts, page).items : work.posts;
+const cards = await toCards(posts);
+---
+
+{cards.map((card, i) => {
+  const print =
+    !images && plates.find((p) => p.post && posts[i].collection === p.post.collection && posts[i].id === p.post.id);
+  const cover =
+    proofFor(card.href)?.cover ||
+    (print ? { src: print.wide, alt: print.alt, width: 1573, height: 871 } : 'cover' in card ? card.cover : undefined);
+  return (
+    <li data-kind={card.kind} data-tags={card.tags?.join(' ')}>
+      <a href={card.href} class="work-link" data-motion-card>
+        {cover && (
+          <CardMedia
+            cover={cover}
+            sizes={gallery ? '(min-width: 960px) 29vw, (min-width: 640px) 45vw, 90vw' : '(min-width: 640px) 22vw, 90vw'}
+          />
+        )}
+        <div class="work-copy">
+          <div class="op-label metadata">
+            <span>{images ? 'Image' : labels[card.kind]}</span>
+            <time datetime={isoDate(card.date)}>{shortDate(card.date)}</time>
+            {'duration' in card && card.duration && <span>{card.duration}</span>}
+          </div>
+          <h3>{plainTitle(card.title)}</h3>
+          {!gallery && <p>{card.summary}</p>}
+          {card.kind === 'news' && card.coverCredit && <small>Image by {card.coverCredit}</small>}
+        </div>
+        {!gallery && <Icon name="jump" />}
+      </a>
+    </li>
+  );
+})}

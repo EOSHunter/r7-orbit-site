@@ -130,8 +130,8 @@
 }
 .pb-options input {
   accent-color: var(--op-cobalt);
-  width: var(--op-size-body);
-  height: var(--op-size-body);
+  width: var(--op-space-24);
+  height: var(--op-space-24);
   margin: 0;
 }
 .pb .pb-actions button.is-alt {
@@ -170,7 +170,6 @@
   resize: vertical;
   padding: var(--op-space-12);
   background: var(--op-paper);
-  font: 400 var(--op-size-ui)/1.5 var(--op-sans);
   color: var(--op-key);
 }
 .pb [data-status]:empty {

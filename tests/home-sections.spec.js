@@ -1,11 +1,12 @@
 import { test, expect } from '@playwright/test';
 
-// The home page's new rows (2026-11-13, docs/DECISIONS.md): What I'm building, the R7 Orbit spotlight, the series shelf, the crew
-// (the Team block's steps alone), the site numbers and the newsletter sign-up. What they show comes from the posts and settings,
-// so the test reads the archives for what to expect rather than naming posts.
+// The page blocks made for the home page's rows (2026-11-13, docs/DECISIONS.md): What I'm building, the spotlight, the series shelf,
+// the site numbers and the newsletter sign-up. Overprint's home page (overprint/Home.astro, tests/home-edition.spec.js) draws its own
+// rows, and the blocks stay in the editor for the pages built from blocks, so they are checked on the block gallery.
+const GALLERY = '/styleguide/sections/';
 
 test('What I\'m building: one linked tile per thing, each with a status', async ({ page }) => {
-  await page.goto('/');
+  await page.goto(GALLERY);
   const tiles = page.locator('[data-building] a.building-tile');
   expect(await tiles.count()).toBeGreaterThan(1);
   for (const tile of await tiles.all()) {
@@ -16,7 +17,7 @@ test('What I\'m building: one linked tile per thing, each with a status', async 
 });
 
 test('the spotlight has its words, points, a described picture or a named video, and a button', async ({ page }) => {
-  await page.goto('/');
+  await page.goto(GALLERY);
   const spot = page.locator('section[data-spotlight]');
   await expect(spot).toHaveCount(1);
   await expect(spot.locator('h2')).not.toBeEmpty();
@@ -35,7 +36,7 @@ test('the spotlight has its words, points, a described picture or a named video,
 });
 
 test('the series shelf lists each series\' parts in order, as links to the posts', async ({ page }) => {
-  await page.goto('/');
+  await page.goto(GALLERY);
   const cols = page.locator('[data-series-shelf] .series-col');
   expect(await cols.count()).toBeGreaterThan(0);
   for (const col of await cols.all()) {
@@ -52,7 +53,7 @@ test('the series shelf lists each series\' parts in order, as links to the posts
 test('the site numbers are counted from the site: the apps number is the Apps page\'s', async ({ page }) => {
   await page.goto('/apps/');
   const apps = await page.locator('main .app-grid .app-card').count();
-  await page.goto('/');
+  await page.goto(GALLERY);
   const items = page.locator('section.counts .counts-item');
   expect(await items.count()).toBeGreaterThan(1);
   const first = await items.first().locator('dd').textContent();
@@ -60,19 +61,8 @@ test('the site numbers are counted from the site: the apps number is the Apps pa
   for (const n of await items.locator('dd').allTextContents()) expect(n).toMatch(/^\d[\d,]*$/);
 });
 
-test('the crew row is the steps alone: no cards, every name links to its author page', async ({ page }) => {
-  await page.goto('/');
-  const crew = page.locator('section[data-team-section]');
-  await expect(crew).toHaveCount(1);
-  await expect(crew.locator('.team-card')).toHaveCount(0);
-  const hrefs = await crew.locator('.team-step-who a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-  expect(hrefs.length).toBeGreaterThan(3);
-  for (const href of hrefs) expect(href).toMatch(/^\/authors\/[^/]+\/$/);
-  await expect(crew.locator('a.more-link')).toHaveAttribute('href', '/about/');
-});
-
 test('the newsletter sign-up is a plain form with a labelled email box', async ({ page }) => {
-  await page.goto('/');
+  await page.goto(GALLERY);
   const band = page.locator('section[data-newsletter-band]');
   await expect(band).toHaveCount(1);
   const form = band.locator('form.newsletter-form');

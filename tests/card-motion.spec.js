@@ -18,7 +18,7 @@ test('a hover clip loads nothing with the page, plays on hover and keyboard focu
   const problems = watchPage(page, baseURL);
   const fetched = [];
   page.on('request', (r) => {
-    if (/\/media\/motion\//.test(r.url())) fetched.push(r.url());
+    if (/\.(webm|mp4)$/.test(new URL(r.url()).pathname)) fetched.push(r.url());
   });
   const path = await openListingWithClip(page);
   test.skip(!path, 'no post has a hover clip');

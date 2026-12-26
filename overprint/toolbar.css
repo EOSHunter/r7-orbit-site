@@ -1,0 +1,213 @@
+/* The search, sort and filter toolbar of the lists (src/components/ArchiveList.astro). Loaded only there, so the other pages do not download it. */
+@layer kit {
+  .toolbar-top {
+    flex: 1 1 100%;
+    flex-wrap: nowrap;
+  }
+  .toolbar-kinds {
+    flex-wrap: nowrap;
+  }
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+  .tag-list .chip {
+    min-height: 28px;
+    padding-inline: var(--s-3);
+  }
+  .filter-toggle {
+    flex: none;
+    height: 40px;
+    padding-inline: var(--s-4);
+  }
+  .filter-toggle.on {
+    border-color: var(--line-brass);
+    color: var(--brass-bright);
+  }
+  .filter-badge {
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: var(--r-full);
+    background: var(--brass);
+    color: var(--on-brass);
+    font: var(--fs-2xs)/18px var(--font-mono);
+    text-align: center;
+  }
+  .filter-panel {
+    flex: 1 1 100%;
+    display: grid;
+    gap: var(--s-5);
+    padding: var(--s-4);
+    background: var(--surface-1);
+    border: var(--bw) solid var(--line);
+    border-radius: var(--r-md);
+  }
+  .filter-group {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-2);
+    min-width: 0;
+    max-width: 100%;
+  }
+  .filter-panel-foot {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    padding-top: var(--s-4);
+    border-top: var(--bw) solid var(--line);
+  }
+  @media (max-width: 479px) {
+    .toolbar-kinds {
+      flex: 1 1 100%;
+    }
+    .toolbar-kinds .eyebrow {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+    .toolbar-kinds .seg button {
+      padding-inline: var(--s-3);
+    }
+  }
+  .pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-3);
+    margin-top: var(--s-7);
+  }
+  .pagination ul {
+    list-style: none;
+    display: flex;
+    gap: var(--s-2);
+    margin: 0;
+    padding: 0;
+  }
+  .pagination .chip {
+    min-width: 28px;
+    min-height: 28px;
+    justify-content: center;
+    font-family: var(--font-mono);
+  }
+  .pagination li[aria-hidden='true'] {
+    color: var(--text-3);
+    align-self: center;
+  }
+}
+
+.sheets .toolbar-top,
+.sheets .toolbar-kinds {
+  display: flex;
+  flex: 0 1 auto;
+  gap: var(--op-space-12);
+  align-items: center;
+}
+.sheets .toolbar-top .search {
+  width: min(24vw, 22rem);
+  min-width: 0;
+  flex: auto;
+}
+.sheets .toolbar-kinds .eyebrow {
+  margin: 0;
+}
+.sheets .filter-panel {
+  padding: var(--op-space-16);
+  background: var(--op-stock);
+  border: var(--rule);
+}
+.sheets .filter-panel .eyebrow::before {
+  display: none;
+}
+.sheets .filter-panel .tag-list,
+.sheets .filter-panel-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--op-space-8);
+}
+.sheets .tag-list .chip {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.sheets .pagination {
+  border: 0;
+  border-top: var(--rule);
+  margin-top: var(--op-space-32);
+  padding-top: var(--op-space-24);
+  align-items: center;
+}
+.sheets .pagination :is(a, span) {
+  border-radius: 0;
+  line-height: 1.25;
+}
+.sheets .pagination [aria-current='page'] {
+  background: var(--op-key);
+  color: var(--op-stock);
+}
+.sheets .pagination span.btn {
+  opacity: 0.66;
+}
+.sheets .pagination ul {
+  display: flex;
+  align-items: center;
+}
+.sheets .pagination li > :is(a, span) {
+  min-width: 2.15rem;
+  min-height: 2.15rem;
+  display: grid;
+  place-items: center;
+}
+.sheets .pagination li a:hover {
+  color: var(--op-key);
+  background: var(--op-ticket);
+}
+@media (max-width: 959px) {
+  .sheets .toolbar-top {
+    flex: auto;
+  }
+}
+@media (max-width: 740px) {
+  .sheets .toolbar-top {
+    width: 100%;
+    gap: var(--op-space-8);
+  }
+  .sheets .toolbar-kinds {
+    align-items: start;
+    flex-direction: column;
+  }
+  .sheets .toolbar-top .btn {
+    padding-inline: var(--op-space-12);
+    flex: none;
+  }
+  .sheets .toolbar .tag-list {
+    max-height: 18rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .sheets .pagination {
+    flex-wrap: wrap;
+    gap: var(--op-space-12);
+  }
+  .sheets .pagination ul {
+    order: -1;
+    flex-basis: 100%;
+    justify-content: center;
+  }
+  .sheets .pagination li > :is(a, span) {
+    min-width: 1.9rem;
+  }
+}
+.sheets .filter-group .seg button[aria-pressed='true'] {
+  background: var(--op-key);
+  color: var(--op-paper);
+}
+.sheets .filter-group .seg button[aria-pressed='true']:hover {
+  background: var(--op-ticket);
+  color: var(--op-key);
+}

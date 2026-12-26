@@ -3,11 +3,9 @@ import type { Agent, Edition } from './edition';
 import { number } from './marks';
 import { toCards } from '../src/lib/post-cards';
 import { tagCounts } from '../src/lib/content';
-import { isoDate, shortDate, plainTitle } from '../src/lib/text';
-import { paginate, pageWindow, pageUrl, PAGE_SIZE } from '../src/lib/listing';
-import { proofFor } from './covers';
-import CardMedia from '../src/components/CardMedia.astro';
-import Icon from './PressIcon.astro';
+import { pageCount, pageWindow, pageUrl } from '../src/lib/listing';
+import { labels, workOf } from './work';
+import WorkRows from './WorkRows.astro';
 
 interface Props {
   agent: Agent;
@@ -15,14 +13,10 @@ interface Props {
   plates: Edition['plates'];
 }
 const { agent, page, plates } = Astro.props;
-const images = agent.pictures.length > 0;
-const posts = images ? agent.pictures : agent.posts;
-const cards = await toCards(posts);
+const { images, posts, gallery } = workOf(agent);
 const tags = tagCounts(posts);
-const kinds = Array.from(new Set(cards.map((c) => c.kind)));
-const labels = { blog: 'Blog', news: 'News', repo: 'Repo', project: 'Project', learn: 'Guide', vlog: 'Video' };
-const { start, pages } = paginate(cards, page);
-const gallery = images || agent.slug === 'hubble';
+const kinds = Array.from(new Set((await toCards(posts)).map((card) => card.kind)));
+const pages = pageCount(posts.length);
 const subject = images
   ? 'Images'
   : kinds.length > 1
@@ -37,14 +31,15 @@ const subject = images
     </h2>
     <span class="op-label counter">
       <span role="status" id="match-count">
-        {number(cards.length)}
+        {number(posts.length)}
       </span>
       <i aria-hidden="true" class="op-cross"></i>
     </span>
   </header>
   {images && <p class="archive-note">Each image opens the post it was made for.</p>}
-  {cards.length > 4 && (
-    <form hidden class="filters" role="search" aria-label="Filter this archive">
+  {/* Not `hidden` until the script arrives: showing it then pushed the list down. Without JavaScript people.css hides it. */}
+  {posts.length > 4 && (
+    <form class="filters" role="search" aria-label="Filter this archive">
       <label>
         <span class="op-label">Find a title</span>
         <input class="op-field" name="term" type="search" placeholder="Search titles" />
@@ -87,47 +82,15 @@ const subject = images
   <p hidden class="no-matches">
     No matches. Try another title or reset the filters.
   </p>
-  <ul role="list" class:list={['works', { gallery }]}>
-    {cards.map((card, i) => {
-      const print =
-        !images && plates.find((p) => p.post && posts[i].collection === p.post.collection && posts[i].id === p.post.id);
-      const cover = proofFor(card.href)?.cover || (print
-        ? { src: print.wide, alt: print.alt, width: 1573, height: 871 }
-        : 'cover' in card
-          ? card.cover
-          : undefined);
-      const onPage = i >= start && i < start + PAGE_SIZE;
-      return (
-        <li
-          hidden={!onPage}
-          data-page-item={onPage ? 'yes' : 'no'}
-          data-kind={card.kind}
-          data-tags={card.tags?.join(' ')}
-        >
-          <a href={card.href} class="work-link" data-motion-card>
-            {cover && (
-              <CardMedia
-                cover={cover}
-                sizes={
-                  gallery ? '(min-width: 960px) 29vw, (min-width: 640px) 45vw, 90vw' : '(min-width: 640px) 22vw, 90vw'
-                }
-              />
-            )}
-            <div class="work-copy">
-              <div class="op-label metadata">
-                <span>{images ? 'Image' : labels[card.kind]}</span>
-                <time datetime={isoDate(card.date)}>{shortDate(card.date)}</time>
-                {'duration' in card && card.duration && <span>{card.duration}</span>}
-              </div>
-              <h3>{plainTitle(card.title)}</h3>
-              {!gallery && <p>{card.summary}</p>}
-              {card.kind === 'news' && card.coverCredit && <small>Image by {card.coverCredit}</small>}
-            </div>
-            {!gallery && <Icon name="jump" />}
-          </a>
-        </li>
-      );
-    })}
+  <p hidden class="no-matches" data-partial>
+    The other pages did not load, so only this page was searched.
+  </p>
+  <ul
+    role="list"
+    class:list={['works', { gallery }]}
+    data-cards={pages > 1 ? `/cards/authors/${agent.slug}/` : undefined}
+  >
+    <WorkRows {agent} {plates} {page} />
   </ul>
   {pages > 1 && (
     <nav aria-label="Pages" class="page-list">
@@ -148,40 +111,65 @@ const subject = images
   const list = document.querySelector<HTMLUListElement>('.works');
   const count = document.querySelector<HTMLElement>('#match-count');
   const empty = document.querySelector<HTMLElement>('.no-matches');
+  const partial = document.querySelector<HTMLElement>('[data-partial]');
   const pages = document.querySelector<HTMLElement>('.page-list');
   if (form && list && count && empty) {
-    const rows = Array.from(list.querySelectorAll('li'));
+    const onPage = Array.from(list.querySelectorAll('li'));
+    const all = count.textContent ?? '';
+    let rows = onPage;
     const title = (row: HTMLElement) => row.querySelector('h3')?.textContent?.toLowerCase() ?? '';
-    const update = () => {
-      const values = new FormData(form);
-      const term = String(values.get('term') || '')
-        .trim()
-        .toLowerCase();
-      const kind = values.get('kind');
-      const tag = String(values.get('topic') || '');
-      const order = values.get('sort');
+    const href = (row: HTMLElement) => row.querySelector('a')?.getAttribute('href') ?? '';
+
+    // The page holds its own twelve (WorkRows.astro). The others are fetched when the reader reaches for the form, once; a failed
+    // fetch is tried again at the next change.
+    const url = list.dataset.cards;
+    let fetched: Promise<boolean> | undefined;
+    const load = () =>
+      (fetched ??= !url
+        ? Promise.resolve(true)
+        : fetch(url)
+            .then(async (res) => {
+              if (!res.ok) throw new Error(`${url}: ${res.status}`);
+              const here = new Map(onPage.map((row) => [href(row), row]));
+              const page = new DOMParser().parseFromString(await res.text(), 'text/html');
+              rows = Array.from(page.querySelectorAll('li'), (row) => here.get(href(row)) ?? document.adoptNode(row));
+              return true;
+            })
+            .catch(() => {
+              fetched = undefined;
+              return false;
+            }));
+
+    const update = async () => {
+      const read = () => {
+        const values = new FormData(form);
+        return ['term', 'kind', 'topic', 'sort'].map((name) => String(values.get(name) || '').trim());
+      };
+      const complete = read().some(Boolean) ? await load() : true;
+      const [term, kind, tag, order] = read(); // as they are now: the reader may have typed on
       const active = !!(term || kind || tag || order);
       const sorted = rows.slice();
       if (order === 'old') sorted.reverse();
       if (order === 'title') sorted.sort((a, b) => title(a).localeCompare(title(b)));
-      let total = 0;
-      for (const row of sorted) {
-        const match =
-          (!kind || row.dataset.kind === kind) &&
-          (!tag || row.dataset.tags?.split(' ').includes(tag)) &&
-          title(row).includes(term);
-        if (match) total++;
-        row.hidden = active ? !match : row.dataset.pageItem !== 'yes';
-      }
-      list.replaceChildren(...sorted);
-      count.textContent = String(total).padStart(2, '0');
-      empty.hidden = total > 0;
-      if (pages) pages.hidden = active;
+      const shown = active
+        ? sorted.filter(
+            (row) =>
+              (!kind || row.dataset.kind === kind) &&
+              (!tag || row.dataset.tags?.split(' ').includes(tag)) &&
+              title(row).includes(term.toLowerCase()),
+          )
+        : onPage;
+      if (shown.length !== list.children.length || shown.some((row, i) => row !== list.children[i]))
+        list.replaceChildren(...shown);
+      count.textContent = active ? String(shown.length).padStart(2, '0') : all;
+      empty.hidden = shown.length > 0;
+      if (partial) partial.hidden = !active || complete;
+      if (pages) pages.hidden = active && complete;
     };
-    form.hidden = false;
     form.addEventListener('submit', (e) => e.preventDefault());
-    form.addEventListener('input', update);
-    form.addEventListener('reset', () => requestAnimationFrame(update));
-    window.addEventListener('pageshow', update);
+    for (const reach of ['pointerenter', 'focusin']) form.addEventListener(reach, () => void load(), { once: true });
+    form.addEventListener('input', () => void update());
+    form.addEventListener('reset', () => requestAnimationFrame(() => void update()));
+    window.addEventListener('pageshow', () => void update());
   }
 </script>

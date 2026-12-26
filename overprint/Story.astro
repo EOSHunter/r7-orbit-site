@@ -18,8 +18,10 @@ import Avatar from './Avatar.astro';
 
 interface Props {
   post: CardData;
+  /** The first card of a listing: its picture is in the first screen, so it is not left to load lazily. */
+  priority?: boolean;
 }
-const { post: p } = Astro.props;
+const { post: p, priority = false } = Astro.props;
 const author = p.author && (await getAuthorMap()).get(p.author);
 const label =
   p.kind === 'learn'
@@ -35,7 +37,7 @@ const time = p.kind === 'learn' && p.time ? p.time : 'readTime' in p && p.readTi
 
 <a {...attrs} data-type={p.kind}>
   {cover ? (
-    <CardMedia {cover}>
+    <CardMedia {cover} {priority}>
       {p.kind === 'vlog' && (
         <span class="watch-label">
           <Icon name="play" />

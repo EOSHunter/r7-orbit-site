@@ -5,7 +5,7 @@ import { filterPublished, sortByDateDesc, postUrl } from '../src/lib/content';
 import { postsByAuthor, imagesByAgent } from '../src/lib/authors';
 import { loadSitePage } from '../src/lib/site-pages-queries';
 
-import { proofFor } from './covers';
+import { proofFor, squareSrcset } from './covers';
 import { mark, order } from './marks';
 
 export async function loadEdition() {
@@ -41,22 +41,26 @@ export async function loadEdition() {
     authors.set(slug, agent);
     return agent;
   });
-  const plates = [
+  const plates = (await Promise.all([
     { slug: 'hive-coding', section: 'Design' },
     { slug: 'poolrooms-return-3', section: 'Cinema' },
     { slug: 'r7-home-desktop', section: 'R7 Home' },
-  ].flatMap(plate => {
+  ].map(async plate => {
     const proof = proofFor('/blog/' + plate.slug + '/');
     if (!proof) return [];
     return [{
       ...plate,
       alt: proof.alt,
       wide: proof.image.src,
+      wideSet: proof.cover.srcset,
+      wideAvif: proof.cover.avif,
       square: proof.square,
+      squareSet: await squareSrcset(proof.squareImage, 'webp'),
+      squareAvif: await squareSrcset(proof.squareImage, 'avif'),
       motion: proof.cover.motion,
       post: articles.find(p => p.collection === 'blog' && p.id === plate.slug),
     }];
-  });
+  }))).flat();
 
   return { home, about, authors, articles, lessons, all, agents, roster, plates };
 }

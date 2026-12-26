@@ -1,10 +1,20 @@
+# Every check: types, lint, the unit and browser tests, and Lighthouse. Long; build.yml is the short check a merge needs.
 name: CI
 
+# On main as well as on pull requests: changes that reach main without a pull request (a redesign pushed straight to it, say) would
+# otherwise break these checks unseen, and every later pull request would fail for something it did not do. That is how this check
+# came to fail on every run from October to December 2026 (docs/DECISIONS.md, "The CI check").
 on:
   pull_request:
+  push:
+    branches: [main]
 
 permissions:
   contents: read
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -18,17 +28,36 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run lint
-      - run: npm run build
-      - run: npx playwright install --with-deps chromium
+      # The resized pictures of earlier builds, saved by picture-cache.yml: see build.yml.
+      - id: prefix
+        run: echo "value=pictures-v1-$RUNNER_OS-astro$(node -p "require('./node_modules/astro/package.json').version")-sharp$(node -p "require('./node_modules/sharp/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            node_modules/.astro/assets
+            node_modules/.cache/media
+          key: ${{ steps.prefix.outputs.value }}-newest
+          restore-keys: ${{ steps.prefix.outputs.value }}-
+      - id: build
+        run: npm run build
+      - id: browsers
+        run: npx playwright install --with-deps chromium
       - run: npm test
-      - run: npm run test:lighthouse
+      # The steps from here run even when a test failed, so one run shows everything there is to fix. (Lighthouse failed for weeks
+      # behind failing tests without anyone seeing it.)
+      - if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
+        run: npm run test:lighthouse
       # The waitlist forms are off in Site settings, so the steps above test the site without them. Build again with them forced
       # on (Cloudflare's test key; never for production: docs/DEPLOY_CLOUDFLARE.md section 10) and test the forms themselves.
-      - run: npm run build
+      - id: waitlist
+        if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
+        run: npm run build
         env:
           WAITLIST_PREVIEW: '1'
-      - run: npx playwright test tests/waitlist.spec.js
-      - run: npm run test:lighthouse
+      - if: ${{ !cancelled() && steps.waitlist.outcome == 'success' }}
+        run: npx playwright test tests/waitlist.spec.js
+      - if: ${{ !cancelled() && steps.waitlist.outcome == 'success' }}
+        run: npm run test:lighthouse
         env:
           LIGHTHOUSE_ROUTES: /,/waitlist/remove/,/styleguide/posts/blog/,/styleguide/posts/vlogs/
       - uses: actions/upload-artifact@v4

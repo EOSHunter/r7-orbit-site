@@ -5,6 +5,7 @@ import { postUrl, readTime, seriesFor } from '../src/lib/content';
 import CardMedia from '../src/components/CardMedia.astro';
 import { proofFor } from './covers';
 import { isoDate, shortDate, longDate, plainTitle, titleParts } from '../src/lib/text';
+import { publicSrcset } from '../src/lib/media-srcset';
 import { toCard } from '../src/lib/post-cards';
 import { loadEdition } from './edition';
 import { number } from './marks';
@@ -14,6 +15,7 @@ import Signature from './Signature.astro';
 import Workflow from './Workflow.astro';
 import Computer from './Computer.astro';
 import Icon from './PressIcon.astro';
+import './home.css';
 
 const edition = await loadEdition();
 const { home, articles, lessons, authors, plates } = edition;
@@ -30,6 +32,7 @@ const callArt = call && proofFor(postUrl(call));
 const featured = news.find(p => 'cover' in p.data && p.data.cover && 'coverCredit' in p.data && p.data.coverCredit);
 const leadCard = featured && await toCard(featured);
 const photo = leadCard?.kind === 'news' ? leadCard.cover : undefined;
+const photoSet = photo && (photo.srcset ?? (await publicSrcset(photo.src)));
 const credit = leadCard?.kind === 'news' ? leadCard.coverCredit : undefined;
 const source = [...authors.values()].find(a => a.name === credit)?.path ??
   (featured?.data as { sourceUrl?: string } | undefined)?.sourceUrl;
@@ -41,6 +44,9 @@ const lead = home
   .join(' ');
 
 const intro = titleParts(title);
+// The square crop is for one column (home.css); above that, the width of a card in the row of three.
+const PHONE = '(max-width: 640px)';
+const ENTRY = '(min-width: 1536px) 453px, (min-width: 741px) 29vw, 89vw';
 ---
 
 <Frame {edition} title={title} description={home.data.description} home>
@@ -115,14 +121,17 @@ const intro = titleParts(title);
     </header>
     <div class="story-grid">
       {stories.map(
-        ({ wide, square, alt, post, section, motion }, i) =>
+        ({ wide, wideSet, wideAvif, square, squareSet, squareAvif, alt, post, section, motion }, i) =>
           post && (
             <article class="entry">
               <figure data-motion-card>
                 <div class="cover card-media">
                   <picture>
-                    <source media="(max-width: 640px)" srcset={square} width="1080" height="1080" />
-                    <img src={wide} alt={alt} width="1600" height="900" />
+                    <source media={PHONE} type="image/avif" srcset={squareAvif} sizes="89vw" data-full={square} width="1080" height="1080" />
+                    <source media={PHONE} srcset={squareSet} sizes="89vw" data-full={square} width="1080" height="1080" />
+                    <source type="image/avif" srcset={wideAvif} sizes={ENTRY} />
+                    <img src={wide} srcset={wideSet} sizes={ENTRY}
+                      data-full={wide} alt={alt} width="1600" height="900" loading="lazy" />
                   </picture>
                   {motion && <video class="card-motion" muted playsinline preload="none" disablepictureinpicture aria-hidden="true"
                     tabindex="-1" width="800" height="450" data-mp4={motion.mp4} data-webm={motion.webm} />}
@@ -169,7 +178,7 @@ const intro = titleParts(title);
           {leadCard && photo && credit && (
             <figure class="editorial-lead">
               <a href={leadCard.href} aria-label={plainTitle(leadCard.title)}>
-                <img src={photo.src} srcset={photo.srcset} sizes="(max-width: 740px) 92vw, 45vw"
+                <img src={photo.src} srcset={photoSet} sizes="(max-width: 740px) 92vw, 45vw"
                   width={photo.width} height={photo.height} loading="lazy" alt={photo.alt} />
               </a>
               <figcaption>

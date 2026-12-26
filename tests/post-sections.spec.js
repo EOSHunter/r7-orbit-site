@@ -28,7 +28,7 @@ const FIXTURES = {
   vlogs: {
     word: 'cometlark',
     jsonLd: 'VideoObject',
-    chrome: ['nav.breadcrumb', 'header.post-head', '.yt .player', 'section[aria-labelledby="notes-h"]', 'details.disclosure', 'aside.sticky .facts'],
+    chrome: ['nav.breadcrumb', 'header.post-head', '.yt .player', 'section[aria-labelledby="notes-h"]', 'details.disclosure'],
   },
   projects: {
     word: 'pulsarfinch',
@@ -169,8 +169,9 @@ test('the fixtures are not part of the site: no archive or sitemap lists them', 
 });
 
 // Pagefind indexes the built pages (pagefind.yml: the five kinds' post pages, the text inside <main>). The fixtures are not in the site's
-// index, so they are indexed here the same way, with the same settings, into a separate index that the real search page then uses.
-test.describe('search', () => {
+// index, so they are indexed here the same way, with the same settings, into a separate index that a page of the site then asks. The
+// site's own search box (overprint/find.ts) matches titles, summaries, topics and names; it does not read this index.
+test.describe('the full-text index', () => {
   // The index's files by path (pagefind.js, pagefind-entry.json, …), as Pagefind hands them over. In memory, not written to a
   // folder and read back: writeFiles can resolve before its files are on disk, and under the full suite's load the page then got
   // an empty pagefind-entry.json now and then, and found nothing.
@@ -202,16 +203,13 @@ test.describe('search', () => {
         const type = file.endsWith('.js') ? 'text/javascript' : file.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream';
         return route.fulfill({ body, contentType: type });
       });
-      // The search script must be listening before the word is typed (the full suite runs many pages at once).
-      await page.goto('/search/', { waitUntil: 'networkidle' });
-      const input = page.locator('[data-search-page] [data-search-input]');
-      const results = page.locator('[data-search-page] [data-search-results] a');
-      await expect(async () => {
-        await input.fill('');
-        await input.fill(FIXTURES[kind].word);
-        await expect(results).toHaveCount(1, { timeout: 3000 });
-      }).toPass({ timeout: 20_000 });
-      await expect(results.first()).toHaveAttribute('href', `/${kind}/sections-fixture/`);
+      await page.goto('/search/');
+      const urls = await page.evaluate(async (word) => {
+        const pagefind = await import('/pagefind/pagefind.js');
+        const { results } = await pagefind.search(word);
+        return Promise.all(results.map(async (result) => (await result.data()).url));
+      }, FIXTURES[kind].word);
+      expect(urls).toEqual([`/${kind}/sections-fixture/`]);
     });
   }
 });

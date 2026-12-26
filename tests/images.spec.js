@@ -37,13 +37,14 @@ test('a picture from public/media is a plain image that loads; a decorative one 
   await expect(plain.nth(1)).toHaveAttribute('alt', '');
 });
 
-// A project's cover comes from public/media (copies found by name); a blog post's card is its featured image, which Astro
-// makes copies of (2026-11-06: a blog post has no cover). Either way a phone gets a small copy.
+// Cards show the art made for them (overprint/covers.ts: AVIF copies, and WebP for a browser without it), or a cover from public/media
+// (copies found by name, as news items have). Either way a phone gets a small copy.
 for (const [path, copy, chosenName] of [
-  ['/projects/', /\/media\/\S+\.480w\.webp 480w/, /\.\d+w\.webp$/],
-  ['/blog/', /\/_astro\/\S+\.webp 480w/, /\.webp$/],
+  ['/projects/', /\/_astro\/\S+\.webp 320w/, /\.avif$/],
+  ['/blog/', /\/_astro\/\S+\.webp 320w/, /\.avif$/],
+  ['/news/', /\/media\/\S+\.480w\.webp 480w/, /\.\d+w\.webp$/],
 ]) {
-  test(`a card picture on ${path} reaches a phone as a small WebP copy, not the original (LCP budget)`, async ({ page }) => {
+  test(`a card picture on ${path} reaches a phone as a small copy, not the original (LCP budget)`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 });
     const sizes = new Map();
     page.on('response', async (res) => {
@@ -56,9 +57,23 @@ for (const [path, copy, chosenName] of [
     await expect.poll(() => img.evaluate((el) => el.complete && el.naturalWidth)).toBeGreaterThan(0);
     const chosen = new URL(await img.evaluate((el) => el.currentSrc)).pathname;
     expect(chosen).toMatch(chosenName);
+    const original = new URL((await img.getAttribute('srcset')).split(', ').at(-1).split(' ')[0], page.url()).pathname;
+    expect(chosen, 'not the largest copy').not.toBe(original);
     await expect.poll(() => sizes.get(chosen), chosen).toBeLessThan(60 * 1024);
   });
 }
+
+// A result's picture is 128px wide; news items sent the whole cover (up to 135 kB each) until 2026-12-25.
+test('the pictures in search results are small copies', async ({ request }) => {
+  const rows = await (await request.get('/overprint/find.json')).json();
+  expect(rows.length).toBeGreaterThan(0);
+  const pictures = [...new Set(rows.map((row) => row.thumbnail))].filter((src) => /\.(webp|avif|jpe?g|png)$/.test(src));
+  for (const src of pictures) {
+    const file = await request.get(src);
+    expect(file.ok(), src).toBe(true);
+    expect((await file.body()).length, src).toBeLessThan(60 * 1024);
+  }
+});
 
 test('an author photo drawn as an avatar is the 160px WebP copy, not the 800px original (LCP budget)', async ({
   page,
@@ -70,6 +85,12 @@ test('an author photo drawn as an avatar is the 160px WebP copy, not the 800px o
     await expect.poll(() => img.evaluate((el) => el.complete && el.naturalWidth)).toBeGreaterThan(0);
     expect(new URL(await img.evaluate((el) => el.currentSrc)).pathname).toMatch(/\.160w\.webp$/);
   }
+  // The small photo beside a name in a list of who does what.
+  await page.goto('/about/');
+  const small = page.locator('.portrait-mark.photo img').first();
+  await small.scrollIntoViewIfNeeded();
+  await expect.poll(() => small.evaluate((el) => el.complete && el.naturalWidth)).toBeGreaterThan(0);
+  expect(new URL(await small.evaluate((el) => el.currentSrc)).pathname).toMatch(/\.160w\.webp$/);
 });
 
 test('a picture in the reading column reaches a phone at the column width (92vw), not a copy a size too big', async ({
@@ -86,21 +107,8 @@ test('a picture in the reading column reaches a phone at the column width (92vw)
   await context.close();
 });
 
-test('only a portrait that opens the page is fetched first; one further down loads lazily', async ({ page }) => {
-  await page.goto('/about/');
-  const rows = page.locator('.sections > .sec-row');
-  for (const [index, row] of (await rows.all()).entries()) {
-    for (const img of await row.locator('.portrait img').all()) {
-      if (index === 0) {
-        await expect(img).toHaveAttribute('fetchpriority', 'high');
-        await expect(img).not.toHaveAttribute('loading', 'lazy');
-      } else {
-        await expect(img).toHaveAttribute('loading', 'lazy');
-        await expect(img).not.toHaveAttribute('fetchpriority', /./);
-      }
-    }
-  }
-  // On the block gallery the portrait comes after several rows.
+test('a Portrait block down the page loads lazily', async ({ page }) => {
+  // On the block gallery the portrait comes after several rows. (No page opens with a Portrait block now: About draws its own.)
   await page.goto('/styleguide/sections/');
   await expect(page.locator('.portrait img')).toHaveAttribute('loading', 'lazy');
   await expect(page.locator('.portrait img')).not.toHaveAttribute('fetchpriority', /./);

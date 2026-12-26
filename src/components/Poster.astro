@@ -1,0 +1,18 @@
+---
+// A picture across the page: a video's or a game's poster, a project's cover. It is passed on as an address alone, so its copies are
+// looked up here (overprint/covers.ts). The other attributes go on the <img>. <picture> draws no box of its own (site.css).
+import type { HTMLAttributes } from 'astro/types';
+import { posterCopies } from '../../overprint/covers';
+import { SIZES } from '../lib/media-srcset';
+
+interface Props extends Omit<HTMLAttributes<'img'>, 'src' | 'srcset' | 'sizes'> {
+  src: string;
+}
+const { src, ...rest } = Astro.props;
+const { srcset, avif } = await posterCopies(src);
+---
+
+<picture class="poster">
+  {avif && <source type="image/avif" srcset={avif} sizes={SIZES.page} />}
+  <img {src} srcset={srcset} sizes={srcset && SIZES.page} {...rest} />
+</picture>

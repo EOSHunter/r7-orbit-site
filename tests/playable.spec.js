@@ -183,17 +183,23 @@ test('project link previews use the selected cover or dedicated image and its ow
   const dir = new URL('../src/content/projects/', import.meta.url);
   for (const file of readdirSync(dir).filter((name) => name.endsWith('.md'))) {
     const { frontmatter: data } = parseFrontmatter(readFileSync(new URL(file, dir), 'utf8'));
-    const expected = data.shareImage ?? (data.shareCover && data.cover);
-    const alt = data.shareImage ? data.shareImageAlt : data.coverAlt;
-    if (!expected || data.draft) continue;
+    if (data.draft || !(data.shareImage || (data.shareCover && data.cover))) continue;
     const path = `/projects/${file.slice(0, -3)}/`;
     if (!existsSync(new URL(`../dist${path}index.html`, import.meta.url))) continue; // scheduled for later
+    // The cover is the art made for the project (overprint/covers.ts), else the entry's: the picture its card shows.
+    await page.goto('/projects/');
+    const card = page.locator(`a.card[href="${path}"] .card-media img`);
+    const cover = { src: await card.getAttribute('src'), alt: await card.getAttribute('alt') };
+    const expected = data.shareImage ?? cover.src;
+    const alt = data.shareImage ? data.shareImageAlt : cover.alt;
     await page.goto(path);
     const image = await page.locator('meta[property="og:image"]').getAttribute('content');
     expect(new URL(image).pathname, file).toBe(expected);
     if (alt) await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute('content', alt);
     if (data.shareImage && data.playMode === 'embed' && data.cover) {
-      await expect(page.locator('img[data-play-facade]')).toHaveAttribute('src', data.cover);
+      // The poster over the game stays the project's own art, the picture its card shows, not the share image.
+      expect(cover.src, file).not.toBe(data.shareImage);
+      await expect(page.locator('img[data-play-facade]'), file).toHaveAttribute('src', cover.src);
     }
   }
 });

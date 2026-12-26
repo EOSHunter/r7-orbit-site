@@ -1,7 +1,7 @@
 ---
 // The toolbar, card grid, empty state and pagination of an archive. With JavaScript off it is the current page of cards and real
-// pagination links. With it on, the toolbar appears; the first filter loads the cards of the other pages from the two <template>s
-// (nothing is fetched), and tag / search / sort / kind / author state is kept in the URL query.
+// pagination links. With it on, the toolbar appears; the first filter brings in the cards of the other pages (`cardsUrl`, or else two
+// <template>s in the page), and tag / search / sort / kind / author state is kept in the URL query.
 import Icon from './Icon.astro';
 import Pagination from './Pagination.astro';
 import PostCard from './PostCard.astro';
@@ -10,6 +10,7 @@ import { KIND_LABEL } from '../lib/cards';
 import { countLabel, pageUrl } from '../lib/listing';
 import { usesOrbitLayout } from '../lib/orbit-layout';
 import '../styles/orbit-archive.css';
+import '../../overprint/toolbar.css';
 
 interface Props {
   /** Every card in this listing, newest first. */
@@ -35,6 +36,9 @@ interface Props {
   emptyText?: string;
   /** Label for the search field and the results heading, e.g. "posts". */
   what: string;
+  /** Where every card of this listing is (src/pages/cards/). Without it the other pages' cards are in this page, unseen: for a
+   *  listing that stays short. */
+  cardsUrl?: string;
 }
 
 const {
@@ -52,6 +56,7 @@ const {
   empty,
   emptyText = 'Check back soon.',
   what,
+  cardsUrl,
 } = Astro.props;
 const shown = cards.slice(start, start + size);
 const before = cards.slice(0, start);
@@ -77,6 +82,7 @@ const panel = full || authors.length > 1;
     data-noun={noun}
     data-noun-one={nounOne}
     data-base={pageUrl(base, 1)}
+    data-cards={cardsUrl}
   >
     <div class="toolbar" role="group" aria-label={`Filter and sort ${what}`}>
       {(full || panel) && (
@@ -168,14 +174,18 @@ const panel = full || authors.length > 1;
 
     <h2 class="visually-hidden">{what[0]?.toUpperCase()}{what.slice(1)}</h2>
     <div class={usesOrbitLayout(Astro.url.pathname) ? 'orbit-list' : 'grid-cards'} data-items>
-      {shown.map((post) => <PostCard post={{ ...post, filterable: true }} />)}
+      {shown.map((post, i) => <PostCard post={{ ...post, filterable: true }} priority={i === 0} />)}
     </div>
-    <template data-before>
-      {before.map((post) => <PostCard post={{ ...post, filterable: true }} />)}
-    </template>
-    <template data-after>
-      {after.map((post) => <PostCard post={{ ...post, filterable: true }} />)}
-    </template>
+    {!cardsUrl && (
+      <>
+        <template data-before>
+          {before.map((post) => <PostCard post={{ ...post, filterable: true }} />)}
+        </template>
+        <template data-after>
+          {after.map((post) => <PostCard post={{ ...post, filterable: true }} />)}
+        </template>
+      </>
+    )}
 
     <div class="empty" data-empty hidden>
       <h2>Nothing matches that.</h2>
@@ -223,6 +233,8 @@ const panel = full || authors.length > 1;
     const onThisPage = new Set<HTMLElement>();
     let items: HTMLElement[] = [];
     let expanded = false;
+    let loading = false;
+    let failed = false;
     let orderedBy: Sort = 'newest';
     const state = { q: '', tags: [] as string[], sort: 'newest' as Sort, kind: 'all', author: 'all' };
 
@@ -253,6 +265,37 @@ const panel = full || authors.length > 1;
       index();
     }
 
+    // On an archive they are fetched instead: when the reader reaches for the toolbar, or at the latest when a filter is used.
+    const cardsUrl = root.dataset.cards;
+    async function load(): Promise<void> {
+      if (!cardsUrl || expanded || loading) return;
+      loading = true;
+      grid!.setAttribute('aria-busy', 'true');
+      try {
+        const res = await fetch(cardsUrl);
+        if (!res.ok) throw new Error(`${cardsUrl}: ${res.status}`);
+        const all = [...new DOMParser().parseFromString(await res.text(), 'text/html').querySelectorAll<HTMLElement>('[data-item]')];
+        const here = new Set(items.map((el) => el.getAttribute('href')));
+        const start = Math.max(0, all.findIndex((el) => here.has(el.getAttribute('href'))));
+        // The page's own cards are not moved (that takes the focus from a card and stops its clip), except back to the newest first
+        // when a failed load left them sorted.
+        if (orderedBy !== 'newest') {
+          items.sort((a, b) => (meta.get(a)?.index ?? 0) - (meta.get(b)?.index ?? 0)).forEach((el) => grid!.append(el));
+          orderedBy = 'newest';
+        }
+        grid!.prepend(...all.slice(0, start));
+        grid!.append(...all.slice(start).filter((el) => !here.has(el.getAttribute('href'))));
+        expanded = true;
+        index();
+      } catch {
+        failed = true; // offline, say: filter the cards of this page, say so, and try again at the next change
+      }
+      loading = false;
+      grid!.removeAttribute('aria-busy');
+      render();
+      failed = false;
+    }
+
     function press(buttons: HTMLButtonElement[], isOn: (b: HTMLButtonElement) => boolean): void {
       for (const b of buttons) {
         const on = isOn(b);
@@ -280,8 +323,24 @@ const panel = full || authors.length > 1;
       const words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
       const filtered = words.length > 0 || state.tags.length > 0 || state.sort !== 'newest' || state.kind !== 'all' || state.author !== 'all';
       if (grid!.classList.contains('orbit-list')) grid!.toggleAttribute('data-filtered', filtered);
-      if (filtered) expand();
+      const waiting = filtered && !!cardsUrl && !expanded && !failed;
+      if (waiting) void load(); // and render again when it is done
+      else {
+        if (filtered && !cardsUrl) expand();
+        apply(filtered, words);
+      }
+      renderPicked();
+      for (const el of hideWhenFiltered) el.hidden = filtered && !failed;
 
+      press(sortBtns, (b) => (b.dataset.value ?? 'newest') === state.sort);
+      press(kindBtns, (b) => (b.dataset.value ?? 'all') === state.kind);
+      press(authorBtns, (b) => (b.dataset.value ?? 'all') === state.author);
+      press(tagBtns, (b) => state.tags.includes((b.dataset.tag ?? '').toLowerCase()));
+      writeUrl();
+    }
+
+    /** Sort the cards, show the ones that match, and count them. */
+    function apply(filtered: boolean, words: string[]): void {
       if (orderedBy !== state.sort) {
         const dir = state.sort === 'oldest' ? -1 : 1;
         [...items]
@@ -305,21 +364,13 @@ const panel = full || authors.length > 1;
       }
 
       if (count) {
-        count.textContent =
-          filtered && shown !== total
-            ? `${shown} of ${total} ${noun}`
-            : `${total} ${total === 1 ? nounOne : noun}`;
+        if (filtered && failed) count.textContent = `${shown} of the ${items.length} ${noun} on this page (the rest did not load)`;
+        else
+          count.textContent =
+            filtered && shown !== total ? `${shown} of ${total} ${noun}` : `${total} ${total === 1 ? nounOne : noun}`;
       }
       if (empty) empty.hidden = shown !== 0;
       if (done) done.textContent = `Show ${shown} ${shown === 1 ? nounOne : noun}`;
-      renderPicked();
-      for (const el of hideWhenFiltered) el.hidden = filtered;
-
-      press(sortBtns, (b) => (b.dataset.value ?? 'newest') === state.sort);
-      press(kindBtns, (b) => (b.dataset.value ?? 'all') === state.kind);
-      press(authorBtns, (b) => (b.dataset.value ?? 'all') === state.author);
-      press(tagBtns, (b) => state.tags.includes((b.dataset.tag ?? '').toLowerCase()));
-      writeUrl();
     }
 
     // What is picked inside the Filters panel (sort, author, tags), as chips that remove it: seen without opening the panel.
@@ -379,6 +430,9 @@ const panel = full || authors.length > 1;
       render();
       (active.querySelector<HTMLElement>('button') ?? toggle)?.focus();
     });
+
+    const toolbar = root.querySelector('.toolbar');
+    for (const reach of ['pointerenter', 'focusin']) toolbar?.addEventListener(reach, () => void load(), { once: true });
 
     search?.addEventListener('input', () => {
       state.q = search.value;

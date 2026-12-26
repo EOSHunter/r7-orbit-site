@@ -166,12 +166,22 @@ const stars = Array.from({ length: 34 }, () => ({
         stage.addEventListener('keydown', (e) => {
           if (e.key === 'Escape' && stage.querySelector('[data-runner-state="playing"]')) handle?.pause();
         });
-        // Bring the whole stage into view below the sticky header, so the run is not played half off the screen (after the
-        // fonts, whose swap can move the page above it).
+        // Bring the whole stage into view, so the run is not played half off the screen (after the fonts, whose swap can move the
+        // page above it).
         // Smooth, like the browser's own scroll to the focused button, which may still be running: a second smooth scroll
         // takes over its target, where an instant one would be overtaken by it. Instant with reduced motion.
         await document.fonts?.ready;
-        stage.scrollIntoView({ block: 'nearest', behavior: reduce ? 'instant' : 'smooth' });
+        const show = () => stage.scrollIntoView({ block: 'nearest', behavior: reduce ? 'instant' : 'smooth' });
+        show();
+        // When the browser's scroll was just passing a place where the whole stage shows, there was nothing to do above and it
+        // went on past: look once more when the page has come to rest.
+        let y = -1;
+        const atRest = () => {
+          if (window.scrollY === y) return show();
+          y = window.scrollY;
+          requestAnimationFrame(atRest);
+        };
+        requestAnimationFrame(atRest);
         if (startsRun(key)) handle.start();
       } catch {
         // Offline or the file would not load: the poster and its button stay, and another press tries again.

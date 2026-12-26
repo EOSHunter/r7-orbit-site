@@ -34,14 +34,14 @@ const name = page ? 'site-index' : 'mast-index';
       View all <Icon name="jump" />
     </a>
   </div>
-  <ul role="list" class="result-list"></ul>
+  <ul role="list" class="result-list" aria-busy={page ? 'true' : undefined}></ul>
   <button type="button" class="more-results" hidden>
     Show more <Icon name="down" />
   </button>
   <template>
     <li>
       <a class="result">
-        <img width="128" height="72" alt="" />
+        <img width="128" height="72" alt="" loading="lazy" />
         <span class="result-copy">
           <span class="result-meta op-label">
             <b></b>

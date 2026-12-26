@@ -8,6 +8,8 @@ import AuthorByline from './AuthorByline.astro';
 import AppGrid from './AppGrid.astro';
 import Gallery from './Gallery.astro';
 import Icon from './Icon.astro';
+import Poster from './Poster.astro';
+import PreloadCover from './PreloadCover.astro';
 import PreviewBadge from './PreviewBadge.astro';
 import MediaPlaceholder from './MediaPlaceholder.astro';
 import PlayableBadge from './PlayableBadge.astro';
@@ -28,7 +30,7 @@ import { toAppCards } from '../lib/app-cards';
 import { APP_TYPES } from '../lib/app-types';
 import { APPS_PATH, typeOf } from '../lib/apps';
 import { isPlayable, playsOnSite } from '../lib/play';
-import { SIZES, publicSrcset } from '../lib/media-srcset';
+import { SIZES } from '../lib/media-srcset';
 import { hasSections } from '../lib/sections-to-content';
 import { usesOrbitLayout } from '../lib/orbit-layout';
 import { headTitleFor } from '../lib/seo';
@@ -36,7 +38,6 @@ import { waitlist } from '../lib/waitlist-queries';
 import { isoDate, longDate, plainTitle, titleParts } from '../lib/text';
 import ImageZoom from './ImageZoom.astro';
 import '../styles/markdown.css';
-import '../styles/orbit-media.css';
 
 interface Props {
   post: SitePost<'projects'>;
@@ -81,7 +82,6 @@ const license = gh?.status === 'ok' ? gh.stats.license : null;
 const cover = localImage(data.cover);
 const shareImage = localImage(data.shareImage);
 if (data.shareImage && !shareImage) throw new Error(`Project ${post.id} has a missing share image: ${data.shareImage}`);
-const coverSrcset = await publicSrcset(cover);
 const shots = data.gallery.map((shot) => ({ src: localImage(shot.src), alt: shot.alt, caption: shot.caption }));
 const timeline = [...data.timeline].sort((a, b) => b.date.getTime() - a.date.getTime());
 
@@ -123,6 +123,7 @@ const path = `/projects/${post.id}/`;
   modified={data.updated}
   tags={data.tags}
 >
+  {cover && <PreloadCover slot="head" cover={{ src: cover }} sizes={SIZES.page} />}
   <ProjectJsonLd
     slot="head"
     kind="project"
@@ -215,15 +216,7 @@ const path = `/projects/${post.id}/`;
     {!embedded && (
       <div class="media framed">
         {cover ? (
-          <img
-            src={cover}
-            srcset={coverSrcset}
-            sizes={coverSrcset && SIZES.page}
-            alt={data.coverAlt ?? ''}
-            width="1280"
-            height="720"
-            decoding="async"
-          />
+          <Poster src={cover} alt={data.coverAlt ?? ''} width="1280" height="720" decoding="async" />
         ) : (
           <MediaPlaceholder />
         )}
