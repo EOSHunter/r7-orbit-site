@@ -6,7 +6,8 @@ export async function getStaticPaths() {
   const projects = await getPosts('projects');
   const all = await getAllPosts();
   const apps = await getApps();
-  return projects.map((post) => ({ params: { slug: post.id }, props: { post, all, apps } }));
+  // R7 Trash Day has a page of its own: r7-trash-day/[...page].astro.
+  return projects.filter((post) => post.id !== 'r7-trash-day').map((post) => ({ params: { slug: post.id }, props: { post, all, apps } }));
 }
 
 const { post, all, apps } = Astro.props;
