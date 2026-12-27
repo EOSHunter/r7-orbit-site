@@ -1,0 +1,88 @@
+---
+// The Tools page: the small Windows apps, each a link to its own page. The list is src/lib/tools.ts.
+import { TOOLS } from '../../src/lib/tools';
+import { getPosts } from '../../src/lib/content-queries';
+import { site } from '../../src/data/site';
+import { breadcrumbLd, collectionPageLd, itemListLd, jsonLdString } from '../../src/lib/seo';
+import Frame from '../Frame.astro';
+import { loadEdition } from '../edition';
+import Mate from './Mate.astro';
+import '../trash/trash.css';
+import './tools.css';
+
+const edition = await loadEdition();
+const published = new Set((await getPosts('projects')).map((post) => post.id));
+const tools = TOOLS.filter((tool) => published.has(tool.slug));
+const description =
+  'Small free Windows apps that clean up after your games, videos and code. No account and no admin password.';
+const ld = [
+  collectionPageLd(site, { path: '/tools/', name: 'Tools', description }),
+  itemListLd(site, {
+    name: 'Tools',
+    items: tools.map(({ name, slug }) => ({ name: `R7 ${name}`, path: `/projects/${slug}/` })),
+  }),
+  breadcrumbLd(site, [{ name: 'Tools', path: '/tools/' }]),
+];
+---
+
+<Frame
+  {edition}
+  title="Free tools for your Windows PC"
+  {description}
+  current="/tools/"
+  image="/media/tools/share.jpg"
+  imageAlt="Small tools for your PC. The smiling trash can, light switch, spool of thread and clapperboard from the four apps."
+>
+  <script slot="head" type="application/ld+json" set:html={jsonLdString(ld)} />
+  <div class="trash">
+    <section class="op-wrap kit">
+      <h1>
+        Small tools for your <b>PC</b>
+      </h1>
+      <p class="op-deck">Free Windows apps that clean up after your games, videos and code.</p>
+      <ul class="shelf">
+        {tools.map((tool) => (
+          <li>
+            <a href={`/projects/${tool.slug}/`}>
+              <span class:list={['poster', tool.mate]} aria-hidden="true">
+                <Mate name={tool.mate} id={tool.mate} />
+              </span>
+              <h2>{tool.name}</h2>
+              <p>{tool.line}</p>
+              <span class="more">Take a look</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+    <section class="band promises" aria-labelledby="before-title">
+      <div class="op-wrap">
+        <h2 class="titlebar" id="before-title">
+          Before you download
+        </h2>
+        <ul>
+          <li>
+            <h3>There's no account</h3>
+            <p>They're free, and there's nothing to sign up for. What they find stays on your PC.</p>
+          </li>
+          <li>
+            <h3>They install just for you</h3>
+            <p>You won't need an admin password. Remove one in Windows Settings like any other app.</p>
+          </li>
+          <li>
+            <h3>Windows may warn you</h3>
+            <p>It does that with apps few people have downloaded. Each app's page shows what to click.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </div>
+  <script>
+    // Each character makes its move when somebody points at it.
+    import { mate } from './mates';
+    for (const svg of document.querySelectorAll<SVGSVGElement>('.shelf [data-mate]')) {
+      const actor = mate(svg);
+      svg.closest('a')!.addEventListener('pointerenter', () => actor.play());
+    }
+  </script>
+</Frame>

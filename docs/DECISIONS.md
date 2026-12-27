@@ -379,6 +379,14 @@ Only reviewed results from new runs go in `src/data/benchmarks/`. One result per
 
 [Publishing from Relay](BENCHMARKS.md) uses a local review and a checked branch. The reader stays static. Each playable build opens on its own origin. The launch catalog matches the seven Revision D briefs in Relay.
 
+## Tools, the page for apps people download (2026-12-26)
+
+Hunter asked for one page where people can find his small Windows apps, with a page and a download for each. `/tools/` is in the menu between Projects and News and is drawn by `overprint/tools/Toolbox.astro`. The apps are listed in `src/lib/tools.ts`: R7 Trash Day, R7 Still Running, R7 Loose Ends and R7 Showtime. Each is still a normal `projects` entry at `/projects/<slug>/`, so it also shows in Projects, search and the sitemap, and a draft entry drops off the Tools page. The Apps page stays for things that run in the browser.
+
+Trash Day keeps its own page. The other three share `overprint/tools/AppPage.astro`, and each adds its words and a working copy with made-up data (`running.ts`, `loose.ts`, `show.ts`). The copies read nothing from the visitor's computer. The characters are drawn by the apps' own code, copied into `overprint/tools/art/`. Showtime's window picture (`showtime.webp`) is the app's own page, with a made-up script typed in.
+
+The installers are in `public/downloads/`. To publish a new version, copy the app's `dist` file over the one there with the same name: the address stays the same and the page reads its size at build time. None of them is signed, by choice, so `Warning.astro` explains the Windows warning on every page. Showtime's page says what hasn't been tested, so change it when that changes. `node overprint/tools/make-art.mjs [name]` redraws the covers, hover clips and share images.
+
 ## R7 Trash Day, an app people download (2026-12-26)
 
 Hunter chose a page of its own design for R7 Trash Day, under Projects. It is a normal `projects` entry (`src/content/projects/r7-trash-day.md`), so the archive, search, menu and sitemap work as usual, and `src/pages/projects/r7-trash-day/[...page].astro` draws it with `overprint/trash/TrashDay.astro` instead of the project template. The page has a working copy of the app with made-up files (`src/lib/trash-pc.ts`); it reads nothing from the visitor's computer. The Apps page stays for things that run in the browser, so this is not on it.

@@ -1,13 +1,16 @@
 ---
 import ProjectPage from '../../../overprint/ProofProject.astro';
 import { getAllPosts, getApps, getPosts } from '../../lib/content-queries';
+import { isTool } from '../../lib/tools';
 
 export async function getStaticPaths() {
   const projects = await getPosts('projects');
   const all = await getAllPosts();
   const apps = await getApps();
-  // R7 Trash Day has a page of its own: r7-trash-day/[...page].astro.
-  return projects.filter((post) => post.id !== 'r7-trash-day').map((post) => ({ params: { slug: post.id }, props: { post, all, apps } }));
+  // The apps on the Tools page have pages of their own, such as r7-trash-day/[...page].astro.
+  return projects
+    .filter((post) => !isTool(post.id))
+    .map((post) => ({ params: { slug: post.id }, props: { post, all, apps } }));
 }
 
 const { post, all, apps } = Astro.props;

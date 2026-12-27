@@ -12,6 +12,7 @@ import Frame from '../Frame.astro';
 import Icon from '../PressIcon.astro';
 import { loadEdition } from '../edition';
 import type { ProjectData } from '../projectMedia';
+import Warning from '../tools/Warning.astro';
 import R7 from './R7.astro';
 import bin from './bin.svg?url';
 import { DISK, FREE, GOAL, LEAST, MOST, call, gb, odd, plan, safe, stops, sum, type Find } from '../../src/lib/trash-pc';
@@ -48,7 +49,7 @@ const looksFor = [
   {edition}
   title={data.seoTitle ?? data.title}
   description={data.summary}
-  current="/projects/"
+  current="/tools/"
   image={data.shareImage}
   imageAlt={data.shareImageAlt}
   published={data.date}
@@ -69,7 +70,7 @@ const looksFor = [
   <div class="trash">
     <section class="op-wrap hero">
       <div>
-        <p class="op-label kicker"><span class="op-disc"></span><a href="/projects/">Projects</a> / Free Windows app</p>
+        <p class="op-label kicker"><span class="op-disc"></span><a href="/tools/">Tools</a> / Free Windows app</p>
         <h1>R7 Trash <b>Day</b></h1>
         <p class="op-deck">
           Tell it how much space you need. It finds the leftovers from the games, videos and code you make, and says what
@@ -245,40 +246,7 @@ const looksFor = [
       </div>
     </section>
 
-    <section class="band" id="warn" aria-labelledby="warn-title">
-      <div class="op-wrap warn">
-        <div>
-          <h2 class="titlebar" id="warn-title">Windows may warn you</h2>
-          <p class="lead">
-            Windows is careful with apps that few people have downloaded. App makers can pay for a certificate that puts a
-            checked name on their app. This is a free project without one, so Windows calls the publisher unknown.
-          </p>
-          <ol>
-            <li>Make sure you got the installer from this page.</li>
-            <li>If your browser stops the download, choose to keep it.</li>
-            <li>In the blue box, click <b>More info</b>, then <b>Run anyway</b>.</li>
-          </ol>
-          <p class="note">
-            Some Windows 11 PCs have Smart App Control turned on, and it can block the app completely. Leave it on. A cleanup
-            app isn't worth turning off your protection.
-          </p>
-        </div>
-        <figure>
-          <div
-            class="blue"
-            role="img"
-            aria-label="Drawing of the Windows warning. It says Windows protected your PC, with a More info link and a Run anyway button."
-          >
-            <strong>Windows protected your PC</strong>
-            <span>This app isn't one Windows recognizes.</span>
-            <span class="mi"><u>More info</u><i>1</i></span>
-            <span>Publisher: Unknown publisher</span>
-            <span class="go"><em>Run anyway<i>2</i></em><em>Don't run</em></span>
-          </div>
-          <figcaption class="op-caption">A drawing of the box. Yours may look a little different.</figcaption>
-        </figure>
-      </div>
-    </section>
+    <Warning note="A cleanup app isn't worth turning off your protection." />
 
     <section class="band" aria-labelledby="last-title">
       <div class="op-wrap last">
@@ -288,6 +256,7 @@ const looksFor = [
           <p>
             It installs just for you, with no admin password. Don't like it? Remove it in Windows Settings like any other app.
           </p>
+          <p class="also"><a href="/tools/">See all the tools</a></p>
           <div class="wrote"><AuthorByline {author} /></div>
         </div>
         <a class="op-btn" href={installer} download data-download>Download for Windows <Icon name="down" /></a>

@@ -631,6 +631,7 @@
     font-size: 1.125rem;
   }
   .op-caption a,
+  .also a,
   .note a {
     color: var(--op-link);
   }
@@ -836,7 +837,8 @@
   .last .plate {
     font-size: clamp(2.1rem, 3.65vw, 3.75rem);
   }
-  .op-caption a {
+  .op-caption a,
+  .also a {
     text-decoration: underline;
     text-underline-offset: 0.18em;
   }
