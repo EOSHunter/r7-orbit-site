@@ -35,3 +35,9 @@
 # The subscribe page was removed with the newsletter (docs/DECISIONS.md). Both forms, so neither depends on how Pages treats the trailing slash.
 /subscribe  /                   301
 /subscribe/ /                   301
+
+# R7 Showtime came off the site (docs/DECISIONS.md). Pages can keep answering with its saved copy of a removed file for a week, and a
+# redirect runs first, so the old page and installer stop at once.
+/projects/r7-showtime               /tools/   302
+/projects/r7-showtime/              /tools/   302
+/downloads/R7-Showtime-Setup.exe    /tools/   302
