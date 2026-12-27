@@ -1,5 +1,7 @@
 ---
-import '../../../overprint/brand/system.css';
+// A copy of its own (?inline): importing the file here too would split the stylesheet every public page shares into parts small enough
+// to be printed in each page (tests/budgets.spec.js).
+import brand from '../../../overprint/brand/system.css?inline';
 import relay from '../../../overprint/relay/relay.svg?raw';
 const mark = 'data:image/svg+xml;base64,' + Buffer.from(relay).toString('base64');
 ---
@@ -13,6 +15,7 @@ const mark = 'data:image/svg+xml;base64,' + Buffer.from(relay).toString('base64'
     <meta name="referrer" content="no-referrer" />
     <title>Relay signups · R7 Orbit admin</title>
     <link rel="icon" href={mark} />
+    <style is:inline set:html={brand}></style>
   </head>
   <body class="op">
     <header>

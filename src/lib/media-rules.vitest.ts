@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   MAX_SHIPPED_BYTES,
   MAX_SOURCE_BYTES,
+  avifVariantsIn,
   bodyImagesMissingAlt,
   checkShippedFile,
   checkSourceFile,
@@ -120,6 +121,14 @@ describe('smaller copies (srcset)', () => {
     expect(isVariant('/media/a.640w.webp')).toBe(true);
     expect(isVariant('/media/a.webp')).toBe(false);
     expect(isVariant('/media/a-640w.webp')).toBe(false);
+  });
+
+  it('finds the AVIF copies a page names, which are the only ones made', () => {
+    expect(variantPath('/media/x/cover.webp', 720, 'avif')).toBe('/media/x/cover.720w.avif');
+    expect(isVariant('/media/x/cover.720w.avif')).toBe(true);
+    const page = '<source srcset="/media/x/cover.160w.avif 160w, /media/x/cover.720w.avif 720w"><img src="/media/y.avif" srcset="/media/y.480w.webp 480w">';
+    expect(avifVariantsIn(page)).toEqual(['/media/x/cover.160w.avif', '/media/x/cover.720w.avif']);
+    expect(avifVariantsIn('<p>None</p>')).toEqual([]);
   });
 });
 

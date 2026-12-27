@@ -8,7 +8,8 @@
 //                                  photo is recompressed, the camera's GPS and other metadata is removed, a sideways phone photo is
 //                                  turned upright. Then it stops if any picture the site would serve is still over 2 MB.
 //                                  First it writes smaller WebP copies of every picture from public/ (x.png -> x.720w.webp) for
-//                                  the srcset of covers, posters and portraits (src/lib/media-srcset.ts).
+//                                  the srcset of covers, posters and portraits (src/lib/media-srcset.ts), and AVIF copies of the
+//                                  few a page names (the first card of a list).
 //
 // `dist` works on several pictures at once, and keeps every picture it makes in node_modules/.cache/media, named by the content it was
 // made from, so the next build copies it instead of making it again (GitHub's builds share that folder: .github/workflows/build.yml).
@@ -28,6 +29,7 @@ import {
   REJECTED_EXTENSIONS,
   TEXT_EXTENSIONS,
   VARIANT_SOURCE_EXTENSIONS,
+  avifVariantsIn,
   checkShippedFile,
   checkSourceFile,
   extensionOf,
@@ -194,8 +196,11 @@ export async function fitUnderLimit(file) {
   return undefined;
 }
 
-/** Writes the smaller WebP copies of one picture from public/ next to it (the widths and names are in media-rules.mjs). */
-async function variants(file) {
+/**
+ * Writes the smaller WebP copies of one picture from public/ next to it (the widths and names are in media-rules.mjs), and the AVIF copies
+ * among `named`, the files the pages ask for. (`effort: 2` makes one in 0.1 s instead of 0.9, about 4% larger.)
+ */
+async function variants(file, named) {
   if (!VARIANT_SOURCE_EXTENSIONS.includes(extensionOf(file)) || isVariant(file)) return 0;
   const original = await readFile(file);
   // The width the pages read from public/ (src/lib/media-srcset.ts), before any resize, so both pick the same widths.
@@ -204,6 +209,8 @@ async function variants(file) {
   for (const w of widths) {
     const data = await encode(original, { resize: { width: w }, format: 'webp', options: { quality: 78 } });
     await writeFile(variantPath(file, w), data);
+    const avif = variantPath(file, w, 'avif');
+    if (named.has(avif)) await writeFile(avif, await encode(original, { resize: { width: w }, format: 'avif', options: { quality: 60, effort: 2 } }));
   }
   return widths.length;
 }
@@ -214,12 +221,14 @@ async function dist() {
   sharp.concurrency(1); // one thread a picture, since several are worked on at once
   // Everything outside _astro/ (Astro's own output) and pagefind/ came from public/.
   const fromPublic = (await walk(dir)).filter((f) => !/^(_astro|pagefind)[\\/]/.test(relative(dir, f)) && isPicture(f));
+  const texts = await Promise.all((await walk(dir)).filter((f) => TEXT_EXTENSIONS.includes(extensionOf(f))).map((f) => readFile(f, 'utf8')));
+  const named = new Set(texts.flatMap(avifVariantsIn).map((path) => join(dir, path)));
   let copies = 0;
   await inParallel(fromPublic, async (file) => {
-    const made = await variants(file);
+    const made = await variants(file, named);
     copies += made;
   });
-  console.log(`[media] ${copies} smaller WebP copies written for srcset`);
+  console.log(`[media] ${copies} smaller WebP copies written for srcset, and ${named.size} AVIF copies the pages name`);
   const media = (await walk(join(dir, 'media'))).filter(isPicture);
   await inParallel(media.filter((file) => !isVariant(file)), async (file) => {
     const result = await shrink(file);
@@ -229,7 +238,6 @@ async function dist() {
   });
   // Pictures Astro copied that no page names (a picture the editor replaced, still in src/assets/): removed, not size-checked.
   const built = (await walk(join(dir, '_astro'))).filter((f) => IMAGE_EXTENSIONS.includes(extensionOf(f)));
-  const texts = await Promise.all((await walk(dir)).filter((f) => TEXT_EXTENSIONS.includes(extensionOf(f))).map((f) => readFile(f, 'utf8')));
   for (const file of unreferencedPictures(built, texts)) {
     await unlink(file);
     console.log(`[media] removed /${posix(relative(dir, file))}: no page uses it`);

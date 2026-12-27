@@ -17,6 +17,7 @@ import { tagCounts } from '../lib/content';
 import type { SitePost } from '../lib/content-queries';
 import type { Kind } from '../lib/cards';
 import { PAGE_SIZE, kindInfo, pageUrl } from '../lib/listing';
+import { publicAvif } from '../lib/media-srcset';
 import { toCards } from '../lib/post-cards';
 import { site } from '../data/site';
 import { breadcrumbLd, collectionPageLd, headTitleFor, jsonLdString } from '../lib/seo';
@@ -68,9 +69,12 @@ const list = {
   what: info ? info.noun : 'posts',
   cardsUrl: pages > 1 ? `/cards/${collection ?? 'latest'}/` : undefined,
 };
-// The first card's picture (Story.astro), when the list is the first thing under the heading.
+// The first card's picture (Story.astro), when the list is the first thing under the heading. The Overprint art has AVIF copies; a cover
+// from public/media gets them here.
 const top = introSections.length === 0 ? cards[first] : undefined;
-const topCover = top && (proofFor(top.href)?.cover ?? ('cover' in top ? top.cover : undefined));
+const art = top && proofFor(top.href)?.cover;
+if (top && !art && 'cover' in top && top.cover) top.cover = { ...top.cover, avif: await publicAvif(top.cover.src) };
+const topCover = art ?? (top && 'cover' in top ? top.cover : undefined);
 const ld = [
   collectionPageLd(site, { path: pageUrl(base, page), name: label, description }),
   breadcrumbLd(site, [{ name: label, path: base }, ...(page > 1 ? [{ name: `Page ${page}` }] : [])]),

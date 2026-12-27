@@ -38,9 +38,10 @@ test('a picture from public/media is a plain image that loads; a decorative one 
 });
 
 // Cards show the art made for them (overprint/covers.ts: AVIF copies, and WebP for a browser without it), or a cover from public/media
-// (copies found by name, as news items and the small Windows apps have). Either way a phone gets a small copy.
+// (copies found by name, as news items and the small Windows apps have; the first card of a list has them as AVIF too). Either way a
+// phone gets a small copy.
 const ART = { copy: /\/_astro\/\S+\.webp 320w/, chosenName: /\.avif$/ };
-const MEDIA = { copy: /\/media\/\S+\.480w\.webp 480w/, chosenName: /\.\d+w\.webp$/ };
+const MEDIA = { copy: /\/media\/\S+\.480w\.webp 480w/, chosenName: /\.\d+w\.avif$/ };
 for (const [path, expected] of [
   ['/projects/'], // the newest project has either
   ['/blog/', ART],

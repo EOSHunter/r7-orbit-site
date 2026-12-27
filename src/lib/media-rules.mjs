@@ -60,11 +60,20 @@ export function variantWidths(width) {
   return own >= MIN_VARIANT_SOURCE_WIDTH ? [...VARIANT_WIDTHS.filter((w) => w < own), own] : [];
 }
 
-/** Where the copy of `path` at `width` is served: `/media/x.png`, 720 -> `/media/x.720w.webp`. */
-export const variantPath = (path, width) => `${String(path).replace(/\.[^./\\]+$/, '')}.${width}w.webp`;
+/**
+ * Where the copy of `path` at `width` is served: `/media/x.png`, 720 -> `/media/x.720w.webp`. Every picture gets WebP copies; an AVIF
+ * copy is made only where a page names it (the first card of a list), because it takes several times as long.
+ * @param {string} path
+ * @param {number} width
+ * @param {'webp' | 'avif'} [format]
+ */
+export const variantPath = (path, width, format = 'webp') => `${String(path).replace(/\.[^./\\]+$/, '')}.${width}w.${format}`;
 
 /** A copy the build made, not an author's picture. */
-export const isVariant = (path) => /\.\d+w\.webp$/.test(String(path));
+export const isVariant = (path) => /\.\d+w\.(webp|avif)$/.test(String(path));
+
+/** The AVIF copies a page's HTML asks for, as addresses (`/media/x.720w.avif`). */
+export const avifVariantsIn = (html) => String(html).match(/\/[^\s"',]+\.\d+w\.avif/g) ?? [];
 
 /** `photo.JPG` -> `jpg`. '' when there is no extension. */
 export const extensionOf = (name) => {
