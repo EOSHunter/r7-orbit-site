@@ -158,11 +158,11 @@ function share({ lines, box, draw, size }) {
 const together = () => {
   const bin = data('../trash/bin.svg', 'image/svg+xml');
   const tile = (bg, circle, inside, i) =>
-    `<div style="position:absolute;top:352px;left:${64 + i * 276}px;width:244px;height:230px;border:4px solid ${key};background:${bg};overflow:hidden"><i style="position:absolute;left:30px;top:26px;width:176px;height:176px;border-radius:50%;background:${circle}"></i>${inside}</div>`;
-  const at = 'style="position:absolute;left:18px;top:14px;width:200px;height:200px"';
+    `<div style="position:absolute;top:352px;left:${64 + i * 368}px;width:336px;height:230px;border:4px solid ${key};background:${bg};overflow:hidden"><i style="position:absolute;left:76px;top:23px;width:176px;height:176px;border-radius:50%;background:${circle}"></i>${inside}</div>`;
+  const at = 'style="position:absolute;left:64px;top:11px;width:200px;height:200px"';
   const drawn = ({ box, draw }, id) => `<svg ${at} viewBox="${box}">${draw(id)}</svg>`;
   return `${base}<h1 style="font-size:122px;top:112px">SMALL TOOLS<br>FOR YOUR <b>PC</b></h1><p class="p" style="bottom:auto;top:58px;left:auto;right:64px;font-size:32px">FREE FOR WINDOWS</p>
-    ${tile(yellow, red, `<img ${at} src="${bin}">`, 0)}${tile(mint, yellow, drawn(apps['r7-still-running'], 'a'), 1)}${tile(cobalt, mint, drawn(apps['r7-loose-ends'], 'b'), 2)}${tile(red, yellow, drawn(apps['r7-showtime'], 'c'), 3)}`;
+    ${tile(yellow, red, `<img ${at} src="${bin}">`, 0)}${tile(mint, yellow, drawn(apps['r7-still-running'], 'a'), 1)}${tile(cobalt, mint, drawn(apps['r7-loose-ends'], 'b'), 2)}`;
 };
 
 const browser = await chromium.launch({ channel: process.env.CHANNEL });

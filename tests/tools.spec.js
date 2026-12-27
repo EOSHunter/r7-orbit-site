@@ -15,11 +15,13 @@ const open = async (page, slug) => {
   return page.locator('[data-demo]');
 };
 
-test('the menu leads to the Tools page, and it links to every app', async ({ page }) => {
+test('the menu leads to the Tools page, and it links to every listed app', async ({ page }) => {
+  const listed = built.filter((tool) => !tool.unlisted);
   await page.goto('/tools/');
   await expect(page.locator('header a[href="/tools/"]').first()).toHaveAttribute('aria-current', 'page');
-  await expect(page.locator('.shelf a')).toHaveCount(built.length);
-  for (const [i, tool] of built.entries()) {
+  await expect(page.locator('.shelf a')).toHaveCount(listed.length);
+  await expect(page.locator('main')).not.toContainText('Showtime');
+  for (const [i, tool] of listed.entries()) {
     const link = page.locator('.shelf a').nth(i);
     await expect(link).toHaveAttribute('href', `/projects/${tool.slug}/`);
     await expect(link).toContainText(tool.name);
