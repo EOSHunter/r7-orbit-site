@@ -11,6 +11,8 @@ export interface Tool {
   file: string;
   /** Its character (overprint/tools/Mate.astro). */
   mate: 'bin' | 'switch' | 'spool' | 'clapper';
+  /** Left off the Tools page. The app keeps its own page. */
+  unlisted?: true;
 }
 
 export const TOOLS: Tool[] = [
@@ -41,6 +43,7 @@ export const TOOLS: Tool[] = [
     line: 'Tidies your desktop before you record your screen.',
     file: 'R7-Showtime-Setup.exe',
     mate: 'clapper',
+    unlisted: true,
   },
 ];
 
