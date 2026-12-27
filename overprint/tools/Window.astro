@@ -1,0 +1,40 @@
+---
+// The frame of an app's window, for the working copies on the pages. The styles are in ../trash/trash.css.
+import type { Tool } from '../../src/lib/tools';
+import Mate from './Mate.astro';
+
+interface Props {
+  tool: Tool;
+}
+const { tool } = Astro.props;
+---
+
+<div class="win" data-demo>
+  <div class="title">
+    <Mate name={tool.mate} id="tiny" />
+    R7 {tool.name}
+    <svg viewBox="0 0 132 34" aria-hidden="true" fill="none" stroke="currentColor">
+      <path d="M16 17h11M61 12h10v10H61zM104 12l10 10M114 12l-10 10"></path>
+    </svg>
+  </div>
+  <div class="head">
+    <p class="plate brand">
+      <img src="/assets/r7-mark-ink.svg" alt="R7" width="31" height="27" />
+      {tool.name}
+    </p>
+    <button type="button" class="navb" data-again>
+      Look again
+    </button>
+  </div>
+  <div class="body">
+    <div class="main">
+      <slot />
+    </div>
+    <div class="side">
+      <div class="pal">
+        <Mate name={tool.mate} id="pal" />
+      </div>
+      <slot name="side" />
+    </div>
+  </div>
+</div>

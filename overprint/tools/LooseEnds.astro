@@ -1,0 +1,72 @@
+---
+import type { SitePost } from '../../src/lib/content-queries';
+import { TOOLS } from '../../src/lib/tools';
+import AppPage from './AppPage.astro';
+import Window from './Window.astro';
+import { columns, forgotten, list, projects } from './loose';
+
+interface Props {
+  post: SitePost<'projects'>;
+}
+const { post } = Astro.props;
+const tool = TOOLS.find((one) => one.slug === post.id)!;
+---
+
+<AppPage
+  {post}
+  deck="Finds the projects with work you never saved to Git or never uploaded, before you forget about them."
+  tryIt="This is the real screen with made-up projects in it. Click a project to see what's unfinished."
+  about="What it finds"
+  points={[
+    ['Not saved', "Files you changed but never saved to Git, the tool that keeps a project's history."],
+    ['Not uploaded', "Work that's saved on this PC and isn't in your online copy."],
+    ['Set aside', 'Changes you put away for later. Git calls these stashes.'],
+    ['Forgotten', "Anything you haven't touched in 2 weeks. You can make that a week or a month."],
+  ]}
+  know="It only looks"
+  facts={[
+    [
+      'Your projects stay as they are',
+      'It shows you a list and you decide what to do. You can copy it as a to-do list.',
+    ],
+    [
+      'It never goes online',
+      'It goes by the last time Git checked each online copy, so run a fetch first if you want the latest.',
+    ],
+    ['You need Git', 'It works with Git 2.31 or newer. The copy that comes with GitHub Desktop is fine too.'],
+  ]}
+  last="Tie it all up"
+>
+  <Window slot="try" {tool}>
+    <p class="plate top">
+      <b>{projects.length}</b> unfinished projects
+    </p>
+    <div class="finding" hidden>
+      <p>Checking your projects.</p>
+      <div class="load">
+        <i></i>
+      </div>
+    </div>
+    <div class="found">
+      <div class="cols" role="group" aria-label="Sort by">
+        {columns.map(([key, label]) => (
+          <button type="button" data-sort={key} aria-pressed={key === 'days' ? 'true' : 'false'}>
+            {label}
+          </button>
+        ))}
+      </div>
+      <div class="list" set:html={list('days')} />
+    </div>
+    <Fragment slot="side">
+      <p class="plate big">{forgotten.length} forgotten</p>
+      <p class="say" aria-live="polite">
+        This work hasn't been touched in 2 weeks or more. The oldest is {forgotten[0].name}.
+      </p>
+      <button type="button" class="op-btn act">
+        Copy as a to-do list
+      </button>
+      <p class="vow">This app only looks. It never changes your projects.</p>
+    </Fragment>
+  </Window>
+</AppPage>
+<script src="./loose-demo.ts"></script>
