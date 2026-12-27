@@ -8,7 +8,6 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import sharp from 'sharp';
-import clapper from './art/clapper.js';
 import spool from './art/spool.js';
 import light from './art/switch.js';
 
@@ -99,41 +98,6 @@ const apps = {
       return print(`<path d="M0 0H1920V1080H0Z" fill="${cobalt}"/>${rays(mint, 0.34)}${floor(yellow)}<g transform="translate(300 0)">${disc(mint)}</g>
         <path d="${line}" fill="none" stroke="${paper}" stroke-width="46" stroke-linecap="round"/><path d="${line}" fill="none" stroke="${key}" stroke-width="30" stroke-linecap="round"/><path d="${line}" fill="none" stroke="${yellow}" stroke-width="13" stroke-linecap="round"/>
         ${riding.join('')}<ellipse cx="1240" cy="985" rx="330" ry="32" fill="${key}"/><g transform="translate(1230 555) scale(1.85)">${spool(1, 'art', false, Math.sin(t * Math.PI * 4) * 0.8)}</g>`);
-    },
-  },
-  'r7-showtime': {
-    lines: ['SHOWTIME'],
-    box: '-240 -262 480 500',
-    draw: (id) => clapper(1, id),
-    size: [0.86, 0.94],
-    /** The clapperboard claps and the clutter jumps out of the picture, then comes back. */
-    frame(t) {
-      const arm = t < 0.2 ? 1 : t < 0.25 ? 1 - ((t - 0.2) / 0.05) ** 2 : t < 0.72 ? 0 : ease((t - 0.72) / 0.07);
-      const hit = Math.max(0, 1 - Math.abs(t - 0.27) / 0.05);
-      const things = [
-        [300, 290, -14, 1.15, folder],
-        [255, 640, 9, 1.1, page(red)],
-        [590, 190, 8, 0.92, page(yellow, code)],
-        [1640, 270, 12, 1.12, page(mint)],
-        [1665, 640, -10, 1.15, folder],
-        [1350, 170, -9, 0.9, page(red, code)],
-        [520, 850, -6, 0.95, folder],
-        [1430, 860, 11, 0.92, page(yellow)],
-      ].map(([x, y, turn, size, what], i) => {
-        const gone = ease((t - 0.25 - i * 0.012) / 0.12) - ease((t - 0.76 - i * 0.02) / 0.1);
-        const wobble = Math.sin((t * 2 + i * 0.21) * Math.PI * 2) * 4;
-        return gone > 0.99
-          ? ''
-          : put(
-              x + (x - 960) * gone * 1.5,
-              y + (y - 540) * gone * 1.7,
-              turn + wobble + gone * 120,
-              size * (1 - gone * 0.3),
-              what,
-            );
-      });
-      return print(`<path d="M0 0H1920V1080H0Z" fill="${red}"/>${rays(paper, 0.32 + hit * 0.4)}${floor(cobalt)}${disc(yellow, 520, 405 + hit * 26)}${things.join('')}
-        <ellipse cx="975" cy="1000" rx="380" ry="34" fill="${key}"/><g transform="translate(960 ${560 + hit * 12}) scale(1.78)">${clapper(arm, 'art')}</g>`);
     },
   },
 };

@@ -125,17 +125,14 @@ const path = `/projects/${post.id}/`;
         <h2 class="titlebar" id="about-title">
           {about}
         </h2>
-        <div class:list={{ does: Astro.slots.has('picture') }}>
-          <slot name="picture" />
-          <ul class="finds">
-            {points.map(([what, text]) => (
-              <li>
-                <b>{what}</b>
-                <span>{text}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ul class="finds">
+          {points.map(([what, text]) => (
+            <li>
+              <b>{what}</b>
+              <span>{text}</span>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
 
