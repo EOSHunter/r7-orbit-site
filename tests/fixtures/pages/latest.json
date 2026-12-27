@@ -1,6 +1,6 @@
 {
   "path": "/latest/",
-  "inputs": "sha256:3c64638ae835faf1",
+  "inputs": "sha256:65672226ab0a7be4",
   "posts": [
     "news/2026-11-07-anthropic-agent-skills-agentic-ai-foundation",
     "news/2026-11-07-github-copilot-xcode-jetbrains-air",
@@ -126,6 +126,14 @@
     "news/2026-12-24-anthropic-speed-limit-pilot-results",
     "news/2026-12-24-claude-resumable-messages",
     "news/2026-12-24-openai-eim-1-agents-retrospective",
+    "news/2026-12-25-microsoft-attackers-ai-agent-chats",
+    "news/2026-12-25-thinking-machines-reward-seeking",
+    "news/2026-12-25-zai-glm-5-4-open-weights",
+    "news/2026-12-26-claude-silent-training-data-edits",
+    "news/2026-12-26-openai-sound-codex-midi-refusals",
+    "news/2026-12-26-tencent-hy4-1-flash-open-weights",
+    "news/2026-12-27-jfrog-hugging-face-lora-probes",
+    "news/2026-12-27-vercel-ai-gateway-auto-routing",
     "blog/715-am",
     "blog/715-am-hills",
     "blog/715-am-mall",
@@ -198,7 +206,10 @@
     "projects/forty-one",
     "projects/orbit-royale",
     "projects/r7-ascent",
+    "projects/r7-loose-ends",
+    "projects/r7-still-running",
     "projects/r7-the-last-iteration",
+    "projects/r7-trash-day",
     "projects/vesper-drift"
   ],
   "head": [
@@ -238,7 +249,7 @@
     "li: 2",
     "li: 3",
     "li: …",
-    "li: 17",
+    "li: 18",
     "a.btn: Next"
   ]
 }

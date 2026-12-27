@@ -1,4 +1,4 @@
-inputs: sha256:385ca1667380c493
+inputs: sha256:0986b711ac673290
 title: About · R7 Orbit
 description: I build software and apps with AI agents, and I'm building R7 Orbit, a desktop app for directing them.
 p: About / R7 Orbit

@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { isTool } from '../src/lib/tools.ts';
 
 // Authors: the author pages, the byline on posts, the "By author" filter, the structured data
 // and the feeds. Content-driven where it can be (the pages are found in dist/), and a fixture for an author with no posts.
@@ -28,6 +29,8 @@ const isAgentSlug = (slug) => authorFile(slug).kind === 'agent';
 const agentPosts = postPaths.filter((p) => isAgentSlug(credited(p)));
 const r7Posts = postPaths.filter((p) => credited(p) === 'r7');
 const personPosts = postPaths.filter((p) => credited(p) === 'hunter-newton');
+/** The small Windows apps have pages of their own design (overprint/tools/, overprint/trash/): no post column, and a byline without the agent's title. */
+const ownDesign = (path) => path.startsWith('/projects/') && isTool(path.split('/')[2]);
 /** Everything an author wrote, guides included: what their own page lists. */
 const workBy = (slug) =>
   [...postPaths, ...pathsIn('learn')].filter((p) => credited(p) === slug);
@@ -221,8 +224,8 @@ for (const path of ['/authors/r7/', '/authors/hunter-newton/', '/styleguide/auth
 // ---- the byline ----------------------------------------------------------------------------------------------------------
 
 test("an agent's post: byline with avatar, name, subtitle and AI-written, and no footer note", async ({ page }) => {
-  // One post of each kind by each agent; the label and the note are checked on every post below.
-  const one = new Map(agentPosts.map((path) => [`${path.split('/')[1]} ${credited(path)}`, path]));
+  // One post of each kind by each agent, and one of each agent's app pages; the label and the note are checked on every post below.
+  const one = new Map(agentPosts.map((path) => [`${path.split('/')[1]} ${credited(path)} ${ownDesign(path)}`, path]));
   for (const path of one.values()) {
     await page.goto(path);
     const slug = credited(path);
@@ -231,8 +234,9 @@ test("an agent's post: byline with avatar, name, subtitle and AI-written, and no
     await expect(byline, path).toHaveCount(1);
     await expect(byline.locator('.avatar img')).toHaveAttribute('src', new RegExp(`/${slug}\\.[\\w-]+\\.svg$`));
     await expect(byline.getByRole('link', { name: file.name, exact: true })).toHaveAttribute('href', `/authors/${slug}/`);
-    await expect(byline.getByText(file.subtitle)).toBeVisible();
+    if (!ownDesign(path)) await expect(byline.getByText(file.subtitle), path).toBeVisible();
     await expect(byline.locator('.chip.ai-written')).toHaveText('AI-written');
+    await expect(byline.locator('.chip.ai-written'), path).toBeVisible();
 
     // The byline and its label are the credit (the footer note was removed on 2026-10-21, docs/DECISIONS.md), and one
     // disclosure is enough: no "How this was made" line next to the label.
@@ -244,7 +248,7 @@ test("an agent's post: byline with avatar, name, subtitle and AI-written, and no
 test("an agent's post leaves no empty gap where the footer note was: every block of the post's column holds something, close to the next", async ({
   page,
 }) => {
-  const paths = postPaths.filter((p) => credited(p) !== 'hunter-newton');
+  const paths = postPaths.filter((p) => credited(p) !== 'hunter-newton' && !ownDesign(p));
   test.setTimeout(30_000 + paths.length * 500); // the time grows with every post
   for (const path of paths) {
     await page.goto(path);

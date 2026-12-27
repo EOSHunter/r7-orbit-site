@@ -35,6 +35,20 @@ test('the homepage band and the footer lead to the page', async ({ page }) => {
   await expect(page.locator('h1')).toHaveCount(1);
 });
 
+test('the page opens like the homepage: the artwork beside the title, and on a phone between the title and the words', async ({ page }) => {
+  const boxes = async (width) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/discord/');
+    return Promise.all(['h1', '[data-crowd]', '.intro'].map((part) => page.locator(`main .opener ${part}`).boundingBox()));
+  };
+  const [title, art, words] = await boxes(1280);
+  expect(art.x).toBeGreaterThanOrEqual(title.x + title.width);
+  expect(words.y).toBeGreaterThanOrEqual(title.y + title.height);
+  const phone = await boxes(375);
+  expect(phone[1].y).toBeGreaterThanOrEqual(phone[0].y + phone[0].height);
+  expect(phone[2].y).toBeGreaterThanOrEqual(phone[1].y + phone[1].height);
+});
+
 test('a small face trades places with the big one, by keyboard too', async ({ page }) => {
   await page.goto('/discord/');
   const face = (i) => page.locator(`[data-crowd] [data-bubble="${i}"] [data-face]`).innerHTML();

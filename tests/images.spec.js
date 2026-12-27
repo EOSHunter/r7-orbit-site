@@ -38,11 +38,13 @@ test('a picture from public/media is a plain image that loads; a decorative one 
 });
 
 // Cards show the art made for them (overprint/covers.ts: AVIF copies, and WebP for a browser without it), or a cover from public/media
-// (copies found by name, as news items have). Either way a phone gets a small copy.
-for (const [path, copy, chosenName] of [
-  ['/projects/', /\/_astro\/\S+\.webp 320w/, /\.avif$/],
-  ['/blog/', /\/_astro\/\S+\.webp 320w/, /\.avif$/],
-  ['/news/', /\/media\/\S+\.480w\.webp 480w/, /\.\d+w\.webp$/],
+// (copies found by name, as news items and the small Windows apps have). Either way a phone gets a small copy.
+const ART = { copy: /\/_astro\/\S+\.webp 320w/, chosenName: /\.avif$/ };
+const MEDIA = { copy: /\/media\/\S+\.480w\.webp 480w/, chosenName: /\.\d+w\.webp$/ };
+for (const [path, expected] of [
+  ['/projects/'], // the newest project has either
+  ['/blog/', ART],
+  ['/news/', MEDIA],
 ]) {
   test(`a card picture on ${path} reaches a phone as a small copy, not the original (LCP budget)`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 });
@@ -52,6 +54,7 @@ for (const [path, copy, chosenName] of [
     });
     await page.goto(path);
     const img = page.locator('.card-media img:not(.media-ph img)').first();
+    const { copy, chosenName } = expected ?? ((await img.getAttribute('src')).startsWith('/media/') ? MEDIA : ART);
     await expect(img).toHaveAttribute('srcset', copy);
     await expect(img).toHaveAttribute('sizes', /\S/);
     await expect.poll(() => img.evaluate((el) => el.complete && el.naturalWidth)).toBeGreaterThan(0);
