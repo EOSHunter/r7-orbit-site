@@ -139,7 +139,6 @@
     "success": "If you’re still subscribed, you’re all set. Otherwise, check your inbox for the confirmation link.",
     "remove": "Remove my email",
     "removed": "You’re off the Relay release list.",
-    "preview": "This offline preview doesn’t accept signups.",
-    "privacy": "Cloudflare stores your address on a separate Relay list, and Resend sends the confirmation and launch emails. To leave the list, choose “Remove my email” and submit your address."
+    "preview": "This offline preview doesn’t accept signups."
   }
 }

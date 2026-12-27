@@ -58,7 +58,7 @@ const enabled = launch.enabled && !!siteKey && !import.meta.env.RELAY_PAGES;
       </form>
       <div class="r-launch-info" id="launch-info">
         <p role="status" data-waitlist-status></p>
-        {enabled ? <p>{words.privacy}</p> : <p data-launch-preview>{words.preview}</p>}
+        {!enabled && <p data-launch-preview>{words.preview}</p>}
         <button type="button" data-intent hidden>
           {words.remove}
         </button>
