@@ -1,0 +1,53 @@
+---
+import { guideUrl } from './links';
+import { loadEdition } from '../edition';
+import Frame from '../Frame.astro';
+import './relay.css';
+import logo from './relay.svg?raw';
+const logoUrl = 'data:image/svg+xml;base64,' + Buffer.from(logo).toString('base64');
+interface Props {
+  topic?: string;
+  title: string;
+  description: string;
+}
+const { topic = 'product', title, description } = Astro.props;
+const edition = await loadEdition();
+const tabs = [
+  ['product', 'Overview'],
+  ['', 'Guides'],
+  ['tutorials', 'Tutorials'],
+  ['updates', 'Updates'],
+  ['faq', 'FAQ'],
+];
+const url = (slug: string) => (slug === 'product' ? '/relay/' : guideUrl(slug));
+---
+
+<Frame {edition} title={title} description={description} current={topic === 'product' ? '/relay/' : undefined} noindex={!!import.meta.env.RELAY_PAGES}>
+  <div class="rl">
+    <div class="r-dock">
+      <nav class="r-bar" aria-label="Relay">
+        <div class="op-wrap">
+          <a class="r-word" href="/relay/">
+            <img src={logoUrl} width="34" height="34" alt="" />
+            Relay
+          </a>
+          <div class="r-tabs">
+            {tabs.map(([id, label]) => (
+              <a href={url(id)} aria-current={topic === id ? 'page' : undefined}>
+                {label}
+              </a>
+            ))}
+          </div>
+          <a class="r-release" href={url('downloads')} aria-current={topic === 'downloads' ? 'page' : undefined}>
+            Downloads <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </nav>
+      <slot name="finder" />
+    </div>
+    <slot />
+  </div>
+</Frame>
+<script>
+  import './common.js';
+</script>

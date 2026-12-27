@@ -18,6 +18,27 @@
       label[for^='featuredImageAlt-field-'] > span {
         display: none;
       }
+      #nc-root header nav a[href='/admin/relay/'] {
+        color: #1938a6;
+        font-weight: 650;
+        white-space: nowrap;
+      }
+      #nc-root header nav a[href='/admin/relay/']::before {
+        content: '';
+        width: 19px;
+        height: 19px;
+        background: url('../../../overprint/relay/relay.svg') center/contain no-repeat;
+      }
+      @media (max-width: 520px) {
+        #nc-root header nav ul {
+          flex-wrap: wrap;
+          padding-inline: 0;
+        }
+        #nc-root header nav li > :is(a, button) {
+          padding-inline: 4px;
+          font-size: 12px;
+        }
+      }
     </style>
   </head>
   <body>

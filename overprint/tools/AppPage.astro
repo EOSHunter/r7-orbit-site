@@ -1,0 +1,196 @@
+---
+// The page for one of the small Windows apps: what it does, a copy to try, the honest limits and the download.
+// Its title, summary and pictures come from src/content/projects/<slug>.md, like any project's.
+import { statSync } from 'node:fs';
+import AuthorByline from '../../src/components/AuthorByline.astro';
+import ProjectJsonLd from '../../src/components/ProjectJsonLd.astro';
+import { authorSlugOf } from '../../src/lib/authors';
+import { getAuthorMap } from '../../src/lib/authors-queries';
+import type { SitePost } from '../../src/lib/content-queries';
+import { TOOLS, installerPath, megabytes } from '../../src/lib/tools';
+import Frame from '../Frame.astro';
+import Icon from '../PressIcon.astro';
+import { loadEdition } from '../edition';
+import type { ProjectData } from '../projectMedia';
+import Mate from './Mate.astro';
+import Warning from './Warning.astro';
+import '../trash/trash.css';
+import './tools.css';
+
+interface Props {
+  post: SitePost<'projects'>;
+  deck: string;
+  /** The line above the copy to try. */
+  tryIt: string;
+  /** The heading over what the app does, and what goes in it. */
+  about: string;
+  points: [string, string][];
+  /** The dark band: what people should know before they rely on it. */
+  know: string;
+  facts: [string, string][];
+  /** The last heading. */
+  last: string;
+}
+const { post, deck, tryIt, about, points, know, facts, last } = Astro.props;
+const data = post.entry.data as unknown as ProjectData;
+const tool = TOOLS.find((one) => one.slug === post.id)!;
+const edition = await loadEdition();
+const author = (await getAuthorMap()).get(authorSlugOf(post))!;
+const installer = installerPath(tool);
+const size = megabytes(statSync('public' + installer).size);
+const path = `/projects/${post.id}/`;
+---
+
+<Frame
+  {edition}
+  title={data.seoTitle ?? data.title}
+  description={data.summary}
+  current="/tools/"
+  image={data.shareImage}
+  imageAlt={data.shareImageAlt}
+  published={data.date}
+  modified={data.updated}
+  tags={data.tags}
+>
+  <ProjectJsonLd
+    slot="head"
+    kind="project"
+    name={data.title}
+    description={data.summary}
+    {path}
+    published={data.date}
+    modified={data.updated}
+    keywords={data.tags}
+    {author}
+  />
+  <div class="trash">
+    <section class="op-wrap hero">
+      <div>
+        <p class="op-label kicker">
+          <span class="op-disc"></span>
+          <a href="/tools/">Tools</a> / Free Windows app
+        </p>
+        <h1>
+          R7 <b>{tool.name}</b>
+        </h1>
+        <p class="op-deck">{deck}</p>
+        <div class="get">
+          <a class="op-btn" href={installer} download data-download>
+            Download for Windows <Icon name="down" />
+          </a>
+          <span class="op-caption">
+            Free for Windows 10 and 11, 64-bit. {size}.<br />
+            <a href="#warn">Windows may warn you. Here's why.</a>
+          </span>
+        </div>
+      </div>
+      <div class="star" aria-hidden="true">
+        <svg viewBox="0 0 710 540">
+          <defs>
+            <pattern id="star-dots" width="11" height="11" patternUnits="userSpaceOnUse">
+              <circle cx="5" cy="5" r="1.9" fill="var(--op-key)"></circle>
+            </pattern>
+          </defs>
+          <path d="M70 92h200v190H70zM470 300h190v170H470z" fill="url(#star-dots)" opacity=".75"></path>
+          <circle cx="355" cy="270" r="222" fill="var(--op-signal)"></circle>
+          <g fill="none" stroke="var(--op-key)" stroke-width="4" transform="rotate(-20 355 285)">
+            {[0, 1, 2, 3].map((ring) => (
+              <ellipse cx="355" cy="285" rx={344 - 12 * ring} ry={112 - 10 * ring} />
+            ))}
+          </g>
+          <circle cx="676" cy="180" r="12" fill="var(--op-key)"></circle>
+          <circle cx="45" cy="376" r="17" fill="var(--op-key)"></circle>
+          <path
+            d="M12 34h24M24 22v24M674 34h24M686 22v24M12 510h24M24 498v24M674 510h24M686 498v24"
+            stroke="var(--op-key)"
+            stroke-width="3"
+          ></path>
+        </svg>
+        <Mate name={tool.mate} id="star" />
+      </div>
+    </section>
+
+    <section class="band" id="try" aria-labelledby="try-title">
+      <div class="op-wrap">
+        <h2 class="titlebar" id="try-title">
+          Try it right here
+        </h2>
+        <p class="lead">{tryIt}</p>
+        <slot name="try" />
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="about-title">
+      <div class="op-wrap">
+        <h2 class="titlebar" id="about-title">
+          {about}
+        </h2>
+        <ul class="finds">
+          {points.map(([what, text]) => (
+            <li>
+              <b>{what}</b>
+              <span>{text}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="band promises" aria-labelledby="know-title">
+      <div class="op-wrap">
+        <h2 class="titlebar" id="know-title">
+          {know}
+        </h2>
+        <ul>
+          {facts.map(([what, text]) => (
+            <li>
+              <h3>{what}</h3>
+              <p>{text}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <Warning note="This app isn't worth turning off your protection." />
+
+    <section class="band" aria-labelledby="last-title">
+      <div class="op-wrap last">
+        <div class="mini">
+          <Mate name={tool.mate} id="last" />
+        </div>
+        <div>
+          <h2 class="plate" id="last-title">
+            {last}
+          </h2>
+          <p>
+            It installs just for you, with no admin password, and it never goes online. It needs Microsoft Edge
+            WebView2, which most PCs already have. Don't like it? Remove it in Windows Settings like any other app.
+          </p>
+          <p class="also">
+            <a href="/tools/">See all the tools</a>
+          </p>
+          <div class="wrote">
+            <AuthorByline {author} />
+          </div>
+        </div>
+        <a class="op-btn" href={installer} download data-download>
+          Download for Windows <Icon name="down" />
+        </a>
+      </div>
+    </section>
+  </div>
+  <script>
+    // The character at the top moves now and then, and when somebody points at a download button.
+    import { mate } from './mates';
+    const star = document.querySelector<SVGSVGElement>('.star [data-mate]');
+    if (star) {
+      const actor = mate(star);
+      let seen = true;
+      new IntersectionObserver((entries) => (seen = entries[entries.length - 1].isIntersecting)).observe(star);
+      setInterval(() => seen && !document.hidden && actor.play(), 5200);
+      for (const link of document.querySelectorAll('[data-download]'))
+        link.addEventListener('pointerenter', () => actor.play());
+    }
+  </script>
+</Frame>

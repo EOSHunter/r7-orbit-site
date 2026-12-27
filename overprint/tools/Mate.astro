@@ -1,0 +1,19 @@
+---
+// An app's character. The trash can is a picture, and the others are drawn from 3D shapes so they can move (mates.ts).
+import bin from '../trash/bin.svg?url';
+import type { Tool } from '../../src/lib/tools';
+import { MATES } from './mates';
+
+interface Props {
+  name: Tool['mate'];
+  /** Different for each drawing on a page. */
+  id: string;
+}
+const { name, id } = Astro.props;
+---
+
+{name === 'bin' ? (
+  <img src={bin} alt="" width="512" height="512" />
+) : (
+  <svg viewBox={MATES[name].box} data-mate={name} data-id={id} aria-hidden="true" set:html={MATES[name].draw(1, id)} />
+)}

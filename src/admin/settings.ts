@@ -9,7 +9,7 @@
 import type { CmsCollection, CmsField } from 'decap-cms-core';
 import { ICON_NAMES } from '../components/icons';
 import { IMAGE_LIBRARY } from '../lib/media-rules.mjs';
-import { HTTPS_PATTERN, SITE_PATH_PATTERN, SOCIAL_KEYS, siteLinkIssues, siteLinkProblems, type SiteFiles, type SiteSettings } from '../lib/site-settings';
+import { DISCORD_INVITE_PATTERN, HTTPS_PATTERN, SITE_PATH_PATTERN, SOCIAL_KEYS, siteLinkIssues, siteLinkProblems, type SiteFiles, type SiteSettings } from '../lib/site-settings';
 import { SITE_KEY_PATTERN, WAITLIST_KEY_MISSING, waitlistKeyMissing } from '../lib/waitlist';
 import { USERNAME_PATTERN } from '../lib/newsletter';
 
@@ -183,6 +183,21 @@ const settingsFields: CmsField[] = [
     ],
   }),
   field({
+    name: 'discord',
+    label: 'Discord',
+    widget: 'object',
+    collapsed: true,
+    fields: [
+      field({
+        name: 'invite',
+        label: 'Invite link',
+        widget: 'string',
+        pattern: [DISCORD_INVITE_PATTERN.source, 'An invite link such as https://discord.gg/abc123'],
+        hint: 'Where the Join buttons on the home page and the Discord page go. In Discord, set the invite to never expire.',
+      }),
+    ],
+  }),
+  field({
     name: 'waitlist',
     label: 'Waitlist',
     widget: 'object',
@@ -283,7 +298,7 @@ const settingsFields: CmsField[] = [
 export const settingsCollection = {
   name: 'settings',
   label: 'Site settings',
-  description: 'The site name, your details, profile links, navigation, footer, waitlist and newsletter: used on every page.',
+  description: 'The site name, your details, profile links, navigation, footer, Discord invite, waitlist and newsletter: used on every page.',
   delete: false,
   // Pictures chosen here go to public/media/site/, written as /media/site/x.jpg (docs/IMAGES.md).
   media_folder: '/public/media/site',

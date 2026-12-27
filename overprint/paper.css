@@ -495,6 +495,9 @@ body:has(dialog[open]) {
   }
 }
 @media (max-width: 640px) {
+  .end nav {
+    gap: var(--op-space-12);
+  }
   :root {
     --opening: calc((100vw - 2.5rem) / 7.15);
     --column: var(--op-space-16);

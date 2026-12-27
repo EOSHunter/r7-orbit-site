@@ -1,0 +1,154 @@
+---
+// The Discord page (/discord/): who the server is for, what is in it and what to do first. The words are in copy.json, and the
+// invite address is in Site settings (site.json `discord`). Keep the channels, roles and rules in step with the real server.
+import { site } from '../../src/data/site';
+import { breadcrumbLd, jsonLdString } from '../../src/lib/seo';
+import { absoluteUrl, titleParts } from '../../src/lib/text';
+import Frame from '../Frame.astro';
+import Icon from '../PressIcon.astro';
+import { loadEdition } from '../edition';
+import { number } from '../marks';
+import copy from './copy.json';
+import { CROWD, crowd } from './crowd';
+import Face from './Face.astro';
+import type { FaceName } from './faces';
+import '../opener.css';
+import './discord.css';
+
+const edition = await loadEdition();
+const { invite } = site.discord;
+const { title, description, channels, roles, steps } = copy;
+const ld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: title,
+    description,
+    url: absoluteUrl('/discord/', site.url),
+    isPartOf: { '@type': 'WebSite', name: site.name, url: absoluteUrl('/', site.url) },
+  },
+  breadcrumbLd(site, [{ name: 'Discord', path: '/discord/' }]),
+];
+---
+
+<Frame
+  {edition}
+  {title}
+  {description}
+  image="/media/discord/share.jpg"
+  imageAlt="Join the Discord. A speech bubble with the smiling pixel face, and four smaller bubbles with other faces around it."
+>
+  <script slot="head" type="application/ld+json" set:html={jsonLdString(ld)} />
+  <div class="discord">
+    <section class="op-wrap opener" aria-labelledby="discord-title">
+      <div class="cover-heading">
+        <p class="op-label by"><span class="op-disc"></span>Discord</p>
+        <h1 id="discord-title" class="op-display">
+          {titleParts(copy.hero).map((part) => (part.em ? <span>{part.text}</span> : part.text))}
+        </h1>
+      </div>
+      <div class="press-art">
+        <div class="crowd" data-crowd>
+          <svg viewBox="0 0 710 540" width="710" height="540" aria-hidden="true" set:html={crowd('crowd')} />
+          {/* Drawn over the small bubbles once the script runs: each swaps its face with the big one. */}
+          {CROWD.map(({ x, y, size }, i) =>
+            i ? (
+              <button
+                type="button"
+                hidden
+                data-swap={i}
+                style={`left:${(x / 710) * 100}%;top:${(y / 540) * 100}%;width:${(size / 710) * 100}%`}
+              />
+            ) : null,
+          )}
+        </div>
+      </div>
+      <div class="intro">
+        <p>{copy.lead}</p>
+        <div class="actions">
+          <a class="op-btn" href={invite} rel="noopener">{copy.join} <Icon name="jump" /></a>
+          <a class="text-action" href="#channels">{copy.channelsLink} <Icon name="down" /></a>
+        </div>
+        <p class="op-caption">{copy.note}</p>
+      </div>
+    </section>
+
+    <section class="op-wrap rooms" id="channels" aria-labelledby="channels-h">
+      <header class="section-titlebar">
+        <h2 id="channels-h" class="op-display">{channels.heading}</h2>
+      </header>
+      <ul class="groups" role="list">
+        {channels.groups.map((group) => (
+          <li class:list={{ voice: 'voice' in group }}>
+            <Face name={group.face as FaceName} />
+            <div>
+              <h3 class="op-display">{group.title}</h3>
+              <dl>
+                {group.items.map((item) => (
+                  <div>
+                    <dt>
+                      {'voice' in group ? (
+                        <svg class="speaker" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+                          <path d="M2 7h4l5-4v14l-5-4H2z" />
+                          <path d="M14 7q2 3 0 6M16.5 4q4 6 0 12" />
+                        </svg>
+                      ) : <span aria-hidden="true">#</span>}{item.channel}
+                    </dt>
+                    <dd>
+                      {item.text}
+                      {'link' in item && item.link && (
+                        <Fragment>{' '}<a href={item.link.href}>{item.link.label}</a>.</Fragment>
+                      )}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="roles" aria-labelledby="roles-h">
+      <div class="op-wrap">
+        <header class="section-titlebar">
+          <h2 id="roles-h" class="op-display">{roles.heading}</h2>
+        </header>
+        <p class="say">{roles.text}</p>
+        <ul class="badges" role="list">
+          {roles.items.map((role) => (
+            <li>
+              <Face name={role.face as FaceName} />
+              <div>
+                <h3 class="op-display">{role.name}</h3>
+                <p>{role.text}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="start" aria-labelledby="start-h">
+      <div class="op-wrap">
+        <header class="section-titlebar">
+          <h2 id="start-h" class="op-display">{steps.heading}</h2>
+        </header>
+        <ol role="list">
+          {steps.items.map((step, i) => (
+            <li>
+              <span class="op-label">{number(i + 1)}</span>
+              <h3>{step.title}</h3>
+              <p>{step.text}</p>
+            </li>
+          ))}
+        </ol>
+        <a class="op-btn" href={invite} rel="noopener">{copy.join} <Icon name="jump" /></a>
+      </div>
+    </section>
+  </div>
+  <script>
+    import { swapFaces } from './swap';
+    swapFaces(document.querySelector<HTMLElement>('[data-crowd]')!);
+  </script>
+</Frame>

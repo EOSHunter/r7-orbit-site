@@ -1,0 +1,54 @@
+---
+// Why Windows may warn people about an app that isn't signed, and what to click. Every app's page has it.
+interface Props {
+  /** Ends the advice to leave Smart App Control on. */
+  note: string;
+}
+const { note } = Astro.props;
+---
+
+<section class="band" id="warn" aria-labelledby="warn-title">
+  <div class="op-wrap warn">
+    <div>
+      <h2 class="titlebar" id="warn-title">
+        Windows may warn you
+      </h2>
+      <p class="lead">
+        Windows is careful with apps that few people have downloaded. App makers can pay for a certificate that puts a
+        checked name on their app. This is a free project without one, so Windows calls the publisher unknown.
+      </p>
+      <ol>
+        <li>Make sure you got the installer from this page.</li>
+        <li>If your browser stops the download, choose to keep it.</li>
+        <li>
+          In the blue box, click <b>More info</b>, then <b>Run anyway</b>.
+        </li>
+      </ol>
+      <p class="note">
+        Some Windows 11 PCs have Smart App Control turned on, and it can block the app completely. Leave it on. {note}
+      </p>
+    </div>
+    <figure>
+      <div
+        class="blue"
+        role="img"
+        aria-label="Drawing of the Windows warning. It says Windows protected your PC, with a More info link and a Run anyway button."
+      >
+        <strong>Windows protected your PC</strong>
+        <span>This app isn't one Windows recognizes.</span>
+        <span class="mi">
+          <u>More info</u>
+          <i>1</i>
+        </span>
+        <span>Publisher: Unknown publisher</span>
+        <span class="go">
+          <em>
+            Run anyway<i>2</i>
+          </em>
+          <em>Don't run</em>
+        </span>
+      </div>
+      <figcaption class="op-caption">A drawing of the box. Yours may look a little different.</figcaption>
+    </figure>
+  </div>
+</section>

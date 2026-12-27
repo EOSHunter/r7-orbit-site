@@ -1,0 +1,93 @@
+---
+import head from './r7-head.json';
+interface Props {
+  id: string;
+  mode?: string;
+}
+const { id, mode = 'home' } = Astro.props;
+const phase =
+  mode === 'support' ? 'blocked' : mode === 'docs' || mode === 'skills' ? 'think' : mode === 'voice' ? 'listen' : 'ack';
+const unique = (name: string) => id + '-' + name;
+const ref = (name: string) => 'url(#' + unique(name) + ')';
+const colors = ['var(--op-signal)', 'var(--op-ticket)', 'var(--op-pool)'];
+const planet = colors[mode === 'voice' || mode === 'updates' ? 1 : mode === 'support' || mode === 'privacy' ? 2 : 0];
+---
+
+<svg class="r-head" viewBox="-522 -420 1044 840" aria-hidden="true" data-mascot>
+  <defs>
+    {[14, 9].map((n, i) => (
+      <pattern
+        id={unique('dots' + (i + 1))}
+        patternUnits="userSpaceOnUse"
+        width={n}
+        height={n}
+        patternTransform="rotate(37)"
+      >
+        <circle cx={n / 2} cy={n / 2} r={n * 0.29} fill="var(--op-key)" />
+      </pattern>
+    ))}
+    <path id={unique('spark')} d="M0-31 6-6 29 0 6 6 0 31-6 6-29 0-6-6Z" />
+  </defs>
+  <circle cy="0" r="345" fill={planet} />
+  <path d="M-338-56l212-189 411 29 99 154-87 280-451 111-172-92Z" fill={ref('dots2')} transform="rotate(-8)" />
+  <g stroke="currentColor" fill="none" transform="rotate(-26)">
+    {Array.from({ length: 6 }, (_, j) => (
+      <ellipse rx={510 - j * 7} ry={133 - j * 7} stroke-width="4" />
+    ))}
+    <g class="r-track">
+      <circle cx="-476" cy="-32" r="24" fill="var(--op-ticket)" stroke-width="6" />
+      <circle cx="432" cy="56" r="18" fill="var(--op-ticket)" stroke-width="6" />
+    </g>
+  </g>
+  <g fill="currentColor">
+    <use href={'#' + unique('spark')} transform="translate(-359 -223) scale(.92)" />
+    <use href={'#' + unique('spark')} transform="translate(358 212) scale(1.25)" />
+    <use href={'#' + unique('spark')} transform="translate(401 161) scale(.55)" />
+  </g>
+  <path
+    d="M-450-323h30m-15-15v30M418 313h30m-15-15v30m-875-1h28m-14-14v28M418-323h30m-15-15v30"
+    stroke="currentColor"
+    stroke-width="3"
+  />
+  <g class="r-float">
+    <g class="r-pivot" stroke="var(--op-key)" stroke-linejoin="round">
+      <path d={head.shapes.map((s) => s.d).join('')} stroke-width="15" fill="currentColor" />
+      {head.shapes.map((s) => (
+        <g stroke-width="3.5">
+          <path d={s.d} fill={'var(--op-' + s.fill + ')'} />
+          {s.dots > 0 && <path d={s.d} fill={ref('dots' + s.dots)} />}
+        </g>
+      ))}
+      <g class="r-eyes" stroke="var(--op-stock)" stroke-width="1.5" fill="var(--op-stock)">
+        <path d={head[phase]} class="r-blink" />
+      </g>
+      {mode === 'voice' && (
+        <g stroke-width="10" fill="var(--op-cobalt)">
+          <path fill="none" d="M-343 40C-368-308 347-344 350-20" stroke-width="45" />
+          <path fill="none" stroke="var(--op-cobalt)" d="M-343 40C-368-308 347-344 350-20" stroke-width="26" />
+          <rect x="-381" y="-20" width="87" height="196" rx="38" transform="rotate(-6 -380 -20)" />
+          <rect x="306" y="-91" width="89" height="190" rx="40" transform="rotate(-6 306 -91)" />
+          <path fill="none" d="M358 67Q372 245 150 206" stroke-width="14" />
+          <rect x="85" y="178" width="110" height="52" rx="24" fill="var(--op-ticket)" />
+        </g>
+      )}
+      {mode === 'support' && (
+        <path
+          d="M-326 258l100-98a75 75 0 0 1 100-106l-53 53 10 35 35 10 54-53a75 75 0 0 1-107 99l-100 99q-39 25-39-39Z"
+          fill="var(--op-ticket)"
+          stroke-width="9"
+        />
+      )}
+      {mode === 'updates' && (
+        <g transform="translate(-237 149) rotate(-8)" stroke-width="7" fill="var(--op-stock)">
+          <path d="M0 0H385V164H0Z" />
+          <path d="M17 65H365M17 86H192M17 105H192M17 124H192M17 143H192" />
+          <path d="M211 86h151v57H211Z" fill="var(--op-cobalt)" />
+          <text x="18" y="51" fill="currentColor" stroke="none" class="r-press">
+            RELAY NEWS
+          </text>
+        </g>
+      )}
+    </g>
+  </g>
+</svg>

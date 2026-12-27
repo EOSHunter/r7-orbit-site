@@ -394,3 +394,25 @@ The Benchmarks link opens `/benchmarks/` with one row per model and effort, orde
 Only reviewed results from new runs go in `src/data/benchmarks/`. One result per model key and project can be current. The site creates the model page and ranking from the first published result. Provider, model ID and effort determine the key. Both development and production start empty. The marks come from the [OpenAI logo kit](https://openai.com/brand/) and [Anthropic's pinned-tab icon](https://www.anthropic.com/images/icons/safari-pinned-tab.svg).
 
 [Publishing from Relay](BENCHMARKS.md) uses a local review and a checked branch. The reader stays static. Each playable build opens on its own origin. The launch catalog matches the seven Revision D briefs in Relay.
+
+## The Discord page (2026-12-27)
+
+Hunter asked for a Discord section on the homepage, a page about the new community and a link in the footer. The homepage band (`overprint/discord/Invite.astro`) and the page at `/discord/` (`Community.astro`) read their words from `overprint/discord/copy.json`. The footer link goes to the page, not straight to Discord, so people can see what is in the server first. The page is not in the header, which is full.
+
+The Join buttons use one address, `discord.invite` in Site settings, so a new invite is one change in `/admin`. It is not in `links`, because those are listed as Hunter's own profiles in the structured data. The page loads nothing from Discord, so it has no member count and no server widget. Its channels, roles and rules are typed by hand: when the server changes, change `copy.json` too.
+
+The faces are the server's own emojis, drawn in code (`faces.ts`). `node overprint/discord/make-share.mjs` redraws the share image from the same artwork.
+
+## Tools, the page for apps people download (2026-12-26)
+
+Hunter asked for one page where people can find his small Windows apps, with a page and a download for each. `/tools/` is in the menu between Projects and News and is drawn by `overprint/tools/Toolbox.astro`. The apps are listed in `src/lib/tools.ts`: R7 Trash Day, R7 Still Running and R7 Loose Ends. Each is still a normal `projects` entry at `/projects/<slug>/`, so it also shows in Projects, search and the sitemap, and a draft entry drops off the Tools page. R7 Showtime was the fourth. Hunter took it off the site on December 27, 2026 because only he will use it. The Apps page stays for things that run in the browser.
+
+Trash Day keeps its own page. The other two share `overprint/tools/AppPage.astro`, and each adds its words and a working copy with made-up data (`running.ts`, `loose.ts`). The copies read nothing from the visitor's computer. The characters are drawn by the apps' own code, copied into `overprint/tools/art/`.
+
+The installers are in `public/downloads/`. To publish a new version, copy the app's `dist` file over the one there with the same name: the address stays the same and the page reads its size at build time. None of them is signed, by choice, so `Warning.astro` explains the Windows warning on every page. `node overprint/tools/make-art.mjs [name]` redraws the covers, hover clips and share images.
+
+## R7 Trash Day, an app people download (2026-12-26)
+
+Hunter chose a page of its own design for R7 Trash Day, under Projects. It is a normal `projects` entry (`src/content/projects/r7-trash-day.md`), so the archive, search, menu and sitemap work as usual, and `src/pages/projects/r7-trash-day/[...page].astro` draws it with `overprint/trash/TrashDay.astro` instead of the project template. The page has a working copy of the app with made-up files (`src/lib/trash-pc.ts`); it reads nothing from the visitor's computer. The Apps page stays for things that run in the browser, so this is not on it.
+
+The installer is `public/downloads/R7-Trash-Day-Setup.exe`, built in the app's own project. Replace that file to publish a new version: the address stays the same and the page reads its size at build time. It is not signed, by choice, so the page explains the Windows warning. `node overprint/trash/make-art.mjs` redraws the cover, its hover clip and the share image.

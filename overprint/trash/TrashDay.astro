@@ -1,0 +1,267 @@
+---
+// The page for R7 Trash Day, a Windows app people download. Its title, summary and pictures come from
+// src/content/projects/r7-trash-day.md like any project's; the layout is its own (src/pages/projects/r7-trash-day.astro).
+// The installer is public/downloads/R7-Trash-Day-Setup.exe: replace that file to publish a new version, and the size below follows.
+import { statSync } from 'node:fs';
+import AuthorByline from '../../src/components/AuthorByline.astro';
+import ProjectJsonLd from '../../src/components/ProjectJsonLd.astro';
+import { authorSlugOf } from '../../src/lib/authors';
+import { getAuthorMap } from '../../src/lib/authors-queries';
+import type { SitePost } from '../../src/lib/content-queries';
+import Frame from '../Frame.astro';
+import Icon from '../PressIcon.astro';
+import { loadEdition } from '../edition';
+import type { ProjectData } from '../projectMedia';
+import Warning from '../tools/Warning.astro';
+import R7 from './R7.astro';
+import bin from './bin.svg?url';
+import { DISK, FREE, GOAL, LEAST, MOST, call, gb, odd, plan, safe, stops, sum, type Find } from '../../src/lib/trash-pc';
+import './trash.css';
+
+interface Props {
+  post: SitePost<'projects'>;
+}
+const { post } = Astro.props;
+const data = post.entry.data as unknown as ProjectData;
+const edition = await loadEdition();
+const author = (await getAuthorMap()).get(authorSlugOf(post))!;
+const installer = '/downloads/R7-Trash-Day-Setup.exe';
+const size = (statSync('public' + installer).size / 1e6).toFixed(1) + ' MB';
+
+const picks = plan(GOAL);
+const total = sum(picks.map((i) => safe[i]));
+const lists = [
+  { id: 'safe', label: 'Safe to remove', note: 'Nothing here is your own work.', finds: safe },
+  { id: 'call', label: 'Your call', note: 'You would lose something here.', finds: call },
+  { id: 'odd', label: 'Not sure', note: 'Have a look before you decide.', finds: [odd] as Find[] },
+];
+const looksFor = [
+  ['Games', 'Old test builds and the cache your game engine can make again.'],
+  ['Video', 'Preview files, and the single frames left behind after a render is finished.'],
+  ['3D', 'Render frames and baked simulations.'],
+  ['Code', "Downloaded packages in projects you haven't opened for weeks."],
+  ['AI', 'Models you downloaded and the logs your agents keep.'],
+  ['Windows', 'Temp files, browser caches and old installers.'],
+];
+---
+
+<Frame
+  {edition}
+  title={data.seoTitle ?? data.title}
+  description={data.summary}
+  current="/tools/"
+  image={data.shareImage}
+  imageAlt={data.shareImageAlt}
+  published={data.date}
+  modified={data.updated}
+  tags={data.tags}
+>
+  <ProjectJsonLd
+    slot="head"
+    kind="project"
+    name={data.title}
+    description={data.summary}
+    path="/projects/r7-trash-day/"
+    published={data.date}
+    modified={data.updated}
+    keywords={data.tags}
+    {author}
+  />
+  <div class="trash">
+    <section class="op-wrap hero">
+      <div>
+        <p class="op-label kicker"><span class="op-disc"></span><a href="/tools/">Tools</a> / Free Windows app</p>
+        <h1>R7 Trash <b>Day</b></h1>
+        <p class="op-deck">
+          Tell it how much space you need. It finds the leftovers from the games, videos and code you make, and says what
+          you'd lose before anything goes.
+        </p>
+        <div class="get">
+          <a class="op-btn" href={installer} download data-download>Download for Windows <Icon name="down" /></a>
+          <span class="op-caption">Free for Windows 10 and 11. {size}.<br /><a href="#warn">Windows may warn you. Here's why.</a></span>
+        </div>
+      </div>
+      <div class="stage" aria-hidden="true">
+        <R7 />
+        <svg class="paper" viewBox="0 0 60 74">
+          <path d="M3 3h36l18 18v50H3Z" fill="var(--op-stock)" stroke="var(--op-key)" stroke-width="5"></path>
+          <path d="M39 3v18h18" fill="var(--op-ticket)" stroke="var(--op-key)" stroke-width="5"></path>
+          <path d="M14 36h32M14 48h32M14 60h20" stroke="var(--op-key)" stroke-width="4"></path>
+        </svg>
+        <img class="can" src={bin} alt="" width="512" height="512" />
+      </div>
+    </section>
+
+    <section class="band" id="try" aria-labelledby="try-title">
+      <div class="op-wrap">
+        <h2 class="titlebar" id="try-title">Try it right here</h2>
+        <p class="lead">
+          This is the real screen with a made-up PC behind it. Drag the slider, move things, put them back. You can't break
+          anything.
+        </p>
+        <div class="win">
+          <div class="title">
+            <img src={bin} alt="" width="18" height="18" />R7 Trash Day
+            <svg viewBox="0 0 132 34" aria-hidden="true" fill="none" stroke="currentColor">
+              <path d="M16 17h11M61 12h10v10H61zM104 12l10 10M114 12l-10 10"></path>
+            </svg>
+          </div>
+          <div class="head">
+            <p class="plate brand"><img src="/assets/r7-mark-ink.svg" alt="R7" width="31" height="27" />Trash Day</p>
+            <button type="button" class="navb" data-only>What grew</button>
+            <button type="button" class="navb" data-only>Keep list</button>
+            <button type="button" class="navb" data-scan>Scan again</button>
+          </div>
+          <div class="body">
+            <div class="main">
+              <div class="look" hidden>
+                <div>
+                  <p class="plate">Looking around</p>
+                  <p>Reading folder sizes. Nothing is changed.</p>
+                  <div class="load"><i></i></div>
+                  <p class="files op-caption"></p>
+                </div>
+                <R7 pointer />
+              </div>
+              <div class="ask">
+                <label class="plate">
+                  <span>I need</span>
+                  <span class="amount">
+                    <input type="number" min={LEAST} max={MOST} step="1" value={GOAL} aria-label="Space needed in GB" />GB.
+                  </span>
+                </label>
+                <div class="range">
+                  <input type="range" min={LEAST} max={MOST} step="1" value={GOAL} aria-label="Space needed in GB, slider" />
+                  <div class="stops">
+                    {stops.map((n) => (
+                      <button type="button" data-n={n} style={`left:${((n - LEAST) / (MOST - LEAST)) * 100}%`} aria-label={`${n} GB`}>
+                        {n}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              <div class="tabs">
+                <div role="tablist" aria-label="What it found">
+                  {lists.map((list, i) => (
+                    <button
+                      type="button"
+                      role="tab"
+                      id={`trash-tab-${list.id}`}
+                      data-tab={list.id}
+                      aria-controls={`trash-${list.id}`}
+                      aria-selected={i === 0 ? 'true' : 'false'}
+                      tabindex={i === 0 ? 0 : -1}
+                    >
+                      {list.label}
+                    </button>
+                  ))}
+                </div>
+                <p>{lists[0].note}</p>
+              </div>
+              <div class="panels">
+                {lists.map((list, l) => (
+                  <div id={`trash-${list.id}`} role="tabpanel" aria-labelledby={`trash-tab-${list.id}`} data-note={list.note} hidden={l > 0}>
+                    {list.finds.map((find, i) => {
+                      const on = list.id === 'safe' && picks.includes(i);
+                      const id = `trash-${list.id}-${i}`;
+                      return (
+                        <div class:list={['row', { on }]}>
+                          {list.id === 'odd' ? <span /> : <input type="checkbox" id={id} data-list={list.id} data-i={i} checked={on} />}
+                          <span class="size">
+                            {gb(find.gb)}
+                            <small>GB</small>
+                          </span>
+                          <div class="what">
+                            {list.id === 'odd' ? <b>{find.name}</b> : <label for={id}>{find.name}</label>}
+                            <p>{find.note}</p>
+                          </div>
+                          <button type="button" class="txt" data-only>
+                            Open folder
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div class="side">
+              <div class="binbox"><img src={bin} alt="" width="140" height="140" /></div>
+              <p class="total">{gb(total)}<small>GB</small></p>
+              <p class="say" aria-live="polite">{picks.length} things get you there, and none of it is your own work.</p>
+              <button type="button" class="op-btn act">Move {picks.length} to the Recycle Bin</button>
+              <button type="button" class="txt alt" hidden></button>
+              <div class="meter">
+                <div class="gauge" aria-hidden="true">
+                  <i class="used" style={`width:${((DISK - FREE - total) / DISK) * 100}%`}></i>
+                  <i class="going" style={`width:${(total / DISK) * 100}%`}></i>
+                  <i class="free"></i>
+                </div>
+                <dl>
+                  <div><dt class="now-label">Free now</dt><dd class="now">{gb(FREE)} GB</dd></div>
+                  <div><dt class="then-label">After</dt><dd class="then">{gb(FREE + total)} GB</dd></div>
+                </dl>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="finds-title">
+      <div class="op-wrap">
+        <h2 class="titlebar" id="finds-title">What it looks for</h2>
+        <ul class="finds">
+          {looksFor.map(([kind, what]) => (
+            <li>
+              <b>{kind}</b>
+              <span>{what}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="band promises" aria-labelledby="call-title">
+      <div class="op-wrap">
+        <h2 class="titlebar" id="call-title">You make the call</h2>
+        <ul>
+          <li>
+            <h3>It goes to the Recycle Bin first</h3>
+            <p>
+              Check that everything still works, then empty it. Until then you can put it all back. If something won't fit in
+              the bin, it asks before deleting it.
+            </p>
+          </li>
+          <li>
+            <h3>It says when it doesn't know</h3>
+            <p>If a folder isn't on its list, it won't suggest removing it. You get the size and a button to open it.</p>
+          </li>
+          <li>
+            <h3>It stays on your PC</h3>
+            <p>There's no account to make, and the scan never leaves your computer.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <Warning note="A cleanup app isn't worth turning off your protection." />
+
+    <section class="band" aria-labelledby="last-title">
+      <div class="op-wrap last">
+        <img src={bin} alt="" width="150" height="150" loading="lazy" />
+        <div>
+          <h2 class="plate" id="last-title">Take out the trash</h2>
+          <p>
+            It installs just for you, with no admin password. Don't like it? Remove it in Windows Settings like any other app.
+          </p>
+          <p class="also"><a href="/tools/">See all the tools</a></p>
+          <div class="wrote"><AuthorByline {author} /></div>
+        </div>
+        <a class="op-btn" href={installer} download data-download>Download for Windows <Icon name="down" /></a>
+      </div>
+    </section>
+  </div>
+  <script src="./trash.ts"></script>
+</Frame>

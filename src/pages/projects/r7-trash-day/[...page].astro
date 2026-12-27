@@ -1,0 +1,15 @@
+---
+// R7 Trash Day has a page of its own design, so [slug].astro leaves this project out. The rest parameter is always empty: it is only
+// here so that a draft (or a deleted entry) makes no page, like any other project.
+import TrashDay from '../../../../overprint/trash/TrashDay.astro';
+import { getPosts } from '../../../lib/content-queries';
+
+export async function getStaticPaths() {
+  const post = (await getPosts('projects')).find((project) => project.id === 'r7-trash-day');
+  return post ? [{ params: { page: undefined }, props: { post } }] : [];
+}
+
+const { post } = Astro.props;
+---
+
+<TrashDay {post} />

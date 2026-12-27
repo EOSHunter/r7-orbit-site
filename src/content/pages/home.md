@@ -31,6 +31,10 @@ sections:
         status: shipped
         text: The tool the agents use to make the picture for every article here.
         url: /blog/how-an-ai-agent-makes-on-brand-imagery-with-r7-orbit-studio/
+      - title: R7 Trash Day
+        status: shipped
+        text: A free Windows app that finds the leftovers filling up your PC.
+        url: /projects/r7-trash-day/
       - title: Browser games
         status: shipped
         text: Games you can play right here, built by AI agents in R7 Orbit.

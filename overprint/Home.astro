@@ -15,7 +15,9 @@ import Signature from './Signature.astro';
 import Workflow from './Workflow.astro';
 import Computer from './Computer.astro';
 import Icon from './PressIcon.astro';
+import './opener.css';
 import './home.css';
+import Invite from './discord/Invite.astro';
 
 const edition = await loadEdition();
 const { home, articles, lessons, authors, plates } = edition;
@@ -204,6 +206,7 @@ const ENTRY = '(min-width: 1536px) 453px, (min-width: 741px) 29vw, 89vw';
       </div>
     </section>
   )}
+  <Invite />
   <div class="op-wrap index-pair">
     {projects && (
       <section aria-labelledby="build-h">

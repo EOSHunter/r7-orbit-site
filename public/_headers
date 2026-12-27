@@ -46,6 +46,11 @@
 /fonts/*
   Cache-Control: public, max-age=2592000
 
+# Apps people download (R7 Trash Day's installer). The file keeps its name when a new version replaces it, so a browser asks each time.
+/downloads/*
+  Cache-Control: no-cache
+  X-Robots-Tag: noindex
+
 # The admin is never indexed (it is also noindex in its HTML, disallowed in robots.txt and left out of the sitemap).
 #
 # Its Content-Security-Policy is what protects the GitHub token the editor keeps in the browser:

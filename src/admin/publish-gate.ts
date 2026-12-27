@@ -62,7 +62,7 @@ export async function buildCheckRuns(
   }
 }
 
-function signedInToken(): string | undefined {
+export function signedInToken(): string | undefined {
   try {
     const user = JSON.parse(localStorage.getItem('decap-cms-user') ?? 'null') as { backendName?: string; token?: string } | null;
     return user?.backendName === 'github' && user.token ? user.token : undefined;

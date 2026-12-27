@@ -1,0 +1,59 @@
+---
+import type { SitePost } from '../../src/lib/content-queries';
+import { TOOLS } from '../../src/lib/tools';
+import AppPage from './AppPage.astro';
+import Window from './Window.astro';
+import { list, words } from './running';
+
+interface Props {
+  post: SitePost<'projects'>;
+}
+const { post } = Astro.props;
+const tool = TOOLS.find((one) => one.slug === post.id)!;
+const start = { off: [] };
+const text = words(start);
+---
+
+<AppPage
+  {post}
+  deck="Shows the servers and scripts your coding projects left running, and lets you switch them off."
+  tryIt="This is the real screen with a made-up PC behind it. Flip a switch, or stop everything that got left behind."
+  about="What you'll see"
+  points={[
+    ['Projects', 'Everything is grouped by the project folder it runs from.'],
+    ['Left behind', 'A yellow tag means what launched it has closed and nothing has used it for a while.'],
+    ['Memory', "How much each one is using, so you know what you'd get back."],
+    ['Address', 'If it has a web page, click the address to open it.'],
+  ]}
+  know="It asks first"
+  facts={[
+    [
+      'Nothing stops by surprise',
+      "Stopping a program loses anything it hasn't saved, so the app asks you before it does. Flip the switch back to start it again.",
+    ],
+    [
+      'It leaves Windows alone',
+      "Windows and your other apps are hidden. You can look at the list, but it won't stop them.",
+    ],
+    ['It never goes online', "There's no account to make, and nothing about your projects leaves your PC."],
+  ]}
+  last="Switch it off"
+>
+  <Window slot="try" {tool}>
+    <p class="plate top" set:html={text.title} />
+    <div class="list" set:html={list(start)} />
+    <Fragment slot="side">
+      <p class="plate big">{text.big}</p>
+      <p class="say" aria-live="polite">
+        {text.say}
+      </p>
+      <button type="button" class="op-btn act">
+        {text.stop}
+      </button>
+      <button type="button" class="op-btn alt" hidden>
+        {text.keep}
+      </button>
+    </Fragment>
+  </Window>
+</AppPage>
+<script src="./running-demo.ts"></script>

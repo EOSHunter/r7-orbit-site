@@ -235,8 +235,9 @@ describe('the check of the nav and footer links (siteLinksError)', () => {
 
   it('with the list of pages, refuses a nav or footer link to a page the site does not have, as the build does', () => {
     const files = { pages: ['index.astro', 'blog/index.astro', 'blog/[slug].astro', 'about.astro'], publicFiles: ['/og-default.png'] };
-    expect(siteLinksError(site, { ...files, pages: [...files.pages, ...site.nav.map((i) => `${i.href.replace(/^\/|\/$/g, '')}/index.astro`)] })).toBeUndefined();
-    const data = { ...site, nav: [{ label: 'About', href: '/about' }, { label: 'Notes', href: '/notes/' }] };
+    expect(siteLinksError(site, { ...files, pages: [...files.pages, ...[...site.nav, ...site.footer.links].map((i) => `${i.href?.replace(/^\/|\/$/g, '')}/index.astro`)] })).toBeUndefined();
+    const nav = [{ label: 'About', href: '/about' }, { label: 'Notes', href: '/notes/' }];
+    const data = { ...site, nav, footer: { ...site.footer, links: [] } };
     expect(siteLinksError(data, files)?.message).toBe(
       'Nav and footer links: "About" /about is not a page or file of this site; "Notes" /notes/ is not a page or file of this site. Fix that, then save.',
     );

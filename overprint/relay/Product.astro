@@ -1,0 +1,153 @@
+---
+import { guideUrl } from './links';
+import Launch from './Launch.astro';
+import CallReel from './CallReel.astro';
+import Shell from './Shell.astro';
+import R7 from './R7.astro';
+import copy from './landing.json';
+const media = '/relay/media/';
+---
+
+<Shell title={copy.title} description={copy.summary}>
+  <article class="r-home">
+    <header class="op-wrap r-hero">
+      <div class="r-cover">
+        <p class="op-label r-stamp">
+          Relay for Windows <span>/</span> Private preview
+        </p>
+        <h1 aria-label={copy.hero}>
+          What are we
+          <br />
+          <span>building</span>
+          <br />
+          today?
+        </h1>
+        <p class="op-deck">{copy.intro}</p>
+        <div class="r-actions">
+          <a class="op-btn" href="#voice" data-hear>
+            Play a real call <span aria-hidden="true">↓</span>
+          </a>
+          <a class="r-link" href="#film" data-watch>
+            <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true">
+              <circle cx="14" cy="14" r="13" fill="var(--op-cobalt)" />
+              <path d="M11 8l9 6-9 6Z" fill="var(--op-stock)" />
+            </svg>
+            Watch the film <span class="op-label">0:33</span>
+          </a>
+        </div>
+      </div>
+      <div class="r-art">
+        <R7 id="hello" />
+        <span aria-hidden="true" class="r-tag op-label">
+          R7 &nbsp; / &nbsp; On board
+        </span>
+      </div>
+    </header>
+    <section id="meet" class="r-meet">
+      <div class="op-wrap r-split">
+        <h2>
+          {copy.meetTitle}
+          <span>.</span>
+        </h2>
+        <div>
+          <p class="op-deck">{copy.meet}</p>
+          <a class="r-link" href={guideUrl('r7')}>
+            How R7 works ↗
+          </a>
+        </div>
+      </div>
+    </section>
+    <CallReel />
+    <section id="features" class="r-section r-tools">
+      <div class="op-wrap">
+        <p class="r-stamp op-label">Workspace &nbsp; / &nbsp; Guides</p>
+        <h2>{copy.exploreTitle}</h2>
+        <div class="r-guides-list">
+          {copy.features.map((f) => (
+            <details>
+              <summary>
+                <span class="op-label">{f.label}</span>
+                <span>{f.title}</span>
+              </summary>
+              <p>{f.body}</p>
+              <a class="r-link" href={guideUrl(f.guide)}>
+                Read guide ↗
+              </a>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+    <section id="film" class="r-film r-section">
+      <div class="op-wrap">
+        <div class="r-split">
+          <div>
+            <p class="op-label r-stamp">02 &nbsp; / &nbsp; The film</p>
+            <h2>Let’s build something.</h2>
+          </div>
+          <p>{copy.filmCaption}</p>
+        </div>
+        <video
+          src={media + 'film.mp4'}
+          width="1280"
+          height="720"
+          controls
+          playsinline
+          preload="none"
+          data-poster={media + 'poster.webp'}
+          aria-label="Relay commercial narrated by R7"
+        >
+          <track kind="captions" src={media + 'film.vtt'} srclang="en" label="English" default />
+        </video>
+      </div>
+    </section>
+    <section id="answers" class="r-split r-faq op-wrap r-section">
+      <div>
+        <p class="op-label r-stamp">03 &nbsp; / &nbsp; FAQ</p>
+        <h2>Before you start</h2>
+        <a class="r-link" href={guideUrl('faq')}>
+          All questions ↗
+        </a>
+      </div>
+      <div>
+        {copy.faq.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+    <Launch />
+  </article>
+</Shell>
+<script>
+  const spot = document.querySelector<HTMLVideoElement>('#film video')!;
+  document.querySelector('[data-watch]')?.addEventListener('click', () => {
+    spot.play().catch(() => {});
+  });
+  // Wait until a clip is near the viewport. Hidden panes stay unloaded.
+  const posters = new IntersectionObserver(
+    (entries, observer) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const video = entry.target as HTMLVideoElement;
+        if (video.dataset.poster) video.poster = video.dataset.poster;
+        observer.unobserve(video);
+      }
+    },
+    { rootMargin: '150px' },
+  );
+  const pause = new IntersectionObserver((entries) =>
+    entries.forEach((e) => {
+      if (!e.isIntersecting) (e.target as HTMLVideoElement).pause();
+    }),
+  );
+  for (const v of document.querySelectorAll('video')) {
+    posters.observe(v);
+    pause.observe(v);
+    v.addEventListener('play', () => {
+      for (const other of document.querySelectorAll('video')) if (other !== v) other.pause();
+    });
+  }
+</script>

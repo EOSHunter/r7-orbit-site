@@ -1,0 +1,19 @@
+name: Resume approved Relay delivery
+on:
+  schedule:
+    - cron: '23 1,7,13,19 * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  resume:
+    if: github.repository == 'EOSHunter/r7-orbit-site' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check for remaining messages from an approved launch
+        env:
+          RESUME: ${{ secrets.RELAY_RESUME_TOKEN }}
+        run: |
+          if [ -z "$RESUME" ]; then exit 0; fi
+          curl --fail --silent --show-error --max-time 45 --request POST \
+            --header "Authorization: Bearer $RESUME" https://r7orbit.io/api/relay-resume

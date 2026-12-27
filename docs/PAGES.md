@@ -11,6 +11,8 @@ Every page the site needs, what is on it, what states it has, and how you know i
 /vlogs/                        Vlog archive           /vlogs/<slug>/       Vlog page
 /projects/                     Project archive        /projects/<slug>/    Project page
 /apps/                         Apps hub (playable projects, games and apps; no pages of its own: each is /projects/<slug>/; /games/ redirects here)
+/tools/                        Tools (Windows apps to download; each has its own page at /projects/<slug>/; docs/DECISIONS.md)
+/discord/                      The Discord server: who it is for, its channels and roles, how to join (docs/DECISIONS.md)
 /repos/                        Repo archive           /repos/<slug>/       Repo page
 /tags/                         All tags               /tags/<tag>/         One tag
 /authors/<slug>/               One author (hunter-newton, r7, pulsar, orion, kepler, hubble, parallax; no /authors/ index; docs/TEAM.md)
