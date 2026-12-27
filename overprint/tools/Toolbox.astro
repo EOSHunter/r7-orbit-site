@@ -12,7 +12,7 @@ import './tools.css';
 
 const edition = await loadEdition();
 const published = new Set((await getPosts('projects')).map((post) => post.id));
-const tools = TOOLS.filter((tool) => !tool.unlisted && published.has(tool.slug));
+const tools = TOOLS.filter((tool) => published.has(tool.slug));
 const description =
   'Small free Windows apps that clean up after your games, videos and code. No account and no admin password.';
 const ld = [

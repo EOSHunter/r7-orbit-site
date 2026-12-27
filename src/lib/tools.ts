@@ -10,9 +10,7 @@ export interface Tool {
   /** The installer, in public/downloads/. */
   file: string;
   /** Its character (overprint/tools/Mate.astro). */
-  mate: 'bin' | 'switch' | 'spool' | 'clapper';
-  /** Left off the Tools page. The app keeps its own page. */
-  unlisted?: true;
+  mate: 'bin' | 'switch' | 'spool';
 }
 
 export const TOOLS: Tool[] = [
@@ -36,14 +34,6 @@ export const TOOLS: Tool[] = [
     line: 'Finds projects with work you never saved to Git.',
     file: 'R7-Loose-Ends-Setup.exe',
     mate: 'spool',
-  },
-  {
-    slug: 'r7-showtime',
-    name: 'Showtime',
-    line: 'Tidies your desktop before you record your screen.',
-    file: 'R7-Showtime-Setup.exe',
-    mate: 'clapper',
-    unlisted: true,
   },
 ];
 
