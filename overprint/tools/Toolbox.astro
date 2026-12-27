@@ -2,6 +2,8 @@
 // The Tools page: the small Windows apps, each a link to its own page. The list is src/lib/tools.ts.
 import { TOOLS } from '../../src/lib/tools';
 import { getPosts } from '../../src/lib/content-queries';
+import { site } from '../../src/data/site';
+import { breadcrumbLd, collectionPageLd, itemListLd, jsonLdString } from '../../src/lib/seo';
 import Frame from '../Frame.astro';
 import { loadEdition } from '../edition';
 import Mate from './Mate.astro';
@@ -11,16 +13,27 @@ import './tools.css';
 const edition = await loadEdition();
 const published = new Set((await getPosts('projects')).map((post) => post.id));
 const tools = TOOLS.filter((tool) => published.has(tool.slug));
+const description =
+  'Small free Windows apps that clean up after your games, videos and code. No account and no admin password.';
+const ld = [
+  collectionPageLd(site, { path: '/tools/', name: 'Tools', description }),
+  itemListLd(site, {
+    name: 'Tools',
+    items: tools.map(({ name, slug }) => ({ name: `R7 ${name}`, path: `/projects/${slug}/` })),
+  }),
+  breadcrumbLd(site, [{ name: 'Tools', path: '/tools/' }]),
+];
 ---
 
 <Frame
   {edition}
   title="Free tools for your Windows PC"
-  description="Small free Windows apps that clean up after your games, videos and code. No account and no admin password."
+  {description}
   current="/tools/"
   image="/media/tools/share.jpg"
   imageAlt="Small tools for your PC. The smiling trash can, light switch, spool of thread and clapperboard from the four apps."
 >
+  <script slot="head" type="application/ld+json" set:html={jsonLdString(ld)} />
   <div class="trash">
     <section class="op-wrap kit">
       <h1>
