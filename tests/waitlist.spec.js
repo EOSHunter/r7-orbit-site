@@ -63,7 +63,9 @@ test.describe('with the waitlist on (WAITLIST_PREVIEW=1, or on in Site settings)
   test('every form carries the key the build was made with: the test key in a preview build, else the settings key', () => {
     expect([TURNSTILE_TEST_SITE_KEY, site.waitlist.turnstileSiteKey.trim()]).toContain(SITE_KEY);
     for (const file of htmlFiles()) {
-      for (const [, key] of readFileSync(join(dist, file), 'utf8').matchAll(/data-sitekey="([^"]*)"/g)) expect(key, file).toBe(SITE_KEY);
+      // The Relay signup has a switch of its own (src/data/relay-launch.json) and the settings key in every build; it runs only on the live site.
+      const expected = file === 'relay/index.html' ? site.waitlist.turnstileSiteKey.trim() : SITE_KEY;
+      for (const [, key] of readFileSync(join(dist, file), 'utf8').matchAll(/data-sitekey="([^"]*)"/g)) expect(key, file).toBe(expected);
     }
   });
 
