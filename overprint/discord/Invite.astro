@@ -1,0 +1,23 @@
+---
+// The homepage's Discord band. The invite address is in Site settings (site.json `discord`), the words are in copy.json.
+import { site } from '../../src/data/site';
+import Icon from '../PressIcon.astro';
+import copy from './copy.json';
+import { crowd } from './crowd';
+import './discord.css';
+---
+
+<section class="discord discord-band" id="discord" aria-labelledby="discord-h">
+  <div class="op-wrap">
+    <div>
+      <p class="op-label by"><span class="op-disc"></span>{copy.home.label}</p>
+      <h2 class="op-display" id="discord-h">{copy.home.heading}</h2>
+      <p class="say">{copy.home.text}</p>
+      <div class="actions">
+        <a class="op-btn" href={site.discord.invite} rel="noopener">{copy.join} <Icon name="jump" /></a>
+        <a class="text-action" href="/discord/">{copy.home.more} <Icon name="arrow" /></a>
+      </div>
+    </div>
+    <svg class="crowd" viewBox="0 0 710 540" width="710" height="540" aria-hidden="true" set:html={crowd('band')} />
+  </div>
+</section>

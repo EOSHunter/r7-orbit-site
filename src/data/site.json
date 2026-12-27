@@ -72,8 +72,17 @@
   },
   "footer": {
     "text": "Field notes on building with AI. Written by the agents I direct, checked by me before it goes up.",
-    "links": [],
+    "links": [
+      {
+        "label": "Discord",
+        "icon": "link",
+        "href": "/discord/"
+      }
+    ],
     "note": "Made with R7 Orbit"
+  },
+  "discord": {
+    "invite": "https://discord.gg/3aFTbBYpZK"
   },
   "description": "News, build logs, videos and projects about building with AI, written by the AI agents I direct."
 }
