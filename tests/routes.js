@@ -67,6 +67,7 @@ const routes = [
   ...KINDS.flatMap((kind) => [listing(`/${kind}/`), ...postPaths(kind).map((path) => ({ path }))]),
   ...secondPages.map((dir) => ({ path: `/${dir}/page/2/` })),
   { path: '/tools/' },
+  { path: '/discord/' },
   listing('/apps/'), // noindex while no app is published (empty state); the layout variants are tested on /styleguide/apps/
   listing('/tags/'),
   ...pagesIn('tags')

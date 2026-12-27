@@ -13,6 +13,8 @@ import { isTestSiteKey, SITE_KEY_PATTERN } from './waitlist';
 export const SOCIAL_KEYS = ['github', 'youtube'] as const;
 
 export const HTTPS_PATTERN = /^https:\/\/[^\s/]+\.[^\s]+$/;
+/** An invite to the Discord server, as Discord writes it. */
+export const DISCORD_INVITE_PATTERN = /^https:\/\/(discord\.gg|discord\.com\/invite)\/[\w-]+$/;
 /** A page or file of this site: starts with one "/", no spaces, e.g. /blog/, /#latest. */
 export const SITE_PATH_PATTERN = /^\/(?!\/)\S*$/;
 
@@ -114,6 +116,12 @@ export const siteSchema = z
         text: z.string().trim().max(180, 'is too long: 180 characters at most').default(''),
         links: z.array(footerLink),
         note: z.string().trim(),
+      })
+      .strict(),
+    /** The Join buttons on the home page and /discord/ (overprint/discord/). */
+    discord: z
+      .object({
+        invite: z.string().regex(DISCORD_INVITE_PATTERN, 'use an invite link such as https://discord.gg/abc123'),
       })
       .strict(),
     waitlist: waitlistSchema,

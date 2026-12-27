@@ -379,6 +379,14 @@ Only reviewed results from new runs go in `src/data/benchmarks/`. One result per
 
 [Publishing from Relay](BENCHMARKS.md) uses a local review and a checked branch. The reader stays static. Each playable build opens on its own origin. The launch catalog matches the seven Revision D briefs in Relay.
 
+## The Discord page (2026-12-27)
+
+Hunter asked for a Discord section on the homepage, a page about the new community and a link in the footer. The homepage band (`overprint/discord/Invite.astro`) and the page at `/discord/` (`Community.astro`) read their words from `overprint/discord/copy.json`. The footer link goes to the page, not straight to Discord, so people can see what is in the server first. The page is not in the header, which is full.
+
+The Join buttons use one address, `discord.invite` in Site settings, so a new invite is one change in `/admin`. It is not in `links`, because those are listed as Hunter's own profiles in the structured data. The page loads nothing from Discord, so it has no member count and no server widget. Its channels, roles and rules are typed by hand: when the server changes, change `copy.json` too.
+
+The faces are the server's own emojis, drawn in code (`faces.ts`). `node overprint/discord/make-share.mjs` redraws the share image from the same artwork.
+
 ## Tools, the page for apps people download (2026-12-26)
 
 Hunter asked for one page where people can find his small Windows apps, with a page and a download for each. `/tools/` is in the menu between Projects and News and is drawn by `overprint/tools/Toolbox.astro`. The apps are listed in `src/lib/tools.ts`: R7 Trash Day, R7 Still Running and R7 Loose Ends. Each is still a normal `projects` entry at `/projects/<slug>/`, so it also shows in Projects, search and the sitemap, and a draft entry drops off the Tools page. R7 Showtime was the fourth. Hunter took it off the site on December 27, 2026 because only he will use it. The Apps page stays for things that run in the browser.

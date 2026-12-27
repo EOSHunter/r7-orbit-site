@@ -1,0 +1,112 @@
+{
+  "home": {
+    "label": "New community",
+    "heading": "Join the Discord",
+    "text": "A place for people who make games, apps and art with AI. Show what you're building, get help when it breaks and see what everyone else is making.",
+    "more": "See what's inside"
+  },
+  "join": "Join the Discord",
+  "title": "Join the R7 Orbit Discord",
+  "description": "A Discord server for people who make games, apps and art with AI. See what's in it, which roles you can pick and how to join.",
+  "hero": "Vibecode in *good company*",
+  "lead": "The R7 Orbit Discord is for people who make games, apps and art by telling an AI what they want. Bring a finished project, a broken one or an idea you haven't started.",
+  "note": "It's new. The server opened in December 2026.",
+  "channelsLink": "See what's inside",
+  "channels": {
+    "heading": "Find your channel",
+    "groups": [
+      {
+        "face": "love",
+        "title": "Show and tell",
+        "items": [
+          { "channel": "showcase", "text": "Post what you're making." },
+          { "channel": "wins", "text": "Tell people when something finally works." },
+          { "channel": "general", "text": "Talk about anything else." }
+        ]
+      },
+      {
+        "face": "cry",
+        "title": "Get unstuck",
+        "items": [
+          { "channel": "ai-help", "text": "Ask about AI or the project you're working on." },
+          { "channel": "resources", "text": "Swap guides, tools and links." },
+          { "channel": "server-help", "text": "Ask about roles or how the server works." }
+        ]
+      },
+      {
+        "face": "wow",
+        "title": "Keep up",
+        "items": [
+          { "channel": "announcements", "text": "Hear what's new from R7 Orbit." },
+          { "channel": "new-posts", "text": "Catch up on AI news." },
+          { "channel": "news", "text": "See what's changing in the server." },
+          {
+            "channel": "stillwater-updates",
+            "text": "Follow Stillwater, a game set in the Poolrooms.",
+            "link": { "label": "Where to start in Stillwater", "href": "/blog/stillwater-first-swim/" }
+          }
+        ]
+      },
+      {
+        "face": "smile",
+        "title": "Talk about Relay",
+        "items": [
+          {
+            "channel": "updates",
+            "text": "See what's changing in Relay, a Windows app for building with AI.",
+            "link": { "label": "What Relay does", "href": "/relay/" }
+          },
+          { "channel": "ideas", "text": "Read what testers want next. Posting needs the Relay role." },
+          { "channel": "feedback", "text": "Read how testing is going. Posting needs the Relay role." },
+          { "channel": "relay-access", "text": "Ask for the Relay role if you're already testing it." }
+        ]
+      },
+      {
+        "face": "laugh",
+        "title": "Hang out in voice",
+        "voice": true,
+        "items": [
+          { "channel": "General", "text": "Drop in and talk about anything." },
+          { "channel": "Mission Control", "text": "Build together and share your screen." },
+          { "channel": "Ladybug", "text": "Help each other fix what's broken." },
+          { "channel": "The Arcade", "text": "Play each other's games." },
+          { "channel": "Radio Silence", "text": "Work side by side with your mics off." }
+        ]
+      }
+    ]
+  },
+  "roles": {
+    "heading": "Pick your roles",
+    "text": "When you join, you'll say how long you've been vibecoding and what you do. Your roles show other people what you're into, and you can change them later under Channels & Roles.",
+    "items": [
+      { "face": "wow", "name": "Noob", "text": "New to vibecoding" },
+      { "face": "sideeye", "name": "Veteran", "text": "Been at it a while" },
+      { "face": "crash", "name": "Game Dev", "text": "Makes games" },
+      { "face": "smile", "name": "Builder", "text": "Makes apps, sites or tools" },
+      { "face": "love", "name": "Creative", "text": "Makes art, video or music" },
+      { "face": "laugh", "name": "Streamer", "text": "Streams vibecoding" },
+      { "face": "cry", "name": "Playtester", "text": "Tests other people's games" }
+    ]
+  },
+  "steps": {
+    "heading": "Your first few minutes",
+    "items": [
+      {
+        "title": "Accept the invite",
+        "text": "You'll need a Discord account. It's free, and Discord works in a browser or its app."
+      },
+      {
+        "title": "Pick your roles",
+        "text": "Choose the ones that fit. You can also skip the questions and do it later."
+      },
+      {
+        "title": "Agree to the rules",
+        "text": "There are seven. Be kind, don't spam, keep it safe for work, credit other people's work and never post passwords or API keys. The full list is in #rules."
+      },
+      {
+        "title": "Say hi",
+        "text": "Tell #general what you're making. When you have something to show, post it in #showcase."
+      }
+    ]
+  }
+}

@@ -1,0 +1,341 @@
+/* The Discord page and the homepage's Discord band. Everything sits under .discord so nothing leaks into the site. */
+.op .discord {
+  .by {
+    margin-bottom: var(--op-space-12);
+  }
+  .say {
+    max-width: 58ch;
+    font-size: var(--copy);
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  .crowd {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .face {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: var(--rule);
+  }
+
+  /* ---------- the artwork, where a small bubble can be pressed ---------- */
+  [data-crowd] {
+    position: relative;
+  }
+  [data-crowd] svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+  [data-bubble] {
+    transition: transform var(--op-quick);
+  }
+  [data-swap] {
+    position: absolute;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+  }
+  @media (hover: hover) {
+    [data-crowd]:has([data-swap='1']:hover) [data-bubble='1'],
+    [data-crowd]:has([data-swap='2']:hover) [data-bubble='2'],
+    [data-crowd]:has([data-swap='3']:hover) [data-bubble='3'],
+    [data-crowd]:has([data-swap='4']:hover) [data-bubble='4'] {
+      transform: translate(-3px, -3px) scale(1.05);
+    }
+  }
+  .intro .op-caption {
+    margin: var(--op-space-16) 0 0;
+    font-size: var(--op-size-caption);
+  }
+
+  /* ---------- the channels ---------- */
+  .rooms {
+    border-top: var(--rule);
+    padding-bottom: var(--op-space-64);
+  }
+  .groups {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-block: var(--rule);
+  }
+  .groups > li {
+    display: grid;
+    grid-template-columns: clamp(4.5rem, 8vw, 7rem) minmax(0, 1fr);
+    gap: var(--op-space-24);
+    align-items: start;
+    padding: var(--op-space-32) var(--op-space-32) var(--op-space-24) 0;
+  }
+  .groups > li:nth-child(even) {
+    border-left: var(--hair);
+    padding-inline: var(--op-space-32) 0;
+  }
+  .groups > li:nth-child(n + 3) {
+    border-top: var(--hair);
+  }
+  .groups h3 {
+    font-size: clamp(1.75rem, 2.65vw, 2.5rem);
+    margin-bottom: var(--op-space-8);
+  }
+  dl {
+    margin: 0;
+  }
+  dl > div {
+    padding-block: var(--op-space-12);
+  }
+  dl > div + div {
+    border-top: var(--hair);
+  }
+  dt {
+    font-weight: 650;
+    font-size: var(--op-size-body);
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+  dt span {
+    margin-right: 0.04em;
+    color: var(--op-cobalt);
+  }
+  .speaker {
+    display: inline-block;
+    width: 1.1em;
+    height: 1.1em;
+    margin-right: 0.3em;
+    vertical-align: -0.18em;
+    fill: var(--op-cobalt);
+    stroke: var(--op-cobalt);
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+  }
+  .speaker path + path {
+    fill: none;
+  }
+
+  /* The voice channels take the whole last row, side by side. */
+  .groups > .voice {
+    grid-column: 1 / -1;
+    padding-right: 0;
+  }
+  .voice h3 {
+    margin-bottom: var(--op-space-16);
+  }
+  .voice dl {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    column-gap: var(--op-space-24);
+  }
+  .voice dl > div {
+    border-top: var(--hair);
+  }
+  dd {
+    margin: var(--op-space-4) 0 0;
+    font-size: var(--op-size-ui);
+    line-height: 1.45;
+    color: var(--op-slate);
+    text-wrap: pretty;
+  }
+  dd a {
+    color: var(--op-link);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+  dd a:hover {
+    text-decoration-thickness: 0.15em;
+  }
+
+  /* ---------- the roles ---------- */
+  .roles {
+    border-block: var(--rule);
+    background: var(--op-pool);
+    padding-block: var(--op-space-16) var(--op-space-64);
+  }
+  .badges {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: var(--op-space-16);
+    margin-top: var(--op-space-32);
+  }
+  .badges .face {
+    box-shadow: 5px 5px var(--op-key);
+  }
+  .badges h3 {
+    margin-top: var(--op-space-16);
+    font-size: clamp(1.25rem, 1.95vw, 1.75rem);
+    white-space: nowrap;
+  }
+  .badges p {
+    margin-top: var(--op-space-4);
+    font-size: var(--op-size-ui);
+    line-height: 1.35;
+    text-wrap: pretty;
+  }
+
+  /* ---------- what to do first ---------- */
+  .start {
+    background: var(--op-key);
+    color: var(--op-paper);
+    padding-block: var(--op-space-16) var(--op-space-64);
+  }
+  .start .section-titlebar h2::before {
+    background: var(--op-ticket);
+  }
+  .start ol {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--op-space-24);
+  }
+  .start li {
+    border-top: 1px solid var(--op-slate);
+    padding-top: var(--op-space-16);
+  }
+  .start .op-label {
+    color: var(--op-pool);
+  }
+  .start h3 {
+    margin-block: var(--op-space-8);
+    font-size: var(--op-size-deck);
+  }
+  .start p {
+    font-size: var(--op-size-ui);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  .start .op-btn {
+    margin-top: var(--op-space-32);
+    border-color: var(--op-ticket);
+    background: var(--op-ticket);
+    color: var(--op-key);
+  }
+  .start .op-btn:hover {
+    border-color: var(--op-paper);
+    background: var(--op-paper);
+    box-shadow: 4px 4px var(--op-signal);
+  }
+  .start :focus-visible {
+    outline-color: var(--op-ticket);
+    box-shadow: none;
+  }
+
+  @media (max-width: 992px) {
+    .groups > li {
+      grid-template-columns: 4rem minmax(0, 1fr);
+      gap: var(--op-space-12) var(--op-space-16);
+      align-content: start;
+      align-items: center;
+      padding: var(--op-space-24) var(--op-space-24) var(--op-space-12) 0;
+    }
+    .groups > li > div {
+      display: contents;
+    }
+    .groups h3 {
+      margin: 0;
+    }
+    .groups dl {
+      grid-column: 1 / -1;
+    }
+    .groups > li:nth-child(even) {
+      padding-left: var(--op-space-24);
+    }
+    .voice dl {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .badges {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      row-gap: var(--op-space-32);
+    }
+    .badges h3 {
+      font-size: 1.5rem;
+    }
+    .start ol {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 640px) {
+    .rooms,
+    .roles,
+    .start {
+      padding-bottom: var(--op-space-48);
+    }
+    .groups {
+      grid-template-columns: 1fr;
+    }
+    .groups > li,
+    .groups > li:nth-child(even) {
+      border-left: 0;
+      padding-inline: 0;
+    }
+    .groups > li:nth-child(n + 2) {
+      border-top: var(--hair);
+    }
+    .voice dl {
+      display: block;
+    }
+    .voice dl > div:first-child {
+      border-top: 0;
+    }
+    .badges {
+      grid-template-columns: 1fr;
+      gap: var(--op-space-16);
+    }
+    .badges li {
+      display: grid;
+      grid-template-columns: 4rem minmax(0, 1fr);
+      gap: var(--op-space-16);
+      align-items: center;
+    }
+    .badges .face {
+      box-shadow: 3px 3px var(--op-key);
+    }
+    .badges h3 {
+      margin-top: 0;
+    }
+    .start ol {
+      grid-template-columns: 1fr;
+    }
+    .start .op-btn {
+      width: 100%;
+    }
+  }
+}
+
+/* ---------- the homepage band ---------- */
+.op .discord-band {
+  border-block: var(--rule);
+  background: var(--op-ticket);
+  padding-block: var(--op-space-32);
+
+  > .op-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.82fr);
+    align-items: center;
+    gap: var(--flow);
+  }
+  h2 {
+    font-size: clamp(3rem, 6.6vw, 6.25rem);
+    margin-bottom: var(--op-space-16);
+  }
+  .say {
+    margin-bottom: var(--op-space-24);
+  }
+  .op-btn:not(:disabled):hover {
+    background: var(--op-stock);
+  }
+  @media (max-width: 740px) {
+    > .op-wrap {
+      grid-template-columns: 1fr;
+      gap: var(--op-space-24);
+    }
+    h2 {
+      font-size: min(calc((100vw - 2.5rem) / 6.6), 5rem);
+    }
+    .crowd {
+      max-width: 24rem;
+      margin-inline: auto;
+      order: -1;
+    }
+  }
+}
