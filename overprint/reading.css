@@ -149,6 +149,10 @@
 .sheets .toc-picture-open:hover .toc-picture-hint {
   background: var(--op-ticket);
 }
+.sheets .project-with-cover > .reading-art {
+  grid-area: auto;
+  margin-bottom: var(--op-space-16);
+}
 .sheets :is(.news-hero, .reading-art) figcaption {
   margin: var(--op-space-16) 0 0;
   padding: 0;

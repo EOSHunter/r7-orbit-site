@@ -18,6 +18,7 @@ const used = new Set();
 const selectedScenes = new Map([
   ['/blog/how-duck-hunter-was-built/', 'print-how-duck-hunter-was-built-frostfall'],
   ['/projects/715-am/', 'print-project-715-am-poolrooms'],
+  ['/projects/stillwater/', 'print-project-stillwater-baths'],
   ['/vlogs/so-youve-got-an-ai-that-writes-code-cool-what-if-you-had-ten/', 'print-orbit-showcase'],
 ]);
 

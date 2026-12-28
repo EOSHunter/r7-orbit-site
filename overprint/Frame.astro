@@ -30,7 +30,12 @@ const groups = sections(edition);
 <html lang="en" class:list={{ press: section }}>
   <head>
     <Head {...meta} noindex={import.meta.env.DEV || meta.noindex} />
-    <script is:inline>document.documentElement.classList.add('js');</script>
+    <script is:inline>
+      // Keep the mobile header at its collapsed height until the menu module runs.
+      // If it fails to load, restore the normal list of links.
+      document.documentElement.classList.add('js', 'nav-pending');
+      document.addEventListener('DOMContentLoaded', () => document.documentElement.classList.remove('nav-pending'));
+    </script>
     <slot name="head" />
   </head>
   <body class="op" id="top">

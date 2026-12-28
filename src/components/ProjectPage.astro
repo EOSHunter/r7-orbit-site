@@ -216,21 +216,23 @@ const path = `/projects/${post.id}/`;
     </header>
 
     {!embedded && (
-      <div class="media framed">
-        {cover ? (
-          <img
-            src={cover}
-            srcset={coverSrcset}
-            sizes={coverSrcset && SIZES.page}
-            alt={data.coverAlt ?? ''}
-            width="1280"
-            height="720"
-            decoding="async"
-          />
-        ) : (
-          <MediaPlaceholder />
-        )}
-      </div>
+      <slot name="cover">
+        <div class="media framed">
+          {cover ? (
+            <img
+              src={cover}
+              srcset={coverSrcset}
+              sizes={coverSrcset && SIZES.page}
+              alt={data.coverAlt ?? ''}
+              width="1280"
+              height="720"
+              decoding="async"
+            />
+          ) : (
+            <MediaPlaceholder />
+          )}
+        </div>
+      </slot>
     )}
     {/* Embedded, the panel is the game. In link mode the header's Play button is the only one: the panel keeps the note,
         platforms and controls under the cover, with its heading for screen readers only. */}

@@ -687,9 +687,11 @@ body:has(dialog[open]) {
     grid-row: 2;
     flex-wrap: wrap;
   }
+  .nav-pending .mast .primary,
   .enhanced .primary {
     display: none;
   }
+  .nav-pending .mast .toggle,
   .enhanced .toggle {
     display: flex;
   }

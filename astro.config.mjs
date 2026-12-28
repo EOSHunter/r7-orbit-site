@@ -1,4 +1,4 @@
-import { readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
@@ -108,6 +108,32 @@ function ascentOwnThree() {
   };
 }
 
+// A standalone Studio project has a large above-the-fold image. Avoid four
+// render-blocking stylesheet requests on its first visit. Leave shared CSS cached on
+// other routes and preserve the original cascade and root-relative asset URLs.
+const studioProjectStyles = {
+  name: 'studio-project-styles',
+  hooks: {
+    'astro:build:done'({ dir, pages }) {
+      for (const { pathname } of pages) {
+        if (!/^\/?projects\/[\w-]+\/?$/.test(pathname)) continue;
+        const file = join(fileURLToPath(dir), pathname, 'index.html');
+        if (!existsSync(file)) continue;
+        const html = readFileSync(file, 'utf8');
+        const end = html.indexOf('</head>');
+        if (end < 0 || !html.includes('data-studio-cover')) continue;
+        const links = /<link rel="stylesheet" href="(\/_astro\/[\w.-]+\.css)">/g;
+        const head = html.slice(0, end).replace(links, (link, href) => {
+          const css = readFileSync(new URL(href.slice(1), dir), 'utf8');
+          if (/<\/style|@import\b|url\(\s*['"]?\.\.?\//i.test(css)) return link;
+          return `<style>${css}</style>`;
+        });
+        writeFileSync(file, head + html.slice(end));
+      }
+    },
+  },
+};
+
 // Static output: no server runtime. `site` is a placeholder until the domain is chosen (docs/DECISIONS.md §A).
 export default defineConfig({
   site: site.url,
@@ -115,7 +141,7 @@ export default defineConfig({
   trailingSlash: 'always',
   build: { format: 'directory' },
   // MDX posts can use the article components (src/components/article/). It inherits the markdown config below.
-  integrations: [mdx()],
+  integrations: [mdx(), studioProjectStyles],
   markdown: {
     // Code colours come from CSS variables mapped to the design tokens in src/styles/markdown.css.
     shikiConfig: { theme: 'css-variables', transformers: [siteCodeTransformer] },
