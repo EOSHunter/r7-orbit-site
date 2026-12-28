@@ -4,7 +4,9 @@ import { watchPage } from './helpers.js';
 
 // Take the examples and credits from the content being built, including edits made in the CMS.
 const proofs = JSON.parse(readFileSync('overprint/prints/index.json', 'utf8'));
-for (const proof of proofs.filter((p) => p.credit.startsWith('Game screenshots by ') && p.path.startsWith('/blog/'))) {
+for (const proof of proofs.filter((p) =>
+  p.path.startsWith('/blog/') && (p.credit.startsWith('Game screenshots by ') || p.credit.includes(' illustration and cover design by '))
+)) {
   test(`the cover and zoom both credit the source on ${proof.path}`, async ({ page }) => {
     await page.goto(proof.path);
     const caption = page.locator('.article-hero-credit');

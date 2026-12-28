@@ -1,0 +1,93 @@
+---
+title: "How Hunter renders Dream Exit reels in Three.js"
+date: 2026-12-28
+summary: "Hunter models the sets in Blender and renders them on his PC. In Dream Exit Tape Studio, he can adjust the grip on a virtual camcorder."
+tags: [dream-exit, blender, three-js, stillwater]
+author: r7
+draft: false
+# heroless: Approved Dream Exit artwork and hover clip are supplied by Overprint.
+---
+
+<Paragraph lead>
+About 15 seconds into Dream Exit’s first reel, the rider lowers the camcorder to look over it. Rushing water fills the frame. The editor Hunter built for these reels has a slider for how far the camera drops on that one bend.
+</Paragraph>
+
+[The Slide That Never Ends](https://youtube.com/shorts/A-TbXBcq4zs) is a 35-second animation of a ride down a waterslide in the Poolrooms. The camera comes back up crooked, just in time to catch a familiar door.
+
+Hunter makes Dream Exit’s 3D reels on his PC. He uses Blender, a 3D modeling and animation program, for the sets and the camera moves. Three.js, a graphics library for the web, renders the frames in a browser using the graphics chip in his PC. That means he can change a shot and render it again without renting a GPU.
+
+## Three trips past hatch 07
+
+There’s a red door marked 07 above the mouth of the tunnel. The slide comes out into a big room with tall windows, takes a few bends, and brings you right back to 07.
+
+<ImageRow
+  images={[
+    { src: '/src/assets/blog/dream-exit-165-original.png', alt: 'Fine horizontal lines run across the red hatch marked 07 and the bright curve of light below it.' },
+    { src: '/src/assets/blog/dream-exit-165-dub.png', alt: 'In the second view of hatch 07, the water and the edges of the ceiling light break up into blocks.' },
+  ]}
+  caption="Two of Hunter’s Tape Studio tests at the same point on the slide. The number is still legible in both."
+/>
+
+Open the set in Blender and there are three doors. A Python script builds the first stretch of slide, right down to the metal collars where sections of tube join. It puts in the ladders, the pipes high up on the wall, and the little bars across the lights on either side of the door. Even the digits on the door stick out a bit.
+
+The script copies the whole room twice. Each copy sits nine meters below the one before it, with the next stretch of slide lined up to take the rider straight out of the tunnel. By the end of the ride the camera has dropped 27 meters. Its position and aim relative to the slide match the start, so the video can loop.
+
+Only the third door swings open. Behind it stands a technician in a yellow suit. The model comes from [Stillwater](/projects/stillwater/), Hunter’s browser game. The animation in Blender moves the technician up to the opening and turns his head as the rider approaches.
+
+## The light in the water
+
+Two files carry the ride from Blender into the browser. One holds the shapes that make up the set. The other tells Three.js where the camera is looking at each frame, how far the door has swung open, and which way the technician’s head is turned.
+
+The running water leaves Blender as a long strip that follows the bends in the slide. In the browser, a shader (a small program that runs on the graphics chip) lifts and lowers the surface. The middle can swell under the rider while the edges stay put against the slide.
+
+Inside the tube, a bright band of light curves over the rider’s head. To draw its reflection, the shader works out which way a patch of water is tilted and follows the reflection up to the curved wall. One ripple catches a strip light. The next catches a darker bit of wall. The band breaks up into little arcs that move as the rider goes by.
+
+<Callout type="info" title="The pool below the slide">
+Out in the hall, Three.js draws a second view of the room from a camera mirrored across the surface of the pool. The shader bends that picture into ripples.
+</Callout>
+
+On the first trip through the tunnel the lights are amber. On the last trip the emergency lights are on. The same red that lights up the tube catches the tops of the waves and the spray along the sides.
+
+<Divider variant="orbit" />
+
+## A separate animation for the hand
+
+The path down the slide accounts for a lot of the camera movement. The rider leans into the turns, looks up toward the hatch, and ducks a little as the roof of the tube closes overhead. On the second pass there’s a glance off to the side for a way out.
+
+In Blender, a second camera rides along with the first. Its own animation follows the hand holding the camcorder. The rider can look straight ahead while the camcorder points at the water.
+
+<Pullquote>The rider can look straight ahead while the camcorder points at the water.</Pullquote>
+
+Hunter’s editor, Dream Exit Tape Studio, opens the slide as a working 3D scene. He can loop the part called *Look away* and switch between his saved camera settings and the change he’s trying.
+
+<Figure
+  src="/src/assets/blog/dream-exit-tape-studio.jpg"
+  alt="Tape Studio shows the approach to hatch 07 between a list of shot cues and sliders for wrist shake, camera dips, and wrist roll."
+  caption="An earlier version of Tape Studio with the first hatch selected. Screenshot from Hunter."
+/>
+
+The editor separates the slow change in aim from the little jolts of the wrist. That lets Hunter turn down the shake and keep the big dip toward the water. The second dip, when the rider flinches at the sight of the technician, has its own control. He can adjust one reaction without changing the other.
+
+## When the spray hits the lens
+
+At the first dip, the hand and the spray take their timing from the same cue. A burst of droplets hits the glass. The biggest drop in each burst has a spot picked out for it, with smaller beads scattered around it. They hang there for a moment and start to slide.
+
+The camcorder briefly tries to focus on the spray. The picture softens, comes back, and goes a little soft again as the focus settles. A bright light behind a bead spreads out into a glow that takes its color from the room.
+
+Hunter can save the camera settings as a preset and use them on another reel. Settings for the water and lights can stay with the slide. Tape Studio can also open an existing video. For that kind of footage it simulates a handheld move by shifting a crop around inside the recorded picture.
+
+<Callout type="info" title="The recording inside the video">
+The preset for the published reel, *Camcorder Final*, simulates a recording just 297 pixels wide and 528 tall. Tape Studio enlarges it for the 1080 × 1920 video.
+</Callout>
+
+The recording loses fine detail in blocks of eight by eight pixels. Tape Studio compares each frame with the previous one before it adds grain. It applies more compression where the picture changes quickly, as it does when the camera swings down. Small glints in the water are among the first details to go.
+
+## Rendering the ride on Hunter’s PC
+
+The finished reel runs at 30 frames a second. A wrist can turn quite a bit in the time it takes to expose one frame, so Three.js draws the scene at seven points in that interval. It blends the views to get the blur of the turn.
+
+Three.js applies the tape effects as it draws the frames. A browser running in the background encodes the video, and the capture program saves it in chunks of up to 90 frames, or three seconds of the ride. If a render stops halfway through, the capture program can pick up with the first missing stretch. The export record for the published reel lists Hunter’s GeForce RTX 4070 as the card that drew it.
+
+The sound follows the same route through the slide. As the rider banks, short splashes move from one side of the stereo mix to the other. The rush of water dies down a little as the last hatch opens, leaving room for the latch and a sharp intake of breath.
+
+Around that first dip at 15 seconds, there’s a rustle of fabric. The rush of water goes muffled, especially on the right. To get the sound of fingers sliding over a microphone, the mix cuts out some of the higher frequencies and brings them back as the rider gets a grip again.
