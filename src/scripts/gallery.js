@@ -1,6 +1,6 @@
 /*
   Screenshot gallery: thumbnails open one <dialog> (showModal makes the rest of the page inert, so focus stays inside).
-  Esc closes, Left and Right (or the buttons) step through, Tab wraps, focus returns to the thumbnail. No network.
+  Esc closes, Left and Right (or the buttons) step through, Tab wraps, focus returns to the thumbnail.
 */
 (function () {
   'use strict';
@@ -23,6 +23,13 @@
       index = (i + thumbs.length) % thumbs.length;
       var thumb = thumbs[index];
       var media = thumb.querySelector('.media').cloneNode(true);
+      // In the dialog use the original image instead of the small grid thumbnail.
+      var full = media.querySelector('img[data-thumbnail]');
+      if (full) {
+        full.removeAttribute('sizes');
+        full.removeAttribute('srcset');
+        full.src = full.dataset.thumbnail;
+      }
       media.removeAttribute('aria-hidden');
       media.setAttribute('role', 'img');
       media.setAttribute('aria-label', thumb.getAttribute('data-alt'));

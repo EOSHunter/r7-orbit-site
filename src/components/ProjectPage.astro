@@ -15,6 +15,7 @@ import PlayPanel from './PlayPanel.astro';
 import WebGLHelp from './WebGLHelp.astro';
 import PostCard from './PostCard.astro';
 import ProjectJsonLd from './ProjectJsonLd.astro';
+import ProjectTrailer from './ProjectTrailer.astro';
 import Sections from './Sections.astro';
 import StatusMark from './StatusMark.astro';
 import WaitlistForm from './WaitlistForm.astro';
@@ -234,6 +235,7 @@ const path = `/projects/${post.id}/`;
         </div>
       </slot>
     )}
+    {data.trailer && <ProjectTrailer trailer={data.trailer} title={plainTitle(data.title)} shots={shots} />}
     {/* Embedded, the panel is the game. In link mode the header's Play button is the only one: the panel keeps the note,
         platforms and controls under the cover, with its heading for screen readers only. */}
     {playProps && (
@@ -263,7 +265,7 @@ const path = `/projects/${post.id}/`;
           </section>
         )}
 
-        {shots.length > 0 && (
+        {!data.trailer && shots.length > 0 && (
           <section class="block" aria-labelledby="shots-h">
             <h2 class="section-title" id="shots-h">
               Screenshots

@@ -3,6 +3,7 @@
 // previous/next (src/scripts/gallery.js). Every item needs alt text. Leave `src` out to show the placeholder plate.
 import Icon from './Icon.astro';
 import MediaPlaceholder from './MediaPlaceholder.astro';
+import { publicSrcset } from '../lib/media-srcset';
 
 interface Shot {
   /** A local image path. Omit it for the placeholder plate. */
@@ -17,15 +18,17 @@ interface Props {
   shots: Shot[];
   /** Names the dialog for screen readers. */
   label?: string;
+  thumbnailSizes?: string;
 }
 
-const { shots, label = 'Screenshots' } = Astro.props;
+const { shots, label = 'Screenshots', thumbnailSizes } = Astro.props;
+const sources = thumbnailSizes ? await Promise.all(shots.map((shot) => publicSrcset(shot.src))) : [];
 ---
 
 <div class="gallery-wrap" data-gallery>
   <div class="gallery">
     {
-      shots.map((shot) => (
+      shots.map((shot, index) => (
         <figure>
           <button
             class="shot"
@@ -37,7 +40,13 @@ const { shots, label = 'Screenshots' } = Astro.props;
             aria-haspopup="dialog"
           >
             <div class="media">
-              {shot.src ? (
+              {shot.src && thumbnailSizes ? (
+                <>
+                  <img data-thumbnail={shot.src} data-sources={sources[index]} sizes={thumbnailSizes}
+                    alt="" width={shot.width} height={shot.height} decoding="async" />
+                  <noscript><img src={shot.src} alt="" loading="lazy" /></noscript>
+                </>
+              ) : shot.src ? (
                 <img src={shot.src} alt="" width={shot.width} height={shot.height} loading="lazy" decoding="async" />
               ) : (
                 <MediaPlaceholder />

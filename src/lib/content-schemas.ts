@@ -197,6 +197,12 @@ export function postSchemas<R extends z.ZodType, I extends z.ZodType>({
         started: isoDate.optional(),
         shipped: isoDate.optional(),
         role: z.string().optional(),
+        trailer: z.object({
+          src: z.string().regex(/^\/media\/projects\/[a-z0-9/-]+\.mp4$/),
+          poster: z.string().regex(/^\/media\/projects\/[a-z0-9/-]+\.(?:webp|jpg|png|avif)$/),
+          captions: z.string().regex(/^\/media\/projects\/[a-z0-9/-]+\.vtt$/),
+          note: z.string().trim().min(1),
+        }).optional(),
         gallery: z.array(z.object({ src: z.string(), alt: z.string(), caption: z.string().optional() })).default([]),
         timeline: z.array(z.object({ date: isoDate, text: z.string() })).default([]),
         // Playable projects (a game or an app on its own address, or a page of this site). All optional: without playUrl

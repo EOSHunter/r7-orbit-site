@@ -27,6 +27,7 @@ export type ProjectData = Common & PlayFields & {
   started?: Date;
   shipped?: Date;
   role?: string;
+  trailer?: { src: string; poster: string; captions: string; note: string };
   gallery: { src: string; alt: string; caption?: string }[];
   timeline: { date: Date; text: string }[];
 };

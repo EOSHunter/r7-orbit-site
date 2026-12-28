@@ -122,10 +122,23 @@ const studioProjectStyles = {
         const html = readFileSync(file, 'utf8');
         const end = html.indexOf('</head>');
         if (end < 0 || !html.includes('data-studio-cover')) continue;
+        // Astro includes the article block library even for plain Markdown projects.
+        // The bundle also contains Markdown styles beginning at :root. Preserve
+        // those, and keep the entire bundle if the block selectors ever change.
+        const hasArticleBlocks = /\bclass="[^"]*\bart-/.test(html.slice(end));
         const links = /<link rel="stylesheet" href="(\/_astro\/[\w.-]+\.css)">/g;
         const head = html.slice(0, end).replace(links, (link, href) => {
-          const css = readFileSync(new URL(href.slice(1), dir), 'utf8');
+          let css = readFileSync(new URL(href.slice(1), dir), 'utf8');
           if (/<\/style|@import\b|url\(\s*['"]?\.\.?\//i.test(css)) return link;
+          if (!hasArticleBlocks && css.startsWith('.art-heading{')) {
+            const boundary = css.indexOf(':root{');
+            if (boundary > 0) {
+              const blocks = css.slice(0, boundary);
+              const rules = Array.from(blocks.matchAll(/(?:^|[{}])([^{}]+)\{/g), (match) => match[1]);
+              if (rules.every((rule) => rule.startsWith('@') || rule === 'to' ||
+                rule.split(',').every((selector) => selector.includes('.art-')))) css = css.slice(boundary);
+            }
+          }
           return `<style>${css}</style>`;
         });
         writeFileSync(file, head + html.slice(end));

@@ -672,6 +672,20 @@ const projectFields: CmsField[] = [
     hint: 'e.g. Solo, Design and code.',
   }),
   field({
+    name: 'trailer',
+    label: 'Game trailer',
+    widget: 'object',
+    required: false,
+    collapsed: true,
+    hint: 'Use files already in /media/projects/. Leave this group empty for projects without a trailer.',
+    fields: [
+      field({ name: 'src', label: 'MP4 path', widget: 'string' }),
+      field({ name: 'poster', label: 'Poster path', widget: 'string' }),
+      field({ name: 'captions', label: 'English captions path (.vtt)', widget: 'string' }),
+      field({ name: 'note', label: 'Viewer note', widget: 'string' }),
+    ],
+  }),
+  field({
     name: 'gallery',
     label: 'Gallery',
     widget: 'list',

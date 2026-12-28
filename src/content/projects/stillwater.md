@@ -25,6 +25,30 @@ controls:
   - { key: V, action: Toggle your microphone in co-op }
   - { key: Esc or P, action: Open the pause menu }
   - { key: Touch, action: Drag on the left to move and on the right to look }
+trailer:
+  src: /media/projects/stillwater/trailer.mp4
+  poster: /media/projects/stillwater/poster.webp
+  captions: /media/projects/stillwater/trailer.vtt
+  note: "The trailer includes a jump scare and a loud scream. The multiplayer scenes were staged with bots and scripted gameplay."
+gallery:
+  - src: /media/projects/stillwater/co-op-exploration.webp
+    alt: "Three players in teal, red, and yellow suits wade past a pink flamingo float toward a spiral staircase."
+    caption: Co-op Exploration
+  - src: /media/projects/stillwater/tube-racing.webp
+    alt: "A rider in yellow reaches the crest of a waterslide as the racers ahead go airborne in their inner tubes."
+    caption: Tube Racing
+  - src: /media/projects/stillwater/pool-soccer.webp
+    alt: "A defender in a green suit stands between a striped beach ball and the goal in the shallow pool."
+    caption: Pool Soccer
+  - src: /media/projects/stillwater/water-wars.webp
+    alt: "A player aims a water blaster at a rival in pink beside the tiled wall marked B."
+    caption: Water Wars
+  - src: /media/projects/stillwater/nightfall.webp
+    alt: "A flashlight picks out a yellow float and the mouth of a blue spiral slide in the dark pool."
+    caption: Nightfall
+  - src: /media/projects/stillwater/after-hours.webp
+    alt: "The water level is low in the tank above Drain Baths and high in the tank above Drain Lanes."
+    caption: After Hours
 ---
 
 Stillwater is a first-person browser game set in a maze of flooded baths. In the first pool, the Lido, four passages lead out at water level. A fifth exit is up on the balcony.
