@@ -1,5 +1,11 @@
 # Decisions
 
+## Dec 28, 2026. WebGL 2 help at Play
+
+Game projects and game blocks share `WebGLHelp.astro` beside Play. Keep the browser steps in HTML so they also work without scripts. Check for a WebGL 2 context only when a player starts a game. A failed check opens the guide with keyboard focus. It cannot identify which browser setting, device or driver caused the failure. Games hosted on another origin still have a “Try playing anyway” option. Direct game links on app cards show the guide only after a failed check.
+
+Ascent checks before requesting fullscreen or mouse lock. The 404 runner uses its own renderer’s fallback to open the guide. The runner keeps its own WebGL probe so its prefetched bundle stays self-contained.
+
 ## Dec 23, 2026. Inline links
 
 Links in running text, sources and article captions use Overprint’s cobalt link color and a visible underline. On hover the blue darkens and the underline thickens. Keep these rules together in `overprint/paper.css` so the order of the page stylesheets cannot hide links. Navigation, cards and buttons keep their own styles.

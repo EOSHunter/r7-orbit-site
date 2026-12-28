@@ -12,6 +12,7 @@ import PreviewBadge from './PreviewBadge.astro';
 import MediaPlaceholder from './MediaPlaceholder.astro';
 import PlayableBadge from './PlayableBadge.astro';
 import PlayPanel from './PlayPanel.astro';
+import WebGLHelp from './WebGLHelp.astro';
 import PostCard from './PostCard.astro';
 import ProjectJsonLd from './ProjectJsonLd.astro';
 import Sections from './Sections.astro';
@@ -185,6 +186,7 @@ const path = `/projects/${post.id}/`;
             <a
               class="btn solid lg"
               href={embedded ? '#play' : data.playUrl}
+              data-webgl-launch={(appType === 'game' && !embedded && !onSite) || undefined}
               target={embedded || onSite ? undefined : '_blank'}
               rel={embedded || onSite ? undefined : 'noopener'}
             >
@@ -210,6 +212,7 @@ const path = `/projects/${post.id}/`;
           )}
         </div>
       )}
+      {appType === 'game' && !embedded && <WebGLHelp />}
     </header>
 
     {!embedded && (
@@ -233,7 +236,7 @@ const path = `/projects/${post.id}/`;
         platforms and controls under the cover, with its heading for screen readers only. */}
     {playProps && (
       <div id="play">
-        <PlayPanel {...playProps} showHeading={embedded && !edition} showButton={embedded} />
+        <PlayPanel {...playProps} game={appType === 'game'} showHeading={embedded && !edition} showButton={embedded} />
       </div>
     )}
 

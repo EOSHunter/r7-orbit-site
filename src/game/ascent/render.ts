@@ -61,6 +61,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { Pass } from 'three/examples/jsm/postprocessing/Pass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { CSM } from 'three/examples/jsm/csm/CSM.js';
+import { hasWebGL } from '../../lib/webgl';
 import { createAgentView, type AgentModel } from './agent';
 import type { AgentAnimation } from './agent-anim';
 import type { OrbitCamera } from './camera';
@@ -108,19 +109,6 @@ export interface ViewOptions {
   reducedMotion?: () => boolean;
   /** The graphics to start with (default high). */
   quality?: GraphicsSetting;
-}
-
-/** Whether this browser can give a WebGL 2 context (three.js needs one). Asked on a throwaway canvas, then released. */
-export function hasWebGL(doc: Document): boolean {
-  try {
-    const probe = doc.createElement('canvas');
-    const gl = probe.getContext('webgl2');
-    if (!gl) return false;
-    gl.getExtension('WEBGL_lose_context')?.loseContext();
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 /** A token colour (sRGB, 0-1) as a three.js colour in its linear working space. */

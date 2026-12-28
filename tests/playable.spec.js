@@ -25,6 +25,20 @@ async function serveGame(page) {
 
 const embed = (page) => page.locator('[data-fixture="embed"] [data-play]');
 
+test('all published game projects have one guide at their primary Play control', async ({ page }) => {
+  const dir = new URL('../src/content/projects/', import.meta.url);
+  for (const file of readdirSync(dir).filter((name) => /\.mdx?$/.test(name))) {
+    const { frontmatter: data } = parseFrontmatter(readFileSync(new URL(file, dir), 'utf8'));
+    if (data.draft || data.appType !== 'game' || !data.playUrl) continue;
+    const path = `/projects/${file.replace(/\.mdx?$/, '')}/`;
+    if (!existsSync(new URL(`../dist${path}index.html`, import.meta.url))) continue;
+    await page.goto(path);
+    const panel = page.locator(data.playMode === 'link' ? '.project-head' : '#play');
+    await expect(panel.locator('[data-webgl-help] summary'), file).toBeVisible();
+    await expect(panel.locator('[data-webgl-help]'), file).toHaveJSProperty('open', false);
+  }
+});
+
 test('the facade loads nothing from the game until Play is pressed', async ({ page }) => {
   const hits = await serveGame(page);
   const requests = [];
@@ -91,7 +105,7 @@ test('Play works from the keyboard', async ({ page }) => {
   await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).toBe('IFRAME');
 });
 
-test('link mode shows only the button: no facade, no iframe, no script work', async ({ page }) => {
+test('link mode offers the guide and a direct link without a facade or iframe', async ({ page }) => {
   const hits = await serveGame(page);
   await page.goto(FIXTURE, { waitUntil: 'networkidle' });
   const panel = page.locator('[data-fixture="link"] [data-play]');
@@ -100,6 +114,7 @@ test('link mode shows only the button: no facade, no iframe, no script work', as
   await expect(link).toHaveAttribute('target', '_blank');
   await expect(link).toHaveAttribute('rel', /noopener/);
   await expect(panel.locator('.play-stage, iframe, button')).toHaveCount(0);
+  await expect(panel.locator('[data-webgl-help] summary')).toBeVisible();
   await expect(panel.getByText('Opens in a new tab')).toBeVisible();
   expect(hits).toEqual([]);
 });
@@ -176,6 +191,8 @@ test.describe('without JavaScript', () => {
     await expect(fallback).toBeVisible();
     await expect(fallback).toHaveAttribute('href', PLAY_URL);
     await expect(panel.locator('iframe')).toHaveCount(0);
+    await panel.locator('[data-webgl-help] summary').click();
+    await expect(panel.locator('[data-webgl-help] dl')).toBeVisible();
   });
 });
 

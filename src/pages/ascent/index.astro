@@ -8,6 +8,7 @@
 // /styleguide/ascent/ is the same game with a debug readout, for the tests and for tuning.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageBlocks from '../../components/PageBlocks.astro';
+import WebGLHelp from '../../components/WebGLHelp.astro';
 import { site } from '../../data/site';
 import { APP_TYPES } from '../../lib/app-types';
 import { getApps } from '../../lib/content-queries';
@@ -91,6 +92,7 @@ const jsonLd = [
       </div>
     </div>
 
+    <WebGLHelp />
     <div id="ascent-howto" class="prose ascent-below">
       <PageBlocks blocks={body} contexts={contexts} />
       <PageBlocks blocks={credits} contexts={contexts} paragraphs="t-meta" />
@@ -170,10 +172,12 @@ const jsonLd = [
 <script>
   import type { AgentModel, AscentHandle, Climb } from '../../game/ascent/index';
   import { enterPlay, hasKeyboardAndMouse, leavePlay } from '../../game/ascent/gesture';
+  import { checkWebGL, showWebGLHelp } from '../../lib/webgl';
 
   const host = document.querySelector<HTMLElement>('[data-ascent-host]');
   const poster = document.querySelector<HTMLElement>('[data-ascent-poster]');
   const play = document.querySelector<HTMLButtonElement>('[data-ascent-play]');
+  const help = document.querySelector<HTMLDetailsElement>('[data-webgl-help]')!;
   const loadingLine = document.querySelector<HTMLElement>('[data-ascent-loading]');
   let handle: AscentHandle | null = null;
   let loading = false;
@@ -216,6 +220,12 @@ const jsonLd = [
         credits,
         onLeave: () => leave(),
       });
+      // The renderer can still fail after the initial check. Release the mouse and restore Play for a retry.
+      if (host.querySelector('[data-ascent-state="unsupported"]')) {
+        leave();
+        showWebGLHelp(help);
+        return;
+      }
       handle.start();
     } finally {
       loading = false;
@@ -232,6 +242,7 @@ const jsonLd = [
 
   play?.addEventListener('click', (e) => {
     e.stopPropagation();
+    if (!checkWebGL(help)) return;
     // Now, inside the click: once the game has loaded, the browser would no longer allow either.
     if (host) enterPlay(host, { lock: true, fullscreen: true });
     boot();

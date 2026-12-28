@@ -1,0 +1,143 @@
+---
+// Keep the steps readable without JS. A direct game link on a listing card only needs them if the check fails.
+import WebGLSteps from './WebGLSteps.astro';
+---
+
+<details class="webgl-help" data-webgl-help data-pagefind-ignore>
+  <summary>
+    <span class="help-label">Help with WebGL 2 and hardware acceleration</span>
+    <span class="help-warning">This page couldn’t start WebGL 2. Check your browser’s graphics settings.</span>
+  </summary>
+  <div class="steps">
+    <WebGLSteps />
+    <template>
+      <button type="button" class="op-btn is-alt">
+        Try playing anyway
+      </button>
+    </template>
+  </div>
+</details>
+
+<script>
+  import { checkWebGL } from '../lib/webgl';
+
+  // A page can have several games. Only watch the launch controls in this guide's own panel.
+  for (const help of document.querySelectorAll<HTMLDetailsElement>('[data-webgl-help]')) {
+    const dialog = help.closest<HTMLDialogElement>('[data-webgl-dialog]');
+    const panel = (dialog ?? help).parentElement!;
+    const launches = panel.querySelectorAll<HTMLElement>('[data-webgl-launch]');
+    if (!launches.length) continue;
+    const template = help.querySelector('template')!;
+    const proceed = template.content.querySelector('button')!;
+    let pending: HTMLElement | undefined;
+    let bypass = false;
+    // Only the original control knows how to open its game (in place or in a new tab).
+    proceed.addEventListener('click', () => {
+      dialog?.close();
+      bypass = true;
+      try {
+        pending?.focus({ preventScroll: true });
+        pending?.click();
+      } finally {
+        bypass = false;
+        proceed.remove();
+      }
+    });
+    for (const launch of launches) {
+      launch.addEventListener(
+        'click',
+        (event) => {
+          if (bypass || event.defaultPrevented) return;
+          if (launch instanceof HTMLAnchorElement && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey))
+            return;
+          proceed.remove();
+          if (checkWebGL(help)) return;
+          event.preventDefault();
+          pending = launch;
+          template.before(proceed);
+        },
+        { capture: true },
+      );
+    }
+  }
+</script>
+
+<style>
+  .webgl-help {
+    max-width: 72ch;
+    margin-block: var(--op-space-12);
+    font-size: var(--op-size-ui);
+    overflow-wrap: anywhere;
+  }
+
+  .webgl-help summary {
+    max-width: 100%;
+    width: fit-content;
+    padding-block: var(--op-space-12);
+    font-weight: 650;
+    color: var(--op-link);
+    cursor: pointer;
+  }
+
+  .help-label {
+    text-decoration: underline;
+    text-underline-offset: 0.17em;
+  }
+
+  .webgl-help summary:hover {
+    color: var(--op-marine);
+  }
+
+  .webgl-help summary.is-warning {
+    width: 100%;
+    color: var(--op-text);
+  }
+
+  summary.is-warning .help-label,
+  summary:not(.is-warning) .help-warning {
+    display: none;
+  }
+
+  .steps {
+    display: grid;
+    justify-items: start;
+    gap: var(--op-space-16);
+    padding-block: var(--op-space-12) var(--op-space-24);
+    border-bottom: var(--rule);
+  }
+
+  .steps :global(dl) {
+    margin: 0;
+    border-bottom: var(--hair);
+  }
+
+  .steps :global(dt) {
+    border-top: var(--hair);
+    font-weight: 700;
+    padding-top: var(--op-space-12);
+  }
+
+  .steps :global(dd) {
+    margin: var(--op-space-4) 0 var(--op-space-12);
+  }
+
+  .steps :global(code) {
+    font: 600 var(--op-size-caption)/1.5 var(--op-mono);
+    background: var(--op-ash);
+    padding-inline: var(--op-space-4);
+    user-select: all;
+  }
+
+  :global([data-webgl-dialog]) .webgl-help {
+    margin-block: var(--op-space-24) 0;
+  }
+
+  :global([data-webgl-dialog] > .op-label) {
+    padding-inline-end: var(--target);
+  }
+
+  :global([data-webgl-dialog]) .steps {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+</style>

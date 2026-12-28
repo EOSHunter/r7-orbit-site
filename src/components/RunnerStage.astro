@@ -3,8 +3,9 @@
 // Before anyone asks, it is a poster of inline SVG and CSS (no image, no WebGL, no JavaScript needed to draw it) with one real
 // button, in a box that holds its space (no layout shift). The game itself (three.js, the rover model) is fetched only on the
 // first click, tap, Space or Enter on the stage, and quietly prefetched when the page has gone idle and the stage is near.
-// The words are the game's own (RUNNER_TEXT): this component adds none.
+// The game supplies its own prompts (RUNNER_TEXT). Only a failed renderer reveals the shared browser guide.
 import { RUNNER_TEXT } from '../game/runner/text';
+import WebGLHelp from './WebGLHelp.astro';
 import roverUrl from '../game/runner/assets/rover.glb?url';
 import '../game/runner/runner.css';
 import '../styles/runner-stage.css';
@@ -86,7 +87,12 @@ const stars = Array.from({ length: 34 }, () => ({
   </div>
 </div>
 
+<template data-runner-help>
+  <div class="op-wrap"><WebGLHelp /></div>
+</template>
+
 <script>
+  import { showWebGLHelp } from '../lib/webgl';
   import { shouldPrefetch, startsRun, useTouchWords, type ConnectionInfo } from '../lib/runner-stage';
   // The built chunk's final address, or null in `astro dev` (astro.config.mjs, runnerChunkUrl).
   import chunkUrl from 'virtual:runner-chunk-url';
@@ -140,6 +146,10 @@ const stars = Array.from({ length: 34 }, () => ({
           stage.removeAttribute('tabindex');
           stage.removeAttribute('role');
           stage.removeAttribute('aria-label');
+          const template = document.querySelector<HTMLTemplateElement>('[data-runner-help]')!;
+          const help = template.content.querySelector<HTMLDetailsElement>('[data-webgl-help]')!;
+          template.replaceWith(template.content);
+          showWebGLHelp(help);
           return;
         }
         // The game fades in over the poster (runner-stage.css); the poster goes when that ends, at once with reduced motion.

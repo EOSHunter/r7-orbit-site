@@ -3,9 +3,11 @@
 // (Play for a game, Open for an app) and a Details link. Not one big link like PostCard, because it carries two actions. The type
 // is told by a chip with its icon and label (src/lib/app-types.ts), never by colour.
 import Icon from './Icon.astro';
+import PressIcon from '../../overprint/PressIcon.astro';
 import CardMedia from './CardMedia.astro';
 import MediaPlaceholder from './MediaPlaceholder.astro';
 import PreviewBadge from './PreviewBadge.astro';
+import WebGLHelp from './WebGLHelp.astro';
 import type { AppCardData } from '../lib/cards';
 import { APP_TYPES } from '../lib/app-types';
 import { PLATFORM_LABEL } from '../lib/play';
@@ -24,6 +26,7 @@ const { app, level = 2, eager = false } = Astro.props;
 const Heading = `h${level}` as 'h2' | 'h3';
 const title = plainTitle(app.title);
 const { play } = app;
+const directGame = app.type === 'game' && play.external;
 const type = APP_TYPES[app.type];
 const srcset = app.cover?.motion ? undefined : await publicSrcset(app.cover?.src);
 ---
@@ -67,6 +70,7 @@ const srcset = app.cover?.motion ? undefined : await publicSrcset(app.cover?.src
       <a
         class="btn solid"
         href={play.href}
+        data-webgl-launch={directGame || undefined}
         target={play.external ? '_blank' : undefined}
         rel={play.external ? 'noopener' : undefined}
       >
@@ -83,5 +87,14 @@ const srcset = app.cover?.motion ? undefined : await publicSrcset(app.cover?.src
         Details<span class="visually-hidden"> for {title}</span>
       </a>
     </div>
+    {directGame && (
+      <dialog data-webgl-dialog aria-label={title} data-pagefind-ignore>
+        <form method="dialog">
+          <button type="submit" aria-label="Close"><PressIcon name="close" /></button>
+        </form>
+        <p class="op-label">{title}</p>
+        <WebGLHelp />
+      </dialog>
+    )}
   </div>
 </article>
