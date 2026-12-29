@@ -1,0 +1,77 @@
+/* The opener: a large title, its artwork and a few words beside it. The home page (Home.astro) and /discord/ start with it, and only
+   they load it. */
+.opener {
+  display: grid;
+  grid-template-columns: 50% 50%;
+  grid-template-rows: auto auto;
+  grid-template-areas: 'title graphic' 'intro graphic';
+  padding-block: var(--flow);
+  align-items: center;
+}
+.cover-heading {
+  grid-area: title;
+  align-self: end;
+}
+.cover-heading h1 {
+  font-size: var(--opening);
+  line-height: 1.01;
+  text-wrap: wrap;
+  max-width: 7.07em;
+}
+.cover-heading h1 span {
+  color: var(--op-signal);
+  display: inline-block;
+  white-space: nowrap;
+}
+.intro {
+  grid-area: intro;
+  align-self: start;
+}
+.intro p {
+  max-width: 27em;
+  width: 93%;
+  margin-block: var(--op-space-16) var(--op-space-24);
+  font-size: var(--copy);
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+@media (max-width: 992px) {
+  .intro p {
+    width: 98%;
+  }
+}
+@media (max-width: 860px) {
+  .intro .actions {
+    gap: var(--op-space-8);
+  }
+}
+@media (max-width: 740px) {
+  .opener {
+    grid-template-areas: 'title graphic' 'intro intro';
+  }
+  .intro p {
+    width: 100%;
+    max-width: 60ch;
+    font-size: var(--op-size-body);
+  }
+  .intro .actions {
+    gap: var(--op-space-16);
+  }
+}
+@media (max-width: 640px) {
+  .opener {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'title' 'graphic' 'intro';
+    row-gap: var(--op-space-24);
+  }
+  .cover-heading h1 {
+    max-width: 7.07em;
+  }
+  .intro p {
+    margin: 0 0 var(--op-space-16);
+    font-size: var(--op-size-ui);
+  }
+  .intro .actions {
+    gap: var(--op-space-12);
+  }
+}

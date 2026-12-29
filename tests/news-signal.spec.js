@@ -25,7 +25,10 @@ test('a news item with a topic opens with the same picture as a banner, above th
   await expect(banner.locator('image')).toHaveAttribute('href', '/media/news/topics/models.webp');
   const [b, src] = await Promise.all([page.locator('.news-banner').boundingBox(), page.locator('.source-box').boundingBox()]);
   expect(b.y).toBeLessThan(src.y);
-  expect(Math.round(b.width / b.height)).toBe(4);
+  // The drawing fills its frame: it is 4:1, and once sat as a strip along the top of the 16:9 one.
+  const drawing = await banner.boundingBox();
+  expect(b.height - drawing.height, 'empty space in the frame').toBeLessThan(12); // its border
+  expect(b.width - drawing.width).toBeLessThan(12);
 });
 
 // No two news items share a picture (the author's rule, 2026-11-08): each published item's cover, or its banner's object when it

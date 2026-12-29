@@ -12,6 +12,8 @@ import Icon from './Icon.astro';
 import PreviewBadge from './PreviewBadge.astro';
 import PrevNext from './PrevNext.astro';
 import RelatedPosts from './RelatedPosts.astro';
+import PreloadCover from './PreloadCover.astro';
+import { AVIF_QUALITY } from '../../overprint/covers';
 import Sections from './Sections.astro';
 import SeriesNav from './SeriesNav.astro';
 import ShareRow from './ShareRow.astro';
@@ -41,7 +43,6 @@ import { publicSrcset } from '../lib/media-srcset';
 import { render } from 'astro:content';
 import ImageZoom from './ImageZoom.astro';
 import '../styles/markdown.css';
-import '../styles/orbit-reading.css';
 import '../../overprint/article.css';
 
 interface Props {
@@ -138,6 +139,18 @@ const creditHref = featured ? imageCreditHref(creditData, site.author.name, [...
 // The spread uses both widths in one srcset. It needs only one picture across all breakpoints.
 const sidePicture = featured && (toc || spread) ? await getImage({ src: featured, width: 640, height: 360, fit: 'cover', format: 'webp' }) : undefined;
 const topPicture = featured ? await getImage({ src: featured, width: 1280, height: 720, fit: 'cover', format: 'webp' }) : undefined;
+// The same two sizes in AVIF for the spread, a quarter of the WebP's weight on a phone. The Overprint art is 16:9 already, and asked for
+// without a crop its copies are the ones its cards use (overprint/covers.ts).
+const crop = (width: number) => (featured && featured.width * 9 === featured.height * 16 ? {} : { height: Math.round((width * 9) / 16), fit: 'cover' as const });
+const spreadPicture = featured && spread && topPicture && sidePicture
+  ? {
+      src: topPicture.src,
+      srcset: `${sidePicture.src} 640w, ${topPicture.src} 1280w`,
+      avif: (await Promise.all([672, 1200].map(async (width) =>
+        `${(await getImage({ src: featured, width, ...crop(width), format: 'avif', quality: AVIF_QUALITY })).src} ${width}w`))).join(', '),
+    }
+  : undefined;
+const SPREAD_SIZES = '(min-width: 1480px) 640px, (min-width: 900px) 44vw, 92vw';
 const fullPicture = featured ? await getImage({ src: featured, width: Math.min(featured.width, 1920), format: 'webp' }) : undefined;
 const sideMotion = featured ? motionOf((data as { coverMotion?: string }).coverMotion, `${kind}/${post.id}`) : undefined;
 const zoomLink = fullPicture && featured
@@ -166,6 +179,7 @@ const zoomLink = fullPicture && featured
   current={`/${kind}/`}
   noindex={noindex}
 >
+  {spreadPicture && <PreloadCover slot="head" cover={spreadPicture} sizes={SPREAD_SIZES} />}
   <ArticleJsonLd
     slot="head"
     kind={kind}
@@ -219,15 +233,14 @@ const zoomLink = fullPicture && featured
           </div>
         )}
       </div>
-      {spread && topPicture && sidePicture && zoomLink && (
+      {spreadPicture && zoomLink && (
         <figure class="reading-art">
           <a class="toc-picture-open" {...zoomLink}>
             <CardMedia
               priority
-              sizes="(min-width: 1480px) 640px, (min-width: 900px) 44vw, 92vw"
+              sizes={SPREAD_SIZES}
               cover={{
-                src: topPicture.src,
-                srcset: `${sidePicture.src} 640w, ${topPicture.src} 1280w`,
+                ...spreadPicture,
                 alt: featuredAlt,
                 width: 1280,
                 height: 720,

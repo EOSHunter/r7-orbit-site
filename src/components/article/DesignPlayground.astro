@@ -3,8 +3,9 @@ import SaveGuide from './SaveGuide.astro';
 import CropDiagram from './CropDiagram.astro';
 import { assembleSkill, guideKeys, skillZip } from '../../lib/skill-builder';
 import { starterFiles } from '../../lib/design-starter';
-import '../../styles/card-playground.css';
-import '../../styles/design-playground.css';
+// Printed inside the widget, not imported as a page style: an import puts it on every article, with or without the widget.
+import cardPlaygroundCss from '../../styles/card-playground.css?inline';
+import designPlaygroundCss from '../../styles/design-playground.css?inline';
 
 const titles = { brand: 'Check the byline', art: 'Keep the gap', brief: 'Build a brief', skill: 'Build a skill' };
 interface Props {
@@ -229,6 +230,7 @@ const sampleZip =
       </button>
     </div>
   </div>
+  <style is:inline set:html={cardPlaygroundCss + designPlaygroundCss}></style>
 </section>
 <script>
   import { mountDesignLabs } from '../../scripts/design-playground';

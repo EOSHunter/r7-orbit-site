@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dropEmptyImages, imageProblems, imageSaveCheck, repositoryPath } from './image-rules';
+import { dropEmptyImages, dropEmptyTrailer, imageProblems, imageSaveCheck, repositoryPath } from './image-rules';
 
 const entryOf = (data: Record<string, unknown>, mediaFiles: unknown[] = []) => ({
   get: (key: string) => ({ data: { toJS: () => data }, mediaFiles: { toJS: () => mediaFiles } })[key as 'data'],
@@ -107,5 +107,27 @@ describe('dropEmptyImages (the Decap preSave clean-up)', () => {
   it('keeps a real picture and its alt text, the decorative "" included, and returns nothing when there is nothing to tidy', () => {
     expect(run({ cover: '/media/a.png', coverAlt: '' })).toBeUndefined();
     expect(run({ title: 'T', seoTitle: '' })).toBeUndefined();
+  });
+});
+
+describe('dropEmptyTrailer (the Decap preSave clean-up)', () => {
+  const run = (trailer: unknown) => {
+    const map = (o: Record<string, unknown>): Record<string, unknown> => ({
+      get: (k: string) => o[k],
+      has: (k: string) => k in o,
+      delete: (k: string) => map(Object.fromEntries(Object.entries(o).filter(([key]) => key !== k))),
+      toJS: () => o,
+    });
+    const group = trailer && typeof trailer === 'object' ? map(trailer as Record<string, unknown>) : trailer;
+    const out = dropEmptyTrailer({ entry: { get: () => map({ title: 'T', trailer: group }) } }) as { toJS(): unknown } | undefined;
+    return out?.toJS();
+  };
+
+  it('leaves out a trailer whose boxes are all empty', () => {
+    for (const empty of [undefined, null, {}, { src: '', poster: ' ', captions: '', note: '' }]) expect(run(empty)).toEqual({ title: 'T' });
+  });
+
+  it('keeps one with any part filled in, so the save check can name what is missing', () => {
+    expect(run({ src: '/media/projects/a/trailer.mp4', poster: '' })).toBeUndefined();
   });
 });

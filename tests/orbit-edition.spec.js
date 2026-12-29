@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { isTool } from '../src/lib/tools.ts';
 import { watchPage } from './helpers.js';
 
 test.use({ reducedMotion: 'reduce' });
@@ -18,20 +19,20 @@ test('every linked article tag has a generated topic page', () => {
   }
 });
 
-// Pick detail pages from the rendered collection, so the check follows the editor's published work.
+// About and the small Windows apps' pages (overprint/tools/, overprint/trash/) have a layout of their own.
+const ownLayout = (url) => url === '/about/' || (url.startsWith('/projects/') && isTool(url.split('/')[2]));
+
+// Pick detail pages from the rendered collection, so the check follows the editor's published work: the first card's page, and the
+// first one in the shared layout.
 for (const path of ['/blog/', '/news/', '/learn/', '/projects/', '/vlogs/', '/apps/', '/about/']) {
   test(`Orbit layout and accessibility on ${path}`, async ({ page, baseURL }) => {
     const issues = watchPage(page, baseURL);
     await page.goto(path);
-    const detail = await page
-      .locator(`main a.card[href^="${path}"]`)
-      .first()
-      .getAttribute('href', { timeout: 1000 })
-      .catch(() => null);
-    const paths = detail ? [path, detail] : [path];
+    const cards = await page.locator(`main a.card[href^="${path}"]`).evaluateAll((els) => els.map((el) => el.getAttribute('href')));
+    const paths = [...new Set([path, cards[0], cards.find((url) => !ownLayout(url))])].filter(Boolean);
     for (const url of paths) {
       if (url !== path) await page.goto(url);
-      await expect(page.locator('html.orbit-edition')).toHaveCount(1);
+      if (!ownLayout(url)) await expect(page.locator('html.press main.sheets')).toHaveCount(1);
       await expect(page.locator('main h1')).toHaveCount(1);
       if (url === '/about/') await expect(page.locator('.team-flow')).toBeVisible();
       if (url !== path && ['/blog/', '/news/', '/learn/'].includes(path)) {
@@ -93,5 +94,5 @@ test('article art enlarges and the full text search leads back to the story', as
     await expect(page.locator('[data-zoom-dialog]')).toBeHidden();
   }
   await page.goto('/search/?q=' + encodeURIComponent(title));
-  await expect(page.locator(`[data-search-page] a.search-result[href="${url}"]`).first()).toBeVisible();
+  await expect(page.locator(`main .lookup a.result[href="${url}"]`).first()).toBeVisible();
 });

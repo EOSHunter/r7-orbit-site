@@ -8,6 +8,7 @@ import SectionBand from './sections/SectionBand.astro';
 import type { LearnCardData } from '../lib/cards';
 import { LEARN_FORMATS, type LearnFormat } from '../lib/learn';
 import { usesOrbitLayout } from '../lib/orbit-layout';
+import '../../overprint/learn-hub.css';
 
 interface Props {
   groups: { format: LearnFormat; cards: LearnCardData[]; total: number }[];

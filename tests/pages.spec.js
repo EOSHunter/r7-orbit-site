@@ -21,6 +21,8 @@ for (const { name, path } of PAGES) {
   test(`the rendered ${name} text is exactly the fixture: title, description, robots, headings, paragraphs, links, form text`, async ({
     page,
   }) => {
+    // Search lists the newest posts once its index arrives. It never does here, so the lines are the page's own words.
+    await page.route('**/overprint/find.json', () => {});
     await page.goto(path);
     const lines = await pageTextLines(page);
     const inputs = inputsDigest(['src/data/site.json', `src/content/pages/${name}.md`]);

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { parseFrontmatter } from '@astrojs/markdown-remark';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { definitions } from '../src/lib/sections/definitions.ts';
 import { footerLinks, siteSchema } from '../src/lib/site-settings.ts';
 
 // The settings, read the way the build reads them: the nav and footer are the author's (Site settings in /admin), so whether they
@@ -13,7 +14,8 @@ const FOOTER_APPS = footerLinks(SETTINGS).find((l) => l.href === '/apps/');
 // The hub's words are its page entry's (edited in /admin, Pages > Apps page), so the tests read them from there, not a copy.
 const front = (file) => parseFrontmatter(readFileSync(new URL(`../src/content/pages/${file}`, import.meta.url), 'utf8')).frontmatter;
 const HUB = front('apps.md');
-const HOME_ROW = front('home.md').sections.find((s) => s.type === 'apps');
+// The Apps row block (AppsBlock.astro) is drawn on the block gallery from its example.
+const ROW = definitions.find((d) => d.id === 'apps').example;
 
 // The apps hub. /apps/ shows whatever is published, so its layouts are tested on a fixture: src/pages/styleguide/apps.astro
 // draws the real components with made-up projects (no published content) for none, one, two and five apps, and for several
@@ -149,11 +151,11 @@ test('the primary button goes to the project page where it is embedded; a link-m
   await expect(cards.nth(3).getByRole('link', { name: /^Details/ })).toHaveAttribute('href', '/projects/fixture-link/');
 });
 
-test('images are lazy-loaded except the first row, and every poster frame is 16:9 so nothing shifts', async ({ page }) => {
+test('images are lazy-loaded except the first, and every poster frame is 16:9 so nothing shifts', async ({ page }) => {
   await page.goto(FIXTURE);
   const imgs = variant(page, 'many').locator('.card-media img:not(.media-ph img)');
   await expect(imgs).toHaveCount(3); // first, newest and older have covers
-  expect(await imgs.evaluateAll((els) => els.map((e) => e.getAttribute('loading')))).toEqual(['eager', 'eager', 'lazy']);
+  expect(await imgs.evaluateAll((els) => els.map((e) => e.getAttribute('loading')))).toEqual(['eager', 'lazy', 'lazy']);
   for (const media of await variant(page, 'many').locator('.card-media').all()) {
     const box = await media.boundingBox();
     expect(box.width / box.height, 'a 16:9 frame whether it holds an image or the placeholder').toBeCloseTo(16 / 9, 1);
@@ -394,46 +396,58 @@ test('/apps/ lists what is published: an empty state (noindex) or the apps with 
   expect(sitemap).not.toMatch(/<loc>https?:\/\/[^/<]+\/games\/<\/loc>/);
 });
 
-test('the home Apps row shows only when there are apps, at most three, with its heading and a link to /apps/', async ({ page }) => {
+test('the Apps row block shows only when there are apps, at most as many as it asks for, with its heading and a link to /apps/', async ({ page }) => {
   await page.goto('/apps/');
   const apps = await cardsIn(page.locator('main')).count();
-  await page.goto('/');
-  const teaser = page.locator('[data-apps-teaser]');
-  if (apps === 0 || !HOME_ROW) {
-    await expect(teaser).toHaveCount(0);
-  } else {
-    await expect(cardsIn(teaser)).toHaveCount(Math.min(apps, 3));
-    await expect(teaser.getByRole('link', { name: new RegExp(HOME_ROW.moreLabel) })).toHaveAttribute('href', HOME_ROW.moreUrl);
-    await expect(teaser.getByRole('heading', { level: 2, name: HOME_ROW.heading })).toBeVisible();
-    await expect(teaser.locator('[data-apps-soon]')).toHaveCount(0);
-    // No filter outside the hub.
-    await expect(teaser.locator('[data-filter]')).toHaveCount(0);
+  await page.goto('/styleguide/sections/');
+  const row = page.locator('[data-apps-teaser]');
+  if (apps === 0) {
+    await expect(row).toHaveCount(0);
+    return;
   }
-  // The row's heading and link are the author's (Pages > Home page in /admin); the link must go to the hub.
-  expect(HOME_ROW?.moreUrl ?? '/apps/').toBe('/apps/');
+  await expect(cardsIn(row)).toHaveCount(Math.min(apps, ROW.count));
+  await expect(row.getByRole('link', { name: new RegExp(ROW.moreLabel) })).toHaveAttribute('href', '/apps/');
+  await expect(row.getByRole('heading', { level: 2, name: ROW.heading })).toBeVisible();
+  await expect(row.locator('[data-apps-soon]')).toHaveCount(0);
+  // No filter outside the hub.
+  await expect(row.locator('[data-filter]')).toHaveCount(0);
 });
 
 test('Apps is in the header and the footer where the settings put it, never /games/, and the menu opens with every link inside', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/about/');
-  const nav = page.getByRole('navigation', { name: 'Primary' });
+  const nav = page.getByRole('navigation', { name: 'Main' });
   const footer = page.getByRole('navigation', { name: 'Footer' });
-  if (NAV_APPS) await expect(nav.locator('a[href="/apps/"]')).toHaveText(NAV_APPS.label);
-  else await expect(nav.locator('a[href="/apps/"]')).toHaveCount(0);
+  // The bar itself: a section menu may hold a link to the apps too.
+  const inBar = nav.locator('> a[href="/apps/"], > .branch > a[href="/apps/"]');
+  if (NAV_APPS) await expect(inBar).toHaveText(NAV_APPS.label);
+  else await expect(inBar).toHaveCount(0);
   if (FOOTER_APPS) await expect(footer.locator('a[href="/apps/"]')).toHaveText(FOOTER_APPS.label);
   else await expect(footer.locator('a[href="/apps/"]')).toHaveCount(0);
   await expect(page.locator('a[href="/games/"]')).toHaveCount(0);
+  // The Play button is in the header of every page, whatever the nav holds.
+  await expect(page.locator('.mast .tools a[href="/apps/"]')).toBeVisible();
 
   for (const width of [320, 375, 900, 1280]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto('/about/');
-    const toggle = page.getByRole('button', { name: /menu/i });
+    const toggle = page.getByRole('button', { name: 'Menu', exact: true });
     if (await toggle.isVisible()) {
       await toggle.click();
       await expect(toggle).toHaveAttribute('aria-expanded', 'true');
     }
-    for (const link of await nav.getByRole('link').all()) await expect(link).toBeVisible();
+    for (const item of SETTINGS.nav) await expect(nav.locator(`a[href="${item.href}"]`).first()).toBeVisible();
     expect(await overflowOf(page), `no horizontal scroll at ${width}px`).toBeLessThanOrEqual(0);
+    // Each section menu opens with its links, inside the window, and closes the one before it.
+    for (const button of await nav.locator('button.expand').all()) {
+      await button.click();
+      await expect(button).toHaveAttribute('aria-expanded', 'true');
+      await expect(nav.locator('.submenu:visible')).toHaveCount(1);
+      const links = nav.locator('.submenu:visible a');
+      expect(await links.count()).toBeGreaterThan(1);
+      for (const link of await links.all()) await expect(link).toBeVisible();
+      expect(await overflowOf(page), `a menu open at ${width}px`).toBeLessThanOrEqual(0);
+    }
   }
 });
 
@@ -452,14 +466,15 @@ test('a playable project page ends with "More apps": the others of any type, not
   expect(others).toEqual(all.slice(1, 4));
 });
 
-test('a game is found by search and its result is labelled Game (when a game is published)', async ({ page }) => {
+test('a game is found by search, and its result opens its page (when a game is published)', async ({ page }) => {
   await page.goto('/apps/');
   const game = cardsIn(page.locator('main')).filter({ has: page.locator('.app-type[data-app-type="game"]') });
   const titles = await game.getByRole('heading', { level: 2 }).allTextContents();
   test.skip(titles.length === 0, 'no game is published, so there is nothing to find');
+  const href = await game.first().getByRole('link', { name: /^Details/ }).getAttribute('href');
   await page.goto(`/search/?q=${encodeURIComponent(titles[0])}`);
-  const result = page.locator('.search-result', { hasText: titles[0] }).first();
+  const result = page.locator(`main .lookup a.result[href="${href}"]`);
   await expect(result).toBeVisible();
-  await expect(result.locator('.kind')).toHaveText('Game');
-  await expect(result.locator('.kind svg use')).toHaveAttribute('href', '#i-play');
+  await expect(result.locator('strong')).toHaveText(titles[0]);
+  await expect(result.locator('.result-meta b')).toHaveText('Project');
 });

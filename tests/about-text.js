@@ -15,6 +15,6 @@ export async function aboutTextLines(page) {
       const tag = el.tagName.toLowerCase();
       lines.push(tag === 'img' ? `img alt: ${clean(el.getAttribute('alt'))}` : `${tag}: ${clean(el.textContent)}`);
     }
-    return lines;
+    return lines.map((line) => line.trimEnd());
   });
 }

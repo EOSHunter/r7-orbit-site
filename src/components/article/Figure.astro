@@ -22,9 +22,11 @@ interface Props {
   size?: 'sm' | 'md' | 'lg';
   width?: number;
   height?: number;
+  /** The picture is on the first screen: fetched first, not when it is scrolled near. */
+  priority?: boolean;
 }
 
-const { src, alt: altProp, decorative = false, caption, align = 'center', size = 'lg', width, height } = Astro.props;
+const { src, alt: altProp, decorative = false, caption, align = 'center', size = 'lg', width, height, priority = false } = Astro.props;
 if (altProp === undefined && !decorative) throw new Error('Figure: alt is required (or set decorative for a picture that is only decoration).');
 if (src !== undefined && !decorative && !altProp?.trim()) {
   throw new Error('Figure: the image has no alt text. Describe it in one plain sentence, or set decorative if it is only decoration.');
@@ -47,7 +49,7 @@ const sizes =
 <figure class="art-fig" data-align={align} data-size={size}>
   {
     image ? (
-      <ArticleImage image={image} alt={alt} sizes={sizes} width={width} height={height} />
+      <ArticleImage image={image} alt={alt} sizes={sizes} width={width} height={height} priority={priority} />
     ) : (
       <div class="media" role={alt ? 'img' : undefined} aria-label={alt || undefined}><MediaPlaceholder /></div>
     )

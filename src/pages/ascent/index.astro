@@ -13,7 +13,7 @@ import { site } from '../../data/site';
 import { APP_TYPES } from '../../lib/app-types';
 import { getApps } from '../../lib/content-queries';
 import { toAppCards } from '../../lib/app-cards';
-import { publicSrcset } from '../../lib/media-srcset';
+import { publicAvif, publicSrcset } from '../../lib/media-srcset';
 import { usesOrbitLayout } from '../../lib/orbit-layout';
 import { ascentSlots } from '../../lib/page-copy';
 import { loadPage } from '../../lib/page-copy-queries';
@@ -26,7 +26,9 @@ const { title, seoTitle, description, sections, contexts } = await loadPage('asc
 const { lead, body, credits, creditLines } = ascentSlots(sections);
 const base = Astro.site ?? new URL(site.url);
 const pageUrl = absoluteUrl(Astro.url.pathname, base.href);
-// Keep the same artwork from the project through to the launch screen.
+// Keep the same artwork from the project through to the launch screen. It is the largest thing in a phone's first screen, so it has the
+// lighter AVIF copies a list's first card has.
+const ART_SIZES = '(min-width: 1480px) 1360px, 96vw';
 const artwork = usesOrbitLayout(Astro.url.pathname)
   ? toAppCards(await getApps()).find((app) => app.play.href === Astro.url.pathname)?.cover
   : undefined;
@@ -73,8 +75,11 @@ const jsonLd = [
     >
       <div class="ascent-poster" data-ascent-poster>
         {artwork && (
-          <img class="ascent-art" src={artwork.src} alt={artwork.alt} srcset={await publicSrcset(artwork.src)}
-            sizes="(min-width: 1480px) 1360px, 96vw" width={artwork.width} height={artwork.height} />
+          <picture>
+            <source type="image/avif" srcset={await publicAvif(artwork.src)} sizes={ART_SIZES} />
+            <img class="ascent-art" src={artwork.src} alt={artwork.alt} srcset={await publicSrcset(artwork.src)} sizes={ART_SIZES}
+              width={artwork.width} height={artwork.height} fetchpriority="high" />
+          </picture>
         )}
         <button class="btn solid lg" type="button" data-ascent-play>
           Play

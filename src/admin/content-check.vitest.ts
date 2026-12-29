@@ -69,6 +69,11 @@ describe('what the audit of 2026-11-06 found the editor let through', () => {
     expect(check('projects', { ...blog, status: 'shipped', playUrl: '/ascent/' }).join(' ')).toMatch(/opens as a link/);
   });
 
+  it('a project trailer with a part missing', () => {
+    const trailer = { src: '/media/projects/a/trailer.mp4', poster: '', captions: '', note: '' };
+    expect(check('projects', { ...blog, status: 'shipped', trailer }).join(' ')).toMatch(/Game trailer › poster/);
+  });
+
   it('an agent author without a name or a bio', () => {
     expect(check('authors', { slug: 'bot', kind: 'agent' })).toHaveLength(2);
   });

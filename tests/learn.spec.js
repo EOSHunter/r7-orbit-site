@@ -38,7 +38,7 @@ test.describe('/learn/ as published', () => {
     } else {
       await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
       await expect(page.locator('[data-learn-empty]')).toHaveCount(0);
-      await expect(page.locator('a.learn-card')).toHaveCount(published.length);
+      await expect(page.locator('[data-learn-group] a.card')).toHaveCount(published.length);
     }
     const navLink = page.locator('header nav a[href="/learn/"]');
     if (NAV_LEARN) {
@@ -73,13 +73,13 @@ test.describe('the hub over one entry of each format', () => {
 
   test('labels each card with its format and tools; a tip is a text card', async ({ page }) => {
     await page.goto(HUB_FIXTURE);
-    const card = (format) => page.locator(`a.learn-card[data-format="${format}"]`);
-    await expect(card('tip').locator('.kind')).toHaveText('Tip');
-    await expect(card('tip').locator('.card-foot')).toContainText('Claude, ChatGPT');
-    await expect(card('tip').locator('img, .media-ph')).toHaveCount(0);
-    await expect(card('tutorial').locator('.card-foot')).toContainText('Takes about 15 min');
-    await expect(card('tool').locator('.kind')).toHaveText('Tool guide');
-    await expect(card('tool').locator('.card-foot')).toContainText('Cursor');
+    const card = (format) => page.locator(`[data-learn-group="${format}"] a.card`);
+    await expect(card('tip').locator('.rail b')).toHaveText('Tip');
+    await expect(card('tip').locator('.story-info > small')).toHaveText('Claude, ChatGPT');
+    await expect(card('tip').locator('.card-media, .media-ph')).toHaveCount(0);
+    await expect(card('tutorial').locator('.story-credit')).toContainText('15 min');
+    await expect(card('tool').locator('.rail b')).toHaveText('Tool guide');
+    await expect(card('tool').locator('.story-info > small')).toHaveText('Cursor');
     await expect(card('basics')).toHaveAttribute('href', entryPath('basics-fixture'));
   });
 

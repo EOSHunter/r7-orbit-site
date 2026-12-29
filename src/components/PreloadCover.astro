@@ -1,0 +1,21 @@
+---
+// For the head of a page with a picture in its first screen (a list's first card, a post's art, a poster): the picture is asked for
+// with the page, ahead of the fonts. (Six requests run at once: three stylesheets and three fonts left the picture waiting for one of
+// them to finish.) `cover` and `sizes` are the ones the picture itself is drawn with, or the browser downloads two copies.
+import { posterCopies } from '../../overprint/covers';
+import type { Cover } from '../lib/cards';
+import { SIZES } from '../lib/media-srcset';
+
+interface Props {
+  cover?: Pick<Cover, 'src' | 'srcset' | 'avif'>;
+  sizes?: string;
+}
+const { cover, sizes = SIZES.card } = Astro.props;
+const { avif, srcset } = cover && (cover.avif || cover.srcset) ? cover : cover ? await posterCopies(cover.src) : {};
+const copies = avif ?? srcset;
+---
+
+{cover && (
+  <link rel="preload" as="image" type={avif && 'image/avif'} href={copies ? undefined : cover.src} imagesrcset={copies}
+    imagesizes={copies && sizes} fetchpriority="high" />
+)}

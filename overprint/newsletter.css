@@ -1,0 +1,25 @@
+/* The newsletter page (src/pages/newsletter/). Loaded only there, so the other pages do not download it. */
+@layer kit {
+  .newsletter-page {
+    display: grid;
+    gap: var(--s-3);
+    max-width: 40rem;
+    padding-bottom: var(--s-7);
+  }
+  .newsletter-page .t-meta {
+    margin: 0;
+  }
+}
+
+.sheets .newsletter-page .t-meta {
+  margin-top: var(--op-space-16);
+}
+.sheets .newsletter-page .newsletter-row button {
+  flex: none;
+}
+@media (max-width: 740px) {
+  .sheets .newsletter-page {
+    padding: var(--op-space-16);
+    margin-block: var(--op-space-24);
+  }
+}

@@ -38,7 +38,11 @@ export async function pageTextLines(page) {
 // and the components hold), and a post's title or summary changing does not change them.
 
 /** Where the posts show: replaced by one `[content]` line each. */
-export const MASK = '.card, template, [data-count], .tag-list, .tag-index, [data-filter]';
+export const MASK = [
+  '.card, template, [data-count], .tag-list, .tag-index, [data-filter]',
+  // The home page (overprint/Home.astro): the featured stories and series, the news desk, the guides and the agents.
+  '.entry, .series-feature, .editorial-lead, .dispatch li, [aria-labelledby="learn-h"] li, .crew a',
+].join(', ');
 /** The elements whose text is read. */
 const TEXT = 'h1, h2, h3, h4, p, li, a.btn, a.more-link, button, span.eyebrow, figcaption, blockquote, label, em, img';
 /** Landmarks and groups whose accessible name is wording too. */
@@ -77,7 +81,7 @@ export async function pageText(page) {
         }
         const tag = el.tagName.toLowerCase();
         const kind = KINDS.filter((k) => el.classList.contains(k)).map((k) => `.${k}`).join('');
-        const inHead = !!el.closest('.page-head, .hero, .opening');
+        const inHead = !!el.closest('.page-head, .opener');
         const add = (line) => {
           lines.push(line);
           if (inHead) head.push(line);

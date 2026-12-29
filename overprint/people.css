@@ -346,6 +346,9 @@
   gap: var(--op-space-16);
   padding-bottom: var(--op-space-24);
 }
+html:not(.js) .filters {
+  display: none;
+}
 .filters label {
   min-width: 0;
   flex: 1;
@@ -394,6 +397,12 @@
   transition:
     transform var(--op-quick),
     box-shadow var(--op-quick);
+}
+/* The picture takes its frame line from the box: <picture>, between the two, passes it on and draws nothing. Home's own covers have none. */
+.card-media:not(.cover) picture {
+  display: contents;
+  outline: inherit;
+  outline-offset: inherit;
 }
 .card-media img,
 .card-motion {

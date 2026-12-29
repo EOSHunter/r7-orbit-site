@@ -110,8 +110,8 @@
 .lab-controls input[type='checkbox'] {
   margin: 0;
   accent-color: var(--op-cobalt);
-  width: var(--op-size-deck);
-  height: var(--op-size-deck);
+  width: var(--op-space-24);
+  height: var(--op-space-24);
   flex: none;
 }
 .lab-controls .lab-name {

@@ -7,14 +7,20 @@ import { imageSize } from './section-images';
 import { VARIANT_SOURCE_EXTENSIONS, extensionOf, variantPath, variantWidths } from './media-rules.mjs';
 
 /** undefined (draw the plain picture) in `astro dev`, where the copies do not exist, and for anything not a raster file in public/. */
-export async function publicSrcset(src: string | undefined): Promise<string | undefined> {
+export async function publicSrcset(src: string | undefined, format: 'webp' | 'avif' = 'webp'): Promise<string | undefined> {
   if (!import.meta.env.PROD || !src?.startsWith('/') || src.startsWith('//')) return undefined;
   if (!VARIANT_SOURCE_EXTENSIONS.includes(extensionOf(src))) return undefined;
   if (!existsSync(join(process.cwd(), 'public', src.replace(/^\//, '')))) return undefined;
   const { width } = await imageSize(src, src);
   const widths = variantWidths(width);
-  return widths.length ? widths.map((w) => `${variantPath(src, w)} ${w}w`).join(', ') : undefined;
+  return widths.length ? widths.map((w) => `${variantPath(src, w, format)} ${w}w`).join(', ') : undefined;
 }
+
+/**
+ * The same copies as AVIF, about two thirds of the size: for the picture a list opens with (ArchivePage.astro), the largest thing in a
+ * phone's first screen. scripts/media.mjs makes the ones the built pages name.
+ */
+export const publicAvif = (src: string | undefined) => publicSrcset(src, 'avif');
 
 /**
  * `sizes` for the places these pictures are drawn (widths from site.css and components.css). The page is at most 1120px, and
@@ -22,7 +28,7 @@ export async function publicSrcset(src: string | undefined): Promise<string | un
  */
 export const SIZES = {
   /** A card in .grid-cards or .app-grid (one column on a phone, two or three after), or the wider pinned card. */
-  card: '(min-width: 1180px) 600px, (min-width: 700px) 50vw, 92vw',
+  card: '(min-width: 1180px) 600px, (min-width: 700px) 50vw, 89vw',
   /** Across the page: the video and play panels, a post's cover. */
   page: '(min-width: 1180px) 1120px, 92vw',
   /** The portrait column (.portrait: at most 20rem, 4:5); `object-fit: cover` draws a square picture at the frame's height, 25rem. */

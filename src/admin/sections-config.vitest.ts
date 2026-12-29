@@ -28,7 +28,8 @@ describe('the admin form and the schema do not drift', () => {
 
   it('is generated, not typed: pages.ts and config.ts list no block and no block field', () => {
     for (const file of ['src/admin/pages.ts', 'src/admin/config.ts']) {
-      const source = readFileSync(file, 'utf8');
+      // A project's trailer is a plain group of fields, not a block.
+      const source = readFileSync(file, 'utf8').replace(/name: 'trailer',\s+label: '[^']+',\s+widget: 'object'/, '');
       expect(source, file).not.toMatch(/widget: 'object'/);
       expect(source, file).not.toMatch(/\btypes: \[/);
       expect(source, file).not.toMatch(/typeKey/);

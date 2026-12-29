@@ -2,7 +2,7 @@
 // Pointing at the card or focusing it fetches the clip (the first time only: nothing loads with the page), plays it once from the
 // start and fades it in over the still; it holds its last frame. Leaving fades back to the still. Nothing happens on a device
 // without a fine pointer that can hover (a phone) unless the card is focused from a keyboard, and nothing at all with reduced motion
-// (the CSS also hides the video then). No inline handlers; bundled by Astro from CardMedia.astro.
+// (the CSS also hides the video then). No inline handlers; part of the script every page loads (overprint/interactions.ts).
 
 const canHover = matchMedia('(hover: hover) and (pointer: fine)');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');

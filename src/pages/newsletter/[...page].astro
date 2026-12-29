@@ -12,6 +12,7 @@ import { loadPage } from '../../lib/page-copy-queries';
 import { newsletter } from '../../lib/newsletter-queries';
 import { headTitleFor } from '../../lib/seo';
 import { absoluteUrl, titleParts } from '../../lib/text';
+import '../../../overprint/newsletter.css';
 
 export function getStaticPaths() {
   return newsletter.show ? [{ params: { page: undefined } }] : [];

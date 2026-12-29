@@ -1,54 +1,4 @@
-/* One search and sort strip across a collection. Keep space for the results count. */
-.orbit-edition .toolbar {
-  gap: var(--s-3) var(--s-5);
-  border-block: var(--edition-rule);
-  padding-block: var(--s-2);
-  margin-bottom: 0;
-}
-.orbit-edition .toolbar-top {
-  flex: 0 1 auto;
-}
-.orbit-edition .toolbar-top:has(.search) {
-  flex: 1 1 18rem;
-}
-.orbit-edition .toolbar-top .search {
-  max-width: 26rem;
-  margin-right: auto;
-}
-.orbit-edition .toolbar-top .search .input {
-  background: transparent;
-  border-color: transparent;
-  padding-left: var(--s-5);
-  height: calc(var(--s-6) + var(--s-2));
-}
-.orbit-edition .toolbar-top .search .ico {
-  left: 0;
-}
-.orbit-edition .toolbar .filter-toggle:not(.on) {
-  border-color: transparent;
-  color: var(--text-2);
-}
-.orbit-edition .toolbar .filter-toggle:hover {
-  color: var(--brass-bright);
-}
-.orbit-edition .toolbar-count {
-  color: var(--text-2);
-}
-.orbit-edition .filter-panel {
-  padding: var(--s-5);
-  border-radius: var(--r-sm);
-}
-.orbit-edition .pagination {
-  border-top: var(--edition-rule);
-  margin-top: 0;
-  padding-top: var(--s-6);
-}
-.orbit-edition .pagination .chip {
-  border: none;
-  border-radius: var(--r-sm);
-  min-width: var(--s-6);
-  min-height: var(--s-6);
-}
+
 
 /* Authors, tags, latest, and filtered results use compact rows. Every post retains its link and media. */
 .orbit-list {
@@ -122,23 +72,6 @@
   gap: var(--s-2);
   color: var(--text-2);
 }
-.orbit-list .index-credit {
-  display: flex;
-  align-items: center;
-  gap: var(--s-2);
-  font: var(--fw-medium) var(--fs-sm)/var(--lh-ui) var(--font-ui);
-  color: var(--text);
-  margin-left: var(--s-3);
-}
-.orbit-list .index-credit .avatar {
-  --avatar: var(--s-5);
-}
-.orbit-list .index-credit .chip {
-  border: none;
-  background: none;
-  padding: 0;
-  color: var(--text-2);
-}
 .orbit-list .wire-topic {
   display: none;
   color: var(--brass);
@@ -170,16 +103,6 @@
 }
 .orbit-list > [data-kind='blog'] .card-media {
   mask-image: radial-gradient(ellipse closest-side, var(--bg) 70%, transparent 138%);
-}
-.orbit-edition:is(
-    [data-orbit-section='blog'],
-    [data-orbit-section='news'],
-    [data-orbit-section='vlogs'],
-    [data-orbit-section='projects']
-  )
-  .orbit-list
-  .kind {
-  display: none;
 }
 
 /* Blog. With the story's own art on the right the headlines line up down the left edge. */
@@ -313,9 +236,6 @@
   .orbit-list .card .card-title.serif {
     font-size: var(--fs-xl);
   }
-  .orbit-list .index-credit {
-    margin-left: 0;
-  }
   .orbit-list .news-stat-kicker {
     display: none;
   }
@@ -324,15 +244,6 @@
   }
 }
 @media (max-width: 699px) {
-  .orbit-edition .toolbar {
-    gap: var(--s-2) var(--s-4);
-  }
-  .orbit-edition .toolbar-top:has(.search) {
-    flex: 1 1 12rem;
-  }
-  .orbit-edition .toolbar .filter-toggle {
-    padding-inline: var(--s-2);
-  }
   .orbit-list > a.card:has(> .card-media) {
     grid-template-columns: minmax(0, 31%) minmax(0, 1fr);
     align-items: start;
@@ -375,9 +286,6 @@
   }
   .orbit-list .card :is(.card-text, .duration, .news-stat-label) {
     display: var(--lead-display, none);
-  }
-  .orbit-list .card .index-credit {
-    display: var(--lead-credit, none);
   }
   [data-orbit-section='blog'] .orbit-list:not([data-filtered]) > .card:first-child,
   [data-orbit-section='vlogs'] .orbit-list > .card {

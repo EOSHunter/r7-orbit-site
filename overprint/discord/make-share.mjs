@@ -10,7 +10,7 @@ const file = (path) => fileURLToPath(new URL(path, import.meta.url));
 const data = (path, type) => `data:${type};base64,` + readFileSync(file(path)).toString('base64');
 const brand = readFileSync(file('../brand/system.css'), 'utf8')
   .replace('./plate.ttf', data('../brand/plate.ttf', 'font/ttf'))
-  .replace('./plex-mono.woff2', data('../brand/plex-mono.woff2', 'font/woff2'));
+  .replace('./plex-mono-core.woff2', data('../brand/plex-mono-core.woff2', 'font/woff2'));
 
 const browser = await chromium.launch({ channel: process.env.CHANNEL });
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 2 });

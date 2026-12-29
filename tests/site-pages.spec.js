@@ -3,38 +3,33 @@ import { parseFrontmatter } from '@astrojs/markdown-remark';
 import { test, expect } from '@playwright/test';
 
 // The home page and the listing pages built from src/content/pages/*.md. Their words are tests/page-text.spec.js; this file checks
-// what the entries drive: the hero's buttons reach their targets, the home rows use the entry's headings, and an archive draws
+// what the entries drive: the opening's links reach their targets, the home rows use the entry's headings, and an archive draws
 // the blocks above and below its list where they belong (on the fixture /styleguide/listing/, as no real page has any yet).
 
 const homeEntry = () => parseFrontmatter(readFileSync(new URL('../src/content/pages/home.md', import.meta.url), 'utf8')).frontmatter;
 
-// The buttons are the entry's (the author edits them in /admin, and may have none): read them from home.md, then check that each
-// one is drawn, in order, and reaches something that exists: an anchor on the page (#latest is the reading section) or a page of the site.
-test("home: the hero buttons are the entry's, and go to parts of the page or pages that exist (#latest is the reading section)", async ({
-  page,
-  request,
-}) => {
-  const buttons = homeEntry().buttons ?? [];
+test('home: the opening links reach parts of the page, and the Play button is named by the entry and goes to the apps', async ({ page, request }) => {
   await page.goto('/');
-  const drawn = page.locator('.opening .intro-links > a');
-  expect(await drawn.evaluateAll((links) => links.map((a) => a.getAttribute('href')))).toEqual(buttons.map((b) => b.url));
-  for (const [i, button] of buttons.entries()) {
-    await expect(drawn.nth(i)).toHaveText(button.label);
-    if (button.url.startsWith('#')) await expect(page.locator(`[id="${button.url.slice(1)}"]`), button.url).toHaveCount(1);
-    else if (button.url.startsWith('/')) expect((await request.get(button.url)).status(), button.url).toBe(200);
+  const links = await page.locator('.opener .actions a').evaluateAll((all) => all.map((a) => a.getAttribute('href')));
+  expect(links.length).toBeGreaterThan(0);
+  for (const href of links) {
+    if (href.startsWith('#')) await expect(page.locator(`[id="${href.slice(1)}"]`), href).toHaveCount(1);
+    else expect((await request.get(href)).status(), href).toBe(200);
   }
+  const play = homeEntry().buttons?.find((b) => b.url === '/apps/');
+  await expect(page.locator('.mast .tools a[href="/apps/"]')).toHaveAccessibleName(play?.label ?? 'Play');
   await expect(page.locator('section#latest')).toHaveCount(1);
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
 });
 
-test('home: Orbit uses the editor headings for the building links, news, spotlight and team', async ({ page }) => {
+test("home: the entry's words head the news desk and the row on who makes it, and its projects are listed in order", async ({ page }) => {
   await page.goto('/');
-  const blocks = homeEntry().sections;
-  const expected = ['building', 'news-desk', 'spotlight', 'team']
-    .map((type) => blocks.find((block) => block.type === type)?.heading?.replaceAll('*', ''))
-    .filter(Boolean);
-  const headings = page.locator('#building-title, .news-desk h2, #studio-title, #how h2');
-  await expect(headings).toHaveText(expected);
+  const block = (type) => homeEntry().sections.find((s) => s.type === type);
+  await expect(page.locator('#news-desk h2')).toHaveText(block('news-desk').heading.replaceAll('*', ''));
+  await expect(page.locator('#how h2')).toHaveText(block('team').heading.replaceAll('*', ''));
+  const projects = page.locator('section[aria-labelledby="build-h"] li');
+  await expect(projects.locator('h3')).toHaveText(block('building').items.map((item) => item.title));
+  expect(await projects.locator('h3 a').evaluateAll((all) => all.map((a) => a.getAttribute('href')))).toEqual(block('building').items.map((item) => item.url));
 });
 
 test('an archive draws the blocks above its list after the lead, and the blocks below it after the list, with its own empty words', async ({ page }) => {

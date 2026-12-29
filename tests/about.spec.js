@@ -4,7 +4,6 @@ import AxeBuilder from '@axe-core/playwright';
 import site from '../src/data/site.json' with { type: 'json' };
 import { aboutTextLines } from './about-text.js';
 import { aboutTitle } from './about-title.js';
-import { headingBefore } from '../src/lib/sections-to-content.ts';
 import { contentTextProblems, inputsDigest, pageCopy, readTextFixture, staleNote, textFixture } from './fixture-inputs.js';
 
 // The About page is built from src/content/pages/about.md (edited in /admin). Its wording must not change by accident:
@@ -29,7 +28,7 @@ test('the rendered /about/ text is exactly the fixture: title, description, head
       type: 'note',
       description: staleNote('tests/fixtures/about-text.txt', 'UPDATE_PAGE_TEXT=1 npx playwright test about'),
     });
-    expect(contentTextProblems(lines, 'about'), 'the words its file holds').toEqual([]);
+    expect(contentTextProblems(lines, 'about', { heading: `${site.author.name}.` }), 'the words its file holds').toEqual([]);
   }
 });
 
@@ -43,144 +42,134 @@ test('the Person structured data still comes from site.json, and the page head i
   expect(profile.name).toBe(`${aboutTitle} · ${site.name}`);
   const crumbs = graph.find((n) => n['@type'] === 'BreadcrumbList').itemListElement.map((i) => i.name);
   expect(crumbs).toEqual(['Home', aboutTitle]);
-  await expect(page.locator('nav [aria-current="page"]').first()).toContainText('About');
+  await expect(page.getByRole('navigation', { name: 'Main' }).locator('[aria-current="page"]')).toHaveText('About');
 });
 
-const portraitCount = () => (pageCopy('about').sections ?? []).filter((b) => b.type === 'portrait').length;
-
-test('each portrait sits beside its text on a wide screen and above it on a phone', async ({ page }) => {
-  test.skip(!portraitCount(), 'about.md has no Portrait block');
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto('/about/');
-  const rows = page.locator('.about-grid');
-  await expect(rows).toHaveCount(portraitCount());
-  for (const row of await rows.all()) {
-    const portrait = (await row.locator('.portrait').boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 };
-    const prose = (await row.locator('.prose').boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 };
-    expect(portrait.x + portrait.width, 'portrait is left of the text').toBeLessThanOrEqual(prose.x);
-    expect(Math.abs(portrait.y - prose.y), 'the two start level').toBeLessThanOrEqual(1);
-  }
-  // A heading in a row (the Heading block above a portrait, or one inside its text) is in the text column beside it, not above the row.
-  for (const row of await rows.all()) {
-    const prose = (await row.locator('.prose').boundingBox()) ?? { x: 0 };
-    for (const h of await row.locator('h2, h3').all()) expect(((await h.boundingBox()) ?? { x: 0 }).x).toBeGreaterThanOrEqual(prose.x);
-  }
-
-  await page.setViewportSize({ width: 375, height: 800 });
-  for (const row of await rows.all()) {
-    const small = (await row.locator('.portrait').boundingBox()) ?? { y: 0, height: 0 };
-    const smallProse = (await row.locator('.prose').boundingBox()) ?? { y: 0 };
-    expect(small.y + small.height, 'portrait is above the text').toBeLessThanOrEqual(smallProse.y);
-  }
-});
-
-// The Team block ("Meet the team"): the members, titles and order come from about.md, the names and bios from the author files
-// (a person's from site.json), so the test follows the author's edits in /admin.
+// The page itself (overprint/About.astro): the author first, then the agents, then how a piece gets made. The words, titles and steps
+// come from about.md, the names from the author files (a person's from site.json), so the tests follow the author's edits in /admin.
 const authorFile = (slug) => JSON.parse(readFileSync(new URL(`../src/content/authors/${slug}.json`, import.meta.url), 'utf8'));
-const teamBlock = () => (pageCopy('about').sections ?? []).find((b) => b.type === 'team');
+const nameOf = (slug) => authorFile(slug).name ?? site.author.name;
+const teamBlock = () => pageCopy('about').sections.find((b) => b.type === 'team');
 
-test('the team cards follow about.md: name, title, subtitle, bio, avatar and a link to each author page', async ({ page }) => {
-  const block = teamBlock();
-  test.skip(!block, 'about.md has no Team block');
+test('About leads with the author: name, described portrait and bio, side by side on a wide screen and stacked on a phone', async ({ page }) => {
   await page.goto('/about/');
-  const cards = page.locator('[data-team] [data-team-member]');
-  await expect(cards).toHaveCount(block.members.length);
-  // Names are h3 under a section heading, h2 when the Team block has none above it (the page never skips a level), and one
-  // level lower again when the block draws headings of its own (a steps heading, or group names).
-  const sections = pageCopy('about').sections;
-  const headed = (block.steps?.length && block.stepsHeading?.trim()) || block.members.some((m) => m.group?.trim());
-  const level = (headingBefore(sections, sections.findIndex((b) => b.type === 'team')) ? 3 : 2) + (headed ? 1 : 0);
-  for (const [i, member] of block.members.entries()) {
-    const file = authorFile(member.author);
-    const person = file.kind === 'person';
-    const card = cards.nth(i);
-    await expect(card).toHaveAttribute('data-team-member', member.author);
-    const name = file.name ?? site.author.name;
-    await expect(card.getByRole('heading', { level })).toHaveText(name);
-    await expect(card.getByRole('link', { name })).toHaveAttribute('href', `/authors/${member.author}/`);
-    await expect(card.locator('.team-role')).toContainText(member.title);
-    if (file.subtitle) await expect(card.locator('.team-role .author-sub')).toHaveText(file.subtitle);
-    await expect(card.locator('.team-bio')).toHaveText(member.blurb || file.bio || site.author.bio);
-    await expect(card.locator('.avatar img')).toHaveAttribute('src', file.avatar ?? site.author.photo);
-    // An agent is labelled "AI agent", never "AI-written" (this is not a post); a person has no label.
-    await expect(card.locator('.chip.ai-agent')).toHaveCount(person ? 0 : 1);
-  }
-  await expect(page.locator('main .chip.ai-written')).toHaveCount(0);
+  const lead = page.locator('main > section').first();
+  await expect(lead.getByRole('heading', { level: 1, name: site.author.name })).toBeVisible();
+  const portrait = pageCopy('about').sections.find((b) => b.type === 'portrait');
+  const picture = lead.getByRole('img', { name: portrait.alt });
+  await expect(picture).toBeVisible();
+  await expect(picture.locator('image')).toHaveAttribute('href', portrait.image);
+  const bio = lead.locator('.bio-copy');
+  await expect(bio.locator('p')).not.toHaveCount(0);
+
+  const boxes = async () => [await picture.boundingBox(), await bio.boundingBox()];
+  await page.setViewportSize({ width: 1280, height: 800 });
+  let [image, text] = await boxes();
+  expect(image.x >= text.x + text.width - 1 || image.x + image.width <= text.x + 1, 'side by side').toBe(true);
+  await page.setViewportSize({ width: 375, height: 800 });
+  [image, text] = await boxes();
+  expect(image.y + image.height, 'the portrait is above the text').toBeLessThanOrEqual(text.y + 1);
 });
 
-// The agreed order and Hunter's title, checked word for word only while the About files are the ones the fixture was made from
-// (the same rule as the text fixture above): after the author edits them in /admin, the test above follows the file instead.
-// The page leads with Hunter (a Portrait block: his photo, name and bio), then "The agents" (docs/DECISIONS.md, "Design audit, brand").
-test('About leads with Hunter Newton, then the agents: R7, Pulsar, Orion, Kepler, Hubble, Mercury, Pictor and Parallax', async ({ page }) => {
+test('the directory lists every agent of about.md once, with its name and title, each a link to its page', async ({ page }) => {
   await page.goto('/about/');
-  if (inputsDigest(INPUTS) !== readTextFixture(fixtureUrl).inputs) {
-    test.info().annotations.push({ type: 'note', description: staleNote('tests/fixtures/about-text.txt', 'UPDATE_PAGE_TEXT=1 npx playwright test about') });
-    return;
-  }
-  const lead = page.locator('main .portrait-row, main .sec-row').first();
-  await expect(lead.getByRole('heading', { level: 2, name: site.author.name })).toBeVisible();
-  await expect(lead.locator('img')).toHaveAttribute('src', /hunter-newton/);
-  await expect(page.getByRole('heading', { level: 2, name: 'The agents' })).toBeVisible();
-  const slugs = await page.locator('[data-team] [data-team-member]').evaluateAll((els) => els.map((e) => e.dataset.teamMember));
-  expect(slugs).toEqual(['r7', 'pulsar', 'orion', 'kepler', 'hubble', 'vega', 'mercury', 'pictor', 'parallax']);
+  const members = teamBlock().members;
+  const listed = await page.locator('.directory > li').evaluateAll((items) =>
+    items.map((li) => ({
+      href: li.querySelector('a').getAttribute('href'),
+      name: li.querySelector('h3').textContent.trim(),
+      title: li.querySelector('p').textContent.trim(),
+    })),
+  );
+  const expected = members.map((m) => ({ href: `/authors/${m.author}/`, name: nameOf(m.author), title: m.title }));
+  const byHref = (a, b) => a.href.localeCompare(b.href);
+  expect(listed.sort(byHref)).toEqual(expected.sort(byHref));
+  await expect(page.locator('main .chip.ai-written')).toHaveCount(0); // this is not a post
+});
+
+test('how a piece gets made: every step of about.md in order, each naming who does it with a link to their page', async ({ page }) => {
+  await page.goto('/about/');
+  const block = teamBlock();
+  await expect(page.getByRole('heading', { level: 2, name: block.stepsHeading })).toBeVisible();
+  const steps = await page.locator('#how .team-step').evaluateAll((items) =>
+    items.map((li) => ({
+      label: li.querySelector('.team-step-label').textContent.trim(),
+      note: li.querySelector('.team-step-note').textContent.trim(),
+      people: [...li.querySelectorAll('.team-step-who a')].map((a) => [a.textContent.trim(), a.getAttribute('href')]),
+    })),
+  );
+  expect(steps).toEqual(
+    block.steps.map((step) => ({
+      label: step.label,
+      note: step.note,
+      people: step.people.map(({ author }) => [nameOf(author), `/authors/${author}/`]),
+    })),
+  );
 });
 
 for (const width of [320, 375, 1280]) {
-  test(`/about/ has no axe violations at ${width}px, the team included`, async ({ page }) => {
+  test(`/about/ has no axe violations at ${width}px, the agents included`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto('/about/');
-    await page.locator('[data-team]').scrollIntoViewIfNeeded();
+    await page.locator('.directory').scrollIntoViewIfNeeded();
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(results.violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
   });
 }
 
-test('the team is one column on a phone and two or three on a wide screen, under its heading, and every name is a link in tab order', async ({ page }) => {
-  test.skip(!teamBlock(), 'about.md has no Team block');
-  // The most cards side by side in one row (a last row of two wider cards, 3 + 3 + 2, is still a three-column grid).
+test('the agents are one column on a phone and two or more on a wide screen, under their heading, and every one is a link in tab order', async ({ page }) => {
   const columns = () =>
-    page.locator('[data-team] [data-team-member]').evaluateAll((els) => {
-      const rows = new Map();
-      for (const e of els) {
-        const top = Math.round(e.getBoundingClientRect().top);
-        rows.set(top, (rows.get(top) ?? 0) + 1);
-      }
-      return Math.max(...rows.values());
+    page.locator('.directory > li').evaluateAll((els) => {
+      const rows = Map.groupBy(els, (e) => Math.round(e.getBoundingClientRect().top));
+      return Math.max(...[...rows.values()].map((row) => row.length));
     });
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto('/about/');
   expect(await columns()).toBe(1);
   await page.setViewportSize({ width: 1280, height: 800 });
   expect(await columns()).toBeGreaterThanOrEqual(2);
-  expect(await columns()).toBeLessThanOrEqual(3);
-  // The heading above the block is a row of its own above the cards, not beside the R7 picture.
-  const grid = await page.locator('[data-team]').boundingBox();
-  // (when the page has one: the author may leave the page title above the cards to do that job)
-  // (not the card names: with no heading above it the Team block draws them as h2)
-  const headings = page.locator('.sections h2:not(.team-name)');
-  if (await headings.count()) {
-    const heading = await headings.last().boundingBox();
-    expect(heading.y + heading.height).toBeLessThanOrEqual(grid.y);
-    expect(Math.abs(heading.x - grid.x)).toBeLessThanOrEqual(1);
-  }
-  const links = page.locator('[data-team] .team-name a');
+  const heading = await page.locator('#directory-heading').boundingBox();
+  const grid = await page.locator('.directory').boundingBox();
+  expect(heading.y + heading.height).toBeLessThanOrEqual(grid.y);
+  expect(Math.abs(heading.x - grid.x)).toBeLessThanOrEqual(1);
+  const links = page.locator('.directory a');
   await links.first().focus();
   await expect(links.first()).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(links.nth(1)).toBeFocused();
 });
 
-// Same as post titles: one *phrase* in a heading is italic brass (CSS: h1 em, h2 em, h3 em); **bold** is plain bold.
-test('a *phrase* in a Heading block is set in the brass accent, like the page title, and ** stays bold', async ({ page }) => {
+// The Team block (TeamBlock.astro) draws cards on any page built from blocks: checked on the block gallery, with its example.
+test('a Team block card has a name linked to its author page, a title, the bio, a picture, and "AI agent" on agents only', async ({ page }) => {
   await page.goto('/styleguide/sections/');
-  const brass = await page.locator('h1 em').evaluate((el) => getComputedStyle(el).color);
+  const cards = page.locator('[data-team] [data-team-member]');
+  expect(await cards.count()).toBeGreaterThan(0);
+  for (const card of await cards.all()) {
+    const slug = await card.getAttribute('data-team-member');
+    const file = authorFile(slug);
+    await expect(card.getByRole('link', { name: nameOf(slug) })).toHaveAttribute('href', `/authors/${slug}/`);
+    await expect(card.locator('.team-role')).toHaveText(/\S/);
+    if (file.subtitle) await expect(card.locator('.team-role .author-sub')).toHaveText(file.subtitle);
+    await expect(card.locator('.team-bio')).toHaveText(/\S/);
+    await expect(card.locator('.avatar img')).toHaveCount(1);
+    await expect(card.locator('.chip.ai-agent')).toHaveCount(file.kind === 'person' ? 0 : 1);
+    await expect(card.locator('.chip.ai-written')).toHaveCount(0);
+  }
+});
+
+// Same as post titles: one *phrase* in a heading is italic, in its accent color (Overprint gives the page title and a section heading
+// each their own); **bold** is plain bold.
+test('a *phrase* in a Heading block is set apart in an accent color, and ** stays bold', async ({ page }) => {
+  await page.goto('/styleguide/sections/');
   const heading = page.getByRole('heading', { level: 2 }).first();
   await expect(heading).toHaveText('A row of text');
   const em = heading.locator('em');
   await expect(em).toHaveText('text');
-  expect(await em.evaluate((el) => getComputedStyle(el))).toMatchObject({ fontStyle: 'italic', color: brass });
+  const accent = await em.evaluate((el) => getComputedStyle(el).color);
+  await expect(em).toHaveCSS('font-style', 'italic');
+  expect(accent, 'not the color of the rest of the heading').not.toBe(await heading.evaluate((el) => getComputedStyle(el).color));
   const strong = page.locator('.sections strong').first();
-  expect(await strong.evaluate((el) => getComputedStyle(el).color)).not.toBe(brass);
+  expect(await strong.evaluate((el) => getComputedStyle(el).color)).not.toBe(accent);
   expect(await page.locator('.sections h2, .sections h3').allInnerTexts()).not.toContainEqual(expect.stringContaining('*'));
 });
 

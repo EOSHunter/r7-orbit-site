@@ -82,13 +82,29 @@ test('only real pictures of the post are enlargeable: not decorative ones, links
   await expect(page.locator('[data-gallery] .zoom-btn, [data-play] .zoom-btn, a .zoom-btn, .avatar .zoom-btn')).toHaveCount(0);
 });
 
+/** True once the three brand fonts every page preloads (overprint/Frame.astro) have arrived. */
+const allFonts = (left = 3) => (request) => request.resourceType() === 'font' && --left === 0;
+
 test('a picture keeps its size when it becomes a button (the same box as without JavaScript, no layout shift, no horizontal scroll)', async ({
   browser,
   baseURL,
 }) => {
   const boxes = async (javaScriptEnabled, width) => {
-    const context = await browser.newContext({ javaScriptEnabled, baseURL, viewport: { width, height: 900 } });
+    // Tall enough to hold the picture: the browser only counts a shift it can see.
+    const context = await browser.newContext({ javaScriptEnabled, baseURL, viewport: { width, height: 3000 } });
     const page = await context.newPage();
+    // Nothing is drawn before the stylesheets, so holding them until the fonts are in leaves only what the button moves. (A late font can
+    // take a paragraph from two lines to one; tests/fonts.spec.js is about that.)
+    const fonts = page.waitForEvent('requestfinished', { predicate: allFonts() });
+    await page.route(/\.css$/, async (route) => {
+      await fonts;
+      await route.continue();
+    });
+    // And the scripts wait for the first paint: a picture that is a button before it is drawn has not moved.
+    await page.route(/\.js$/, async (route) => {
+      await page.waitForFunction(() => performance.getEntriesByType('paint').length > 0);
+      await route.continue();
+    });
     await page.addInitScript(() => {
       window.__cls = 0;
       new PerformanceObserver((l) => {
@@ -98,6 +114,7 @@ test('a picture keeps its size when it becomes a button (the same box as without
     await page.goto(BLOG, { waitUntil: 'networkidle' });
     const out = {
       box: await page.locator('.post-main figure img[alt]:not([alt=""])').first().boundingBox(),
+      height: page.viewportSize().height,
       cls: await page.evaluate(() => window.__cls ?? 0),
       overflow: await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
       wrapped: await page.locator('.zoom-btn').count(),
@@ -108,10 +125,11 @@ test('a picture keeps its size when it becomes a button (the same box as without
   for (const width of [320, 375, 1280]) {
     const [off, on] = [await boxes(false, width), await boxes(true, width)];
     expect(on.wrapped, `${width}px`).toBeGreaterThan(0);
+    expect(on.box.y + on.box.height, `${width}px: the picture is in the window`).toBeLessThan(on.height);
     // Width and height only: other parts of the page above it differ without JavaScript (the contents list, the share row).
     for (const k of ['width', 'height']) expect(Math.abs(on.box[k] - off.box[k]), `${width}px: ${k}`).toBeLessThanOrEqual(0.5);
-    // The project's own tolerance for a sub-pixel font swap (docs/DECISIONS.md, Lighthouse CLS); a real shift is far above it.
-    expect(on.cls, `${width}px: CLS`).toBeLessThan(0.005);
+    // Less than the project's tolerance for a sub-pixel font swap (0.005): no font swaps here, and in a window this tall a shift counts for less.
+    expect(on.cls, `${width}px: CLS`).toBeLessThan(0.0005);
     expect(on.overflow, `${width}px: horizontal scroll`).toBeLessThanOrEqual(0);
   }
 });
@@ -125,7 +143,7 @@ test('without JavaScript the pictures are drawn as before, with no buttons', asy
   await context.close();
 });
 
-// The featured picture above "On this page" (wide screens): a link to the full-size file that opens in the same dialog, first.
+// The featured picture beside the title: a link to the full-size file that opens in the same dialog, first.
 // Asked for 2026-11-07. Found in dist/: the first blog post that has one.
 const dist = fileURLToPath(new URL('../dist/blog/', import.meta.url));
 const FEATURED = existsSync(dist)
@@ -134,11 +152,11 @@ const FEATURED = existsSync(dist)
       .map((d) => `/blog/${d.name}/`)[0]
   : undefined;
 
-test("the post's featured picture by the contents opens larger, first, with its credit; a modified click is left to the link", async ({ page }) => {
+test("the post's featured picture at its head opens larger, first, with its credit; a modified click is left to the link", async ({ page }) => {
   test.skip(!FEATURED, 'no blog post with a featured picture in dist/');
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(FEATURED);
-  const link = page.locator('.toc-picture a[data-zoom-link]');
+  const link = page.locator('.reading-art a[data-zoom-link]');
   const alt = await link.getAttribute('data-zoom-alt');
   await expect(link).toHaveAccessibleName(`Enlarge: ${alt}`);
   const href = await link.getAttribute('href');

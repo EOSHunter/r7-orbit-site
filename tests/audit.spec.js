@@ -120,9 +120,9 @@ test('print stylesheet for a post', async ({ page }) => {
   await page.goto(articlePaths[0], { waitUntil: 'networkidle' });
   await page.emulateMedia({ media: 'print' });
   const hidden = await page.evaluate(() =>
-    ['.site-header', '.site-footer', '.share'].map((s) => {
+    ['.mast', 'main + footer', '.share'].map((s) => {
       const el = document.querySelector(s);
-      return [s, !el || getComputedStyle(el).display === 'none'];
+      return [s, !!el && getComputedStyle(el).display === 'none'];
     }),
   );
   expect(

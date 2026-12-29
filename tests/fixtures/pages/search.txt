@@ -1,15 +1,19 @@
-inputs: sha256:7638c7acf2192928
+inputs: sha256:c2c34f5b703e6c5f
 title: Search · R7 Orbit
 description: Search every post, video, project and repo on this site.
 robots: noindex
 p: Search
 h1: Find a post
-input: search "Search posts, games and videos"
-p: Type to search…
-p: ↑↓ moveEnter opensEsc closes
+input: search "Search posts and agents"
+button: 
+p: Searching…
+a: View all -> /search/
+button: Show more
 li: Blog
 a: Blog -> /blog/
 li: Vlogs
 a: Vlogs -> /vlogs/
 li: Projects
 a: Projects -> /projects/
+li: News
+a: News -> /news/

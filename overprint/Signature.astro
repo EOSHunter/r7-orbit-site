@@ -1,16 +1,19 @@
 ---
 import type { Author } from '../src/lib/authors';
+import { publicSrcset } from '../src/lib/media-srcset';
 interface Props {
   person?: Author;
   current?: string;
 }
 const { person, current } = Astro.props;
+// A photo from public/ comes with its small WebP copies, so a 32px picture is not the 800px original (as in Avatar.astro).
+const srcset = await publicSrcset(person?.avatar);
 ---
 
 {person && (
   <a class="signature" href={person.path} aria-current={person.slug === current ? 'page' : undefined}>
     <span class:list={['portrait-mark', { photo: person.kind === 'person' }]}>
-      <img width="32" height="32" alt="" loading="lazy" src={person.avatar} />
+      <img width="32" height="32" alt="" loading="lazy" src={person.avatar} srcset={srcset} sizes={srcset && '32px'} />
     </span>
     {person.name}
   </a>

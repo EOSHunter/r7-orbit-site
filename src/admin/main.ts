@@ -16,7 +16,7 @@ import { authorNames } from './authors';
 import { blocks, markdownImage } from './blocks';
 import { buildConfig, CMS_AUTH_URL, CMS_BRANCH, CMS_REPO } from './config';
 import { framedPreview } from './framed-preview';
-import { dropEmptyImages, imageSaveCheck } from './image-rules';
+import { dropEmptyImages, dropEmptyTrailer, imageSaveCheck } from './image-rules';
 import { pagePreview } from './page-previews';
 import { FRAMED_PAGES } from './pages';
 import { contentSaveCheck } from './content-check';
@@ -61,6 +61,7 @@ if (stringWidget) CMS.registerWidget('image-alt', withImageAltCheck(stringWidget
 // Leave an emptied image field (and the alt text of a picture that is not there) out of the file, rather than writing `cover: ''`.
 // First, so the checks below read the tidied data.
 CMS.registerEventListener({ name: 'preSave', handler: dropEmptyImages });
+CMS.registerEventListener({ name: 'preSave', handler: dropEmptyTrailer });
 // Refuse to save a post with a picture that has no alt text, a HEIC or oversized upload, or an upload the editor would drop
 // (docs/IMAGES.md).
 CMS.registerEventListener({ name: 'preSave', handler: imageSaveCheck });

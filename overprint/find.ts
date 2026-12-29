@@ -88,6 +88,7 @@ export function setupFinder(el: HTMLElement) {
       next.appendChild(item);
     }
     list.replaceChildren(next);
+    list.removeAttribute('aria-busy');
     count.textContent = q
       ? hits.length
         ? hits.length + ' ' + (hits.length === 1 ? 'result' : 'results')
@@ -103,6 +104,7 @@ export function setupFinder(el: HTMLElement) {
       try {
         index = await data();
       } catch {
+        list.removeAttribute('aria-busy');
         count.textContent = 'Search unavailable. Try again.';
         return;
       }

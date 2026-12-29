@@ -13,9 +13,12 @@ interface Props {
   sizes: string;
   width?: number;
   height?: number;
+  /** On the first screen: fetched first, not when it is scrolled near. */
+  priority?: boolean;
 }
 
-const { image, alt, sizes, width, height } = Astro.props;
+const { image, alt, sizes, width, height, priority = false } = Astro.props;
+const load = { loading: priority ? 'eager' : 'lazy', fetchpriority: priority ? 'high' : undefined } as const;
 const srcset = image.kind === 'optimised' ? undefined : await publicSrcset(image.src);
 ---
 
@@ -30,10 +33,10 @@ const srcset = image.kind === 'optimised' ? undefined : await publicSrcset(image
       formats={['avif', 'webp']}
       fallbackFormat="jpg"
       quality={80}
-      loading="lazy"
+      {...load}
       decoding="async"
     />
   ) : (
-    <img class="art-img" src={image.src} srcset={srcset} sizes={srcset && sizes} alt={alt} width={width ?? image.width} height={height ?? image.height} loading="lazy" decoding="async" />
+    <img class="art-img" src={image.src} srcset={srcset} sizes={srcset && sizes} alt={alt} width={width ?? image.width} height={height ?? image.height} {...load} decoding="async" />
   )
 }

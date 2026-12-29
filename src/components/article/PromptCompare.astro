@@ -2,7 +2,8 @@
 // A weaker prompt and a better one, side by side (docs/ARTICLE_COMPONENTS.md). Made-up prompts are examples: the caption says so.
 // Markup in src/lib/learn-visuals.ts, shared with the editor's preview.
 import '../../styles/article.css';
-import '../../styles/lesson-practice.css';
+// Printed inside the widget, not imported as a page style: an import puts it on every article, with or without the widget.
+import lessonPracticeCss from '../../styles/lesson-practice.css?inline';
 import { promptCompareHtml, promptCompareProblems } from '../../lib/learn-visuals';
 
 interface Props {
@@ -36,6 +37,7 @@ if (problems.length) throw new Error(`PromptCompare: ${problems.join(' ')}`);
     </button>
     <span role="status"></span>
   </div>
+  <style is:inline set:html={lessonPracticeCss}></style>
 </details>
 <script>
   document.querySelectorAll<HTMLDetailsElement>('.prompt-edit[hidden]').forEach((editor) => {

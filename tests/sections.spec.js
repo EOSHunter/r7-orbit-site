@@ -247,7 +247,7 @@ test('the GitHub stats are a row of numbers, or a plain link when GitHub could n
   const stats = page.locator('main .stats').first();
   await expect(stats).toBeVisible();
   const text = (await stats.innerText()).trim();
-  expect(text).toMatch(/stars|EOSHunter\/r7-orbit-site on GitHub/);
+  expect(text).toMatch(/\bstars?\b|EOSHunter\/r7-orbit-site on GitHub/);
 });
 
 test('a decorative picture has an empty alt, and every other picture on the page has alt text', async ({ page }) => {

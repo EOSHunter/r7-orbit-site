@@ -1,7 +1,8 @@
 ---
 import SaveGuide from './SaveGuide.astro';
 import { cardExample } from '../../lib/card-playground';
-import '../../styles/card-playground.css';
+// Printed inside the widget, not imported as a page style: an import puts it on every article, with or without the widget.
+import cardPlaygroundCss from '../../styles/card-playground.css?inline';
 
 const initial = cardExample({ wrap: true, frame: 'ink' });
 ---
@@ -85,6 +86,7 @@ const initial = cardExample({ wrap: true, frame: 'ink' });
       </a>
     </div>
   </div>
+  <style is:inline set:html={cardPlaygroundCss}></style>
 </section>
 <script>
   import { mountCardLabs } from '../../scripts/card-playground';

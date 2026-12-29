@@ -5,6 +5,28 @@ import { test, expect } from '@playwright/test';
 
 // Phone and tablet layout fixes asked for on 2026-11-07.
 
+// The results come after the page: the kind links under them jumped down (a layout shift of 0.24) until 2026-12-25.
+test('Search: nothing moves when the results arrive', async ({ page }) => {
+  await page.setViewportSize({ width: 412, height: 823 });
+  await page.route('**/overprint/find.json', async (route) => {
+    await new Promise((done) => setTimeout(done, 400));
+    await route.continue();
+  });
+  await page.goto('/search/');
+  await expect(page.locator('main .result-list li')).toHaveCount(12);
+  const shift = await page.evaluate(
+    () =>
+      new Promise((done) => {
+        let total = 0;
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries()) if (!entry.hadRecentInput) total += entry.value;
+        }).observe({ type: 'layout-shift', buffered: true });
+        setTimeout(() => done(total), 300);
+      }),
+  );
+  expect(shift).toBeLessThan(0.005);
+});
+
 test('About: on a phone each team card uses its full width (the words are not squeezed into a picture column)', async ({ page }) => {
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 900 });

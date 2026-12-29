@@ -21,6 +21,8 @@ export interface Cover {
   /** Smaller copies for a phone, when the picture comes with its own (a blog post's featured image, made by Astro). A cover from
    *  public/media finds its copies by name instead (src/lib/media-srcset.ts). */
   srcset?: string;
+  /** The same as AVIF, about half the size, for a browser that has it (overprint/covers.ts). */
+  avif?: string;
 }
 
 interface CardBase {
