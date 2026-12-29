@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
@@ -30,6 +30,30 @@ test('the styles every page shares are a file the pages link, not printed in eac
   }
   expect([...shared], 'one file').toHaveLength(1);
   expect(readFileSync(join(dist, [...shared][0]), 'utf8'), 'the header is in it too').toMatch(/\.mast\b/);
+});
+
+// Each is one more round trip before a phone's first screen is finished (2026-12-29: /search/ and the page of blocks went over 2 s).
+test('the script of the hover clips is in the one every page loads, not in files of its own', () => {
+  const scripts = join(fileURLToPath(new URL('../dist/', import.meta.url)), '_astro');
+  const holding = readdirSync(scripts).filter((name) => name.endsWith('.js') && readFileSync(join(scripts, name), 'utf8').includes('video.card-motion'));
+  expect(holding).toEqual([expect.stringMatching(/^Frame\.astro_/)]);
+});
+
+// They share a route with a person's page, which draws a list with the toolbar. With its styles /authors/pulsar/ was just over the 14.6 kB
+// that arrive in the first round trip, and went over 2 s in 4 loads of 10 (2026-12-29).
+test("an agent's page does not carry the styles of the lists' toolbar; a list does", () => {
+  const read = (path) => readFileSync(fileURLToPath(new URL(`../dist${path}index.html`, import.meta.url)), 'utf8');
+  expect(read('/authors/pulsar/')).not.toContain('.filter-badge{');
+  expect(read('/news/')).toContain('.filter-badge{');
+});
+
+test('/search/ asks for its list with the page, and downloads it once', async ({ page }) => {
+  const asked = [];
+  page.on('request', (req) => new URL(req.url()).pathname === '/overprint/find.json' && asked.push(req.url()));
+  await page.goto('/search/', { waitUntil: 'networkidle' });
+  await expect(page.locator('main .result-list a.result').first()).toBeVisible();
+  await expect(page.locator('head link[rel="preload"][as="fetch"][href="/overprint/find.json"]')).toHaveCount(1);
+  expect(asked).toHaveLength(1);
 });
 
 for (const route of routes) {

@@ -76,7 +76,6 @@ const gallery = cards.flatMap(card => {
 </Frame>
 
 <script>
-  import '../src/scripts/card-motion.js';
   const book = document.querySelector<HTMLElement>('.proof-book')!;
   const sizes = book.querySelectorAll<HTMLButtonElement>('[data-size]');
   for (const button of sizes) button.addEventListener('click', () => {

@@ -14,6 +14,8 @@ interface Props {
 const { block, ctx } = Astro.props;
 const size = ctx.sizes.get(block.image);
 const narrow = block.width === 'narrow';
+// Among the first blocks of a page it is on the first screen, so it is fetched first, like an opening portrait (a post has its own picture above its text).
+const opening = ctx.layout === 'page' && ctx.index < 4;
 ---
 
 <Figure
@@ -25,4 +27,5 @@ const narrow = block.width === 'narrow';
   size={narrow ? block.size : 'lg'}
   width={size?.width}
   height={size?.height}
+  priority={opening}
 />

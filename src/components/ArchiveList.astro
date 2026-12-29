@@ -10,7 +10,9 @@ import { KIND_LABEL } from '../lib/cards';
 import { countLabel, pageUrl } from '../lib/listing';
 import { usesOrbitLayout } from '../lib/orbit-layout';
 import '../styles/orbit-archive.css';
-import '../../overprint/toolbar.css';
+// Printed with the toolbar, not imported: an import puts it on every page of a route that could draw a list, such as the agents' pages
+// (/authors/<slug>/ draws a person's page with it), used or not. Pulsar's page was then too large for its first round trip.
+import toolbarCss from '../../overprint/toolbar.css?inline';
 
 interface Props {
   /** Every card in this listing, newest first. */
@@ -84,6 +86,7 @@ const panel = full || authors.length > 1;
     data-base={pageUrl(base, 1)}
     data-cards={cardsUrl}
   >
+    <style is:inline set:html={toolbarCss}></style>
     <div class="toolbar" role="group" aria-label={`Filter and sort ${what}`}>
       {(full || panel) && (
         <div class="toolbar-row toolbar-top">

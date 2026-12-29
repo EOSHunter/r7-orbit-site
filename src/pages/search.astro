@@ -16,6 +16,8 @@ const kinds = searchKinds(navItems);
 ---
 
 <BaseLayout title={headTitleFor(title, seoTitle)} description={description} noindex>
+  {/* What the page opens with is the list this holds: asked for with the page, not once its script has run (find.ts fetches the same address). */}
+  <link slot="head" rel="preload" href="/overprint/find.json" as="fetch" crossorigin />
   <div class="container wide">
     <header class="page-head">
       <p class="eyebrow brass">Search</p>

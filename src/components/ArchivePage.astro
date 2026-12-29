@@ -7,7 +7,7 @@
 import ArchiveList from './ArchiveList.astro';
 import Icon from './Icon.astro';
 import PreloadCover from './PreloadCover.astro';
-import { proofFor } from '../../overprint/covers';
+import { openingCover } from '../../overprint/covers';
 import Sections from './Sections.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import type { CollectionName } from '../lib/content';
@@ -17,7 +17,6 @@ import { tagCounts } from '../lib/content';
 import type { SitePost } from '../lib/content-queries';
 import type { Kind } from '../lib/cards';
 import { PAGE_SIZE, kindInfo, pageUrl } from '../lib/listing';
-import { publicAvif } from '../lib/media-srcset';
 import { toCards } from '../lib/post-cards';
 import { site } from '../data/site';
 import { breadcrumbLd, collectionPageLd, headTitleFor, jsonLdString } from '../lib/seo';
@@ -69,12 +68,8 @@ const list = {
   what: info ? info.noun : 'posts',
   cardsUrl: pages > 1 ? `/cards/${collection ?? 'latest'}/` : undefined,
 };
-// The first card's picture (Story.astro), when the list is the first thing under the heading. The Overprint art has AVIF copies; a cover
-// from public/media gets them here.
-const top = introSections.length === 0 ? cards[first] : undefined;
-const art = top && proofFor(top.href)?.cover;
-if (top && !art && 'cover' in top && top.cover) top.cover = { ...top.cover, avif: await publicAvif(top.cover.src) };
-const topCover = art ?? (top && 'cover' in top ? top.cover : undefined);
+// The first card's picture (Story.astro), when the list is the first thing under the heading.
+const topCover = await openingCover(introSections.length === 0 ? cards[first] : undefined);
 const ld = [
   collectionPageLd(site, { path: pageUrl(base, page), name: label, description }),
   breadcrumbLd(site, [{ name: label, path: base }, ...(page > 1 ? [{ name: `Page ${page}` }] : [])]),

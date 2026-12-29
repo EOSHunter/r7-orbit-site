@@ -1,4 +1,7 @@
 import { setupFinder } from './find';
+// The hover clips of cards, which nearly every page has. Each component that draws one used to import this: a stub per component and the
+// file it loads, two requests more on every page.
+import '../src/scripts/card-motion.js';
 
 const menu = document.querySelector<HTMLButtonElement>('.toggle')!;
 const nav = document.querySelector<HTMLElement>('#primary')!;

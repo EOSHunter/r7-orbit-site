@@ -1,6 +1,8 @@
 ---
 import Icon from '../../components/Icon.astro';
 import PostCard from '../../components/PostCard.astro';
+import PreloadCover from '../../components/PreloadCover.astro';
+import { openingCover } from '../../../overprint/covers';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { authorsWithPosts } from '../../lib/authors';
 import { getAuthors } from '../../lib/authors-queries';
@@ -35,12 +37,15 @@ const groups = KINDS.map((info) => ({
   info,
   cards: cards.filter((_, i) => posts[i]?.collection === info.collection),
 })).filter((g) => g.cards.length > 0);
+const opening = groups[0]?.cards[0];
+const topCover = await openingCover(opening);
 ---
 
 <BaseLayout
   title={`Posts tagged ${tag}`}
   {description}
 >
+  <PreloadCover slot="head" cover={topCover} />
   <script slot="head" type="application/ld+json" set:html={jsonLdString(ld)} />
   <div class="container wide">
     <header class="page-head">
@@ -80,7 +85,7 @@ const groups = KINDS.map((info) => ({
           <span class="t-meta">{countLabel(group.length, info.nounOne, info.noun)}</span>
         </h2>
         <div class={usesOrbitLayout(Astro.url.pathname) ? 'orbit-list' : 'grid-cards'}>
-          {group.map((post) => <PostCard {post} />)}
+          {group.map((post) => <PostCard {post} priority={post === opening} />)}
         </div>
       </section>
     ))}

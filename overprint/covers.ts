@@ -1,8 +1,8 @@
 // The verified Studio exports are local assets, keyed by the full story URL.
 import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
-import type { Cover } from '../src/lib/cards';
-import { publicSrcset } from '../src/lib/media-srcset';
+import type { CardData, Cover } from '../src/lib/cards';
+import { publicAvif, publicSrcset } from '../src/lib/media-srcset';
 
 type Entry = { path: string; id: string; alt: string; credit: string; motionReady: boolean };
 const index = import.meta.glob<Entry[]>('./prints/index.json', { eager: true, import: 'default' });
@@ -40,6 +40,16 @@ export const proofs = await Promise.all(Object.values(index).flat().map(async en
 
 const byRoute = new Map(proofs.map(p => [p.path, p]));
 export const proofFor = (href: string) => byRoute.get(href);
+/**
+ * The picture of the card a list opens with, for PreloadCover: the largest thing in a phone's first screen. The art has AVIF copies; a cover
+ * from public/media is given them here, on the card too, so both ask for the same file. The card is then drawn with `priority`.
+ */
+export async function openingCover(card: CardData | undefined): Promise<Cover | undefined> {
+  const art = card && proofFor(card.href)?.cover;
+  if (art || !card || !('cover' in card) || !card.cover) return art;
+  card.cover = { ...card.cover, avif: await publicAvif(card.cover.src) };
+  return card.cover;
+}
 const byImage = new Map(proofs.map(p => [p.image.src, p]));
 /** The copies of a poster, a picture across the page that is passed on as an address alone: of the art, or a file from public/. */
 export async function posterCopies(src: string): Promise<Pick<Cover, 'srcset' | 'avif'>> {
