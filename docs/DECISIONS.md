@@ -1,5 +1,7 @@
 # Decisions
 
+New decisions go in [`docs/decisions/`](decisions/), one file each, so two branches never add to the same spot. Don't add entries here. This file keeps the questions for the author (A to D) and the decisions made up to Dec 28, 2026; correct an entry in place when it changes.
+
 ## Dec 28, 2026. WebGL 2 help at Play
 
 Game projects and game blocks share `WebGLHelp.astro` beside Play. Keep the browser steps in HTML so they also work without scripts. Check for a WebGL 2 context only when a player starts a game. A failed check opens the guide with keyboard focus. It cannot identify which browser setting, device or driver caused the failure. Games hosted on another origin still have a “Try playing anyway” option. Direct game links on app cards show the guide only after a failed check.

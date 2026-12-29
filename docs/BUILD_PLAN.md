@@ -111,5 +111,5 @@ Per-post OG images · related posts by embeddings · a /now page · webmentions 
 - One pull request per phase item; small and reviewable. Squash-merge.
 - Never merge with failing CI. Never skip hooks.
 - Update `CLAUDE.md` when a decision changes how work is done.
-- Record non-obvious decisions in `docs/DECISIONS.md` with the date and the reason.
+- Record non-obvious decisions with the date and the reason, one file each in `docs/decisions/`.
 - If the design system lacks something, add a token or component to it deliberately (and note it in its `DESIGN_SYSTEM.md`) instead of writing a one-off value.
