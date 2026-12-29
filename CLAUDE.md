@@ -6,7 +6,7 @@ Instructions for AI coding agents working in this repository. Read this first, e
 
 A personal website for posting **AI news, blogs, vlogs, projects and repos**, styled with the **R7 Orbit design system** (obsidian background, ivory text, one brass accent). It is a static site: content is Markdown files, there is no database and no admin server (the editor at `/admin` is a static page that writes these same files through git). It is **not** the R7 Orbit desktop app; it only shares its look.
 
-Full context: `docs/PROJECT_BRIEF.md`. Open decisions and what the author must supply: `docs/DECISIONS.md`.
+Full context: `docs/PROJECT_BRIEF.md`. Open decisions and what the author must supply: `docs/DECISIONS.md`. New decisions: one file each in `docs/decisions/`.
 
 **Asked to add or draft a post, news item, vlog, project, repo page, game or app? Follow the project skill `.claude/skills/add-content/SKILL.md` first** (inputs to confirm, front-matter templates per kind, verification, report), **write the text with the `orbit-voice` skill (invoke it by name; `.claude/skills/orbit-voice/`), and lay it out with `docs/WRITING_GUIDE.md`** (a recipe per kind, the block table, density rules, pictures and the IMAGE NEEDED marker, truth and credit, the pre-publish checklist; layout templates in `.claude/skills/add-content/templates/layouts/`; `npm run check:layout` reports walls of text).
 
@@ -180,11 +180,14 @@ Node 22.12 or newer. The styleguide is at `/styleguide/` (with frame widths); it
 ## How to work
 
 - Small, focused pull requests: one concern each. Branch names `feat/…`, `fix/…`, `content/…`.
+- Keep a pull request short-lived: aim to have it ready to merge within a day. When it grows past that, or past about 30 files of code, split it and land the finished parts first. A branch that stays open while main changes several times a day will conflict (`docs/decisions/2026-12-29-fewer-merge-conflicts.md`).
+- Bring main in (`git fetch`, then `git merge origin/main`; no rebase, no force-push) before asking for a merge, and each day a branch stays open. Then run the checks again: two changes can merge cleanly and still break each other.
+- Before anything reaches main, by pull request or by moving a branch onto it: `npm run check`, `npm run lint` and `npm run test:unit` pass, not only the build (about a minute, run side by side). GitHub requires only the build, so a test broken on main is left for someone else's branch to repair.
 - Before saying a UI task is done: run it, look at it in the browser at 375px and 1280px, with the console open. Say what you checked.
 - Never claim a thing works without running it. If you couldn't run or verify something, say so plainly.
 - Don't change the design system's tokens or components as a side effect of a page task; propose it separately.
 - Don't reformat unrelated files. Match the surrounding code's style.
-- When you make a decision that others need to know (a library, a URL shape, a content rule), add it to `docs/DECISIONS.md` or this file in the same pull request.
+- When you make a decision that others need to know (a library, a URL shape, a content rule), add it in the same pull request as its own file, `docs/decisions/YYYY-MM-DD-short-name.md`. Don't add entries to `docs/DECISIONS.md`: when every branch adds to the same spot, the branches conflict. A standing rule for agents goes in this file.
 - Do not kill processes by name (`taskkill /IM`, `pkill node`, etc.). Stop only the exact process you started.
 
 ## Ask the author before
