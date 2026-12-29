@@ -19,6 +19,7 @@
         "face": "love",
         "title": "Show and tell",
         "items": [
+          { "channel": "introductions", "text": "Say hi and share what you're working on." },
           { "channel": "showcase", "text": "Post what you're making." },
           { "channel": "wins", "text": "Tell people when something finally works." },
           { "channel": "general", "text": "Talk about anything else." }
@@ -37,6 +38,7 @@
         "face": "wow",
         "title": "Keep up",
         "items": [
+          { "channel": "welcome", "text": "See who just joined." },
           { "channel": "announcements", "text": "Hear what's new from R7 Orbit." },
           { "channel": "new-posts", "text": "Catch up on AI news." },
           { "channel": "news", "text": "See what's changing in the server." },
@@ -105,7 +107,7 @@
       },
       {
         "title": "Say hi",
-        "text": "Tell #general what you're making. When you have something to show, post it in #showcase."
+        "text": "Introduce yourself in #introductions. When you have something to show, post it in #showcase."
       }
     ]
   }
