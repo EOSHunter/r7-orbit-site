@@ -31,7 +31,7 @@ migrations/0001_waitlist.sql  the waitlist's D1 table (applied once by the autho
 scripts/waitlist-export.mjs   npm run waitlist:export [-- --local] [-- --out file]: the waitlist as waitlist.csv (gitignored), through wrangler
 overprint/                    the public site's design since Dec 17, 2026: Frame (head, header, footer), Interior (every page but home), Home, About, Profile (agents), Story (cards), Finder (search),
                               covers.ts (the art of each post and its copies), brand/ (system.css, fonts); its CSS is unlayered and wins over the kit's, which interior.css imports in `layer(kit)`.
-                              home.css, opener.css (home and /discord/), lost.css, tags.css, newsletter.css, learn-hub.css, toolbar.css: only the page that needs one imports it
+                              home.css, opener.css (home and /discord/), lost.css, tags.css, newsletter.css, learn-hub.css: only the page that needs one imports it; toolbar.css is printed with the toolbar by ArchiveList
 src/
   layouts/BaseLayout.astro    head (every tag in docs/SEO_AND_SHARING.md), skip link, Header, Footer
   components/                 Header, Footer, Icon + IconSprite, MediaPlaceholder, StatusMark,

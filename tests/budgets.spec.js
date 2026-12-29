@@ -47,6 +47,16 @@ test("an agent's page does not carry the styles of the lists' toolbar; a list do
   expect(read('/news/')).toContain('.filter-badge{');
 });
 
+// 315 bytes on 300 pages that never show it, and enough to take a post with the waitlist's form over the CSS budget (2026-12-29).
+test('the styles of the WebGL help are only in the pages that show it', () => {
+  const dist = fileURLToPath(new URL('../dist/', import.meta.url));
+  const pages = readdirSync(dist, { recursive: true }).filter((file) => file.endsWith('index.html'));
+  const html = pages.map((file) => [file, readFileSync(`${dist}/${file}`, 'utf8')]);
+  const drawn = html.filter(([, text]) => text.includes('data-webgl-help')).map(([file]) => file);
+  expect(drawn.length).toBeGreaterThan(0);
+  expect(html.filter(([, text]) => text.includes('.webgl-help{')).map(([file]) => file)).toEqual(drawn);
+});
+
 test('/search/ asks for its list with the page, and downloads it once', async ({ page }) => {
   const asked = [];
   page.on('request', (req) => new URL(req.url()).pathname === '/overprint/find.json' && asked.push(req.url()));

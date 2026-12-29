@@ -1,0 +1,79 @@
+/* The WebGL help (src/components/WebGLHelp.astro), printed inside it. As the component's own <style> it was in every page of a route
+   that could draw one: 313 pages, 13 of which do. */
+.webgl-help {
+  max-width: 72ch;
+  margin-block: var(--op-space-12);
+  font-size: var(--op-size-ui);
+  overflow-wrap: anywhere;
+}
+
+.webgl-help summary {
+  max-width: 100%;
+  width: fit-content;
+  padding-block: var(--op-space-12);
+  font-weight: 650;
+  color: var(--op-link);
+  cursor: pointer;
+}
+
+.webgl-help .help-label {
+  text-decoration: underline;
+  text-underline-offset: 0.17em;
+}
+
+.webgl-help summary:hover {
+  color: var(--op-marine);
+}
+
+.webgl-help summary.is-warning {
+  width: 100%;
+  color: var(--op-text);
+}
+
+.webgl-help summary.is-warning .help-label,
+.webgl-help summary:not(.is-warning) .help-warning {
+  display: none;
+}
+
+.webgl-help .steps {
+  display: grid;
+  justify-items: start;
+  gap: var(--op-space-16);
+  padding-block: var(--op-space-12) var(--op-space-24);
+  border-bottom: var(--rule);
+}
+
+.webgl-help .steps dl {
+  margin: 0;
+  border-bottom: var(--hair);
+}
+
+.webgl-help .steps dt {
+  border-top: var(--hair);
+  font-weight: 700;
+  padding-top: var(--op-space-12);
+}
+
+.webgl-help .steps dd {
+  margin: var(--op-space-4) 0 var(--op-space-12);
+}
+
+.webgl-help .steps code {
+  font: 600 var(--op-size-caption)/1.5 var(--op-mono);
+  background: var(--op-ash);
+  padding-inline: var(--op-space-4);
+  user-select: all;
+}
+
+[data-webgl-dialog] .webgl-help {
+  margin-block: var(--op-space-24) 0;
+}
+
+[data-webgl-dialog] > .op-label {
+  padding-inline-end: var(--target);
+}
+
+[data-webgl-dialog] .webgl-help .steps {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
