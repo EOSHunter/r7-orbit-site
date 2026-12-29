@@ -47,6 +47,7 @@ test('choosing Game saves appType: game in the project file', async ({ page }) =
     .find((t) => t.includes('A typed project'));
   expect(saved, 'the project file is committed').toBeDefined();
   expect(parseFrontmatter(saved).frontmatter).toMatchObject({ playUrl: 'https://vesper.r7orbit.io/', appType: 'game' });
+  expect(parseFrontmatter(saved).frontmatter, 'the empty trailer group is left out').not.toHaveProperty('trailer');
   expect(await page.evaluate(() => window.__csp ?? []), 'CSP violations').toEqual([]);
   expect(seen.violations).toEqual([]);
   expect(seen.refused, 'requests to other addresses').toEqual([]);

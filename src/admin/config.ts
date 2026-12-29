@@ -679,10 +679,12 @@ const projectFields: CmsField[] = [
     collapsed: true,
     hint: 'Use files already in /media/projects/. Leave this group empty for projects without a trailer.',
     fields: [
-      field({ name: 'src', label: 'MP4 path', widget: 'string' }),
-      field({ name: 'poster', label: 'Poster path', widget: 'string' }),
-      field({ name: 'captions', label: 'English captions path (.vtt)', widget: 'string' }),
-      field({ name: 'note', label: 'Viewer note', widget: 'string' }),
+      // Not required here: Decap asks for a group's required boxes even when the group is optional, so no project without a
+      // trailer could be saved. The save check (content-check.ts) refuses a trailer with a part missing.
+      field({ name: 'src', label: 'MP4 path', widget: 'string', required: false }),
+      field({ name: 'poster', label: 'Poster path', widget: 'string', required: false }),
+      field({ name: 'captions', label: 'English captions path (.vtt)', widget: 'string', required: false }),
+      field({ name: 'note', label: 'Viewer note', widget: 'string', required: false }),
     ],
   }),
   field({

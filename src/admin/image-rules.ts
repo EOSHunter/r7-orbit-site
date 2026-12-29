@@ -107,6 +107,14 @@ export function dropEmptyImages({ entry }: { entry: { get(key: string): unknown 
   return out === data ? undefined : out;
 }
 
+/** The Decap `preSave` handler that leaves out a project's trailer when every box in the group is empty: the schema reads one as half filled. */
+export function dropEmptyTrailer({ entry }: { entry: { get(key: string): unknown } }): EntryData | undefined {
+  const data = entry.get('data') as EntryData | undefined;
+  if (!data || typeof data.delete !== 'function' || !data.has('trailer')) return undefined;
+  const trailer = data.get('trailer') as { toJS?: () => Record<string, unknown> } | null | undefined;
+  return Object.values(trailer?.toJS?.() ?? {}).every(isBlank) ? data.delete('trailer') : undefined;
+}
+
 /** The Decap `preSave` handler: throws one error listing every problem, or lets the save go ahead. */
 export function imageSaveCheck({ entry }: { entry: { get(key: string): unknown } }): undefined {
   const data = (entry.get('data') as { toJS?: () => Record<string, unknown> } | undefined)?.toJS?.() ?? {};
