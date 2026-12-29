@@ -91,3 +91,34 @@ test("each featured story's picture opens enlarged, with its own words, and clos
   }
   expect(problems).toEqual([]);
 });
+
+test('a phone gets the closed menu from the first paint, and the plain links back when the menu script does not load', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const links = page.locator('#primary');
+  const button = page.locator('.mast .toggle');
+  // The script arrives late: the header already has the height it keeps.
+  let release;
+  const held = new Promise((resolve) => (release = resolve));
+  await page.route(/\/_astro\/.*\.js$/, async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto('/', { waitUntil: 'commit' });
+  await expect(button).toBeVisible();
+  await expect(links).toBeHidden();
+  const before = await page.locator('.mast').evaluate((header) => header.offsetHeight);
+  release();
+  await expect(page.locator('.mast')).toHaveClass(/enhanced/);
+  expect(await page.locator('.mast').evaluate((header) => header.offsetHeight)).toBe(before);
+  await button.click();
+  await expect(links).toBeVisible();
+
+  await page.unroute(/\/_astro\/.*\.js$/);
+  await page.route(/\/_astro\/.*\.js$/, (route) => route.abort());
+  await page.goto('/');
+  await expect(links.locator('a').first()).toBeVisible();
+  await expect(button).toBeHidden();
+  await expect(links.locator('.expand').first()).toBeHidden();
+});

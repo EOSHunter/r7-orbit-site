@@ -1,5 +1,6 @@
 ---
 import type { ComponentProps } from 'astro/types';
+import { Picture } from 'astro:assets';
 import ProjectPage from '../src/components/ProjectPage.astro';
 import { proofFor } from './covers';
 
@@ -15,4 +16,25 @@ const project = proof ? {
   },
 } : post;
 ---
-<ProjectPage {...Astro.props} post={project} />
+{/* A Studio-only cover carries its own credit and has no responsive copies under public/media. */}
+{proof && !('cover' in post.entry.data) ? (
+  <ProjectPage {...Astro.props} post={project}>
+    <figure slot="cover" class="reading-art" data-studio-cover>
+      <div class="media framed">
+        <Picture
+          src={proof.image}
+          alt={proof.alt}
+          formats={['avif']}
+          fallbackFormat="webp"
+          quality={55}
+          widths={[384, 560, 688, 800, 1120, 1600]}
+          sizes="(min-width: 1200px) 550px, (min-width: 900px) 46vw, calc(100vw - 40px)"
+          priority
+        />
+      </div>
+      <figcaption>{proof.credit}</figcaption>
+    </figure>
+  </ProjectPage>
+) : (
+  <ProjectPage {...Astro.props} post={project} />
+)}

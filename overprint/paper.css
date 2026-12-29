@@ -465,10 +465,12 @@ body:has(dialog[open]) {
     grid-row: 2;
     flex-wrap: wrap;
   }
-  .js .primary {
+  .nav-pending .mast .primary,
+  .enhanced .primary {
     display: none;
   }
-  .js .toggle {
+  .nav-pending .mast .toggle,
+  .enhanced .toggle {
     display: flex;
   }
   .js .primary.open {

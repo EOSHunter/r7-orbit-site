@@ -48,7 +48,9 @@
       if (fullscreen && document.fullscreenEnabled) fullscreen.hidden = false;
     }
 
-    if (start) start.addEventListener('click', load);
+    if (start) start.addEventListener('click', function (event) {
+      if (!event.defaultPrevented) load();
+    });
 
     if (fullscreen) {
       fullscreen.addEventListener('click', function () {

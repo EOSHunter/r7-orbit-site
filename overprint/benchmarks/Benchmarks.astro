@@ -1,5 +1,6 @@
 ---
 import Frame from '../Frame.astro';
+import WebGLHelp from '../../src/components/WebGLHelp.astro';
 import Icon from '../PressIcon.astro';
 import { loadEdition } from '../edition';
 import { number } from '../marks';
@@ -126,7 +127,7 @@ const action = project?.kind === 'game' ? 'Play game' : project?.kind === 'video
           )}
           {result?.note && <p class="judge">{result.note}</p>}
           {play && (
-            <a class="op-btn" target="_blank" rel="noopener noreferrer" href={play}>
+            <a class="op-btn" target="_blank" rel="noopener noreferrer" href={play} data-webgl-launch={project.kind === 'game' || undefined}>
               <Icon name="play" />
               {action}
               <Icon name="jump" />
@@ -134,6 +135,7 @@ const action = project?.kind === 'game' ? 'Play game' : project?.kind === 'video
           )}
           {result && !play && <p class="op-caption">The source material is private, so the build stays offline.</p>}
           {play && <small class="op-caption">Opens in a new tab</small>}
+          {play && project.kind === 'game' && <WebGLHelp />}
           <details open={!play}>
             <summary>Prompt excerpt · {project.revision}</summary>
             <p>{project.excerpt}</p>

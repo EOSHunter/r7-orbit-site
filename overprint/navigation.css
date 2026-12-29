@@ -19,7 +19,7 @@
   place-items: center;
   cursor: pointer;
 }
-html:not(.js) .expand {
+html:not(.nav-pending) .mast:not(.enhanced) .expand {
   display: none;
 }
 .branch .expand[aria-expanded='true'] svg {

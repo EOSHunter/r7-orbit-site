@@ -3,7 +3,7 @@ name: CI
 
 # On main as well as on pull requests: changes that reach main without a pull request (a redesign pushed straight to it, say) would
 # otherwise break these checks unseen, and every later pull request would fail for something it did not do. That is how this check
-# came to fail on every run from October to December 2026 (docs/DECISIONS.md, "The CI check").
+# came to fail on every run from October to December 2026 (docs/decisions/2026-12-25-ci-check.md).
 on:
   pull_request:
   push:

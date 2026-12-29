@@ -49,6 +49,13 @@
     "credit": "Coordinate mode screenshot from Hunter Newton’s R7 Orbit. Collage by Pictor."
   },
   {
+    "path": "/blog/dream-exit/",
+    "id": "print-dream-exit",
+    "motionReady": true,
+    "alt": "A drawn camcorder’s flip-out screen shows a Tape Studio screenshot of the red hatch marked 07 above the glowing entrance to the waterslide tunnel.",
+    "credit": "Screenshot from Hunter’s Dream Exit Tape Studio. Camcorder illustration and cover design by Pictor."
+  },
+  {
     "path": "/blog/hive-coding/",
     "id": "print-hive-coding",
     "motionReady": true,
@@ -481,6 +488,13 @@
     "motionReady": true,
     "alt": "Ret faces box A on a ledge in a screenshot from R7: The Last Iteration. Red and blue paper arrows point in opposite directions behind them.",
     "credit": "Screenshot from Hunter Newton’s R7: The Last Iteration. Collage by Pictor."
+  },
+  {
+    "path": "/projects/stillwater/",
+    "id": "print-project-stillwater-baths",
+    "motionReady": true,
+    "alt": "A player in a yellow hazmat suit stands beside a red spiral waterslide in a collage of Stillwater screenshots. A gold orbit crosses the blue pool.",
+    "credit": "Game captures from Hunter’s Stillwater. Collage by Pictor."
   },
   {
     "path": "/projects/vesper-drift/",

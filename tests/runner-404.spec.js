@@ -117,7 +117,8 @@ test('nothing of the game is requested before interaction; then the chunk and th
   await page.goto(DEEP, { waitUntil: 'load' });
   await page.waitForTimeout(2500); // past the idle callback that would prefetch
   expect(seen.filter((p) => GAME_URL.test(p)), 'before interaction').toEqual([]);
-  expect(seen.some((p) => /three|webgl/i.test(p))).toBe(false);
+  // (webgl.*.js and WebGLHelp.*.js are the guide for a browser without WebGL 2, under 2 kB; three.js comes with the game.)
+  expect(seen.some((p) => /three/i.test(p))).toBe(false);
   await expect(page.locator('link[rel="prefetch"]')).toHaveCount(0);
   await expect(game(page)).toHaveCount(0);
 
@@ -393,6 +394,8 @@ test('without WebGL the game says so, the poster stays, and the page stays usabl
   await wake(page);
   await expect(page.locator('.runner-fallback')).toHaveText('This game needs WebGL.', MOUNTED);
   await expect(game(page)).toHaveAttribute('data-runner-state', 'unsupported');
+  await expect(page.locator('[data-webgl-help]')).toHaveJSProperty('open', true);
+  await expect(page.locator('[data-webgl-help] summary')).toBeFocused();
   await expect(page.locator('canvas')).toHaveCount(0);
   await expect(play(page)).toBeHidden();
   await expect(stage(page)).not.toHaveAttribute('tabindex', /.*/);

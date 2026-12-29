@@ -36,6 +36,8 @@ function search(open: boolean) {
     openFinder();
   }
 }
+// From here the menu button works. Without this mark the phone header goes back to its plain links (paper.css, Frame.astro).
+mast.classList.add('enhanced');
 menu.addEventListener('click', () => {
   search(false);
   toggleMenu(!nav.classList.contains('open'));

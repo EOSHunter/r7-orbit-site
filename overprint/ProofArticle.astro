@@ -17,5 +17,5 @@ const article = proof ? { ...post, data: {
 <ArticlePage
   {...Astro.props}
   post={article}
-  studioCaption={proof?.credit.startsWith('Game screenshots by ') ? proof.credit : undefined}
+  studioCaption={proof && (proof.credit.startsWith('Game screenshots by ') || proof.credit.includes(' illustration and cover design by ')) ? proof.credit : undefined}
 />

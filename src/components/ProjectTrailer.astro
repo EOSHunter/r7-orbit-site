@@ -1,0 +1,143 @@
+---
+import type { ComponentProps } from 'astro/types';
+import Gallery from './Gallery.astro';
+import Icon from './Icon.astro';
+import { localImage, type ProjectData } from './detailCards';
+
+interface Props {
+  trailer: NonNullable<ProjectData['trailer']>;
+  title: string;
+  shots: ComponentProps<typeof Gallery>['shots'];
+}
+
+const { trailer, title, shots } = Astro.props;
+for (const file of [trailer.src, trailer.poster, trailer.captions]) {
+  if (!localImage(file)) throw new Error(`Missing trailer file for ${title}: ${file}`);
+}
+---
+
+<div class:list={['project-media', { 'with-shots': shots.length > 0 }]}>
+  <section aria-labelledby="trailer-heading">
+    <h2 id="trailer-heading" class="eyebrow">Official trailer</h2>
+    <div class="player">
+      <img data-thumbnail={trailer.poster} width="1120" height="630" alt="" />
+      <noscript><img src={trailer.poster} width="1120" height="630" alt="" /></noscript>
+      <a class="play" href={trailer.src} aria-label={`Play the ${title} trailer`} aria-describedby="trailer-note">
+        <span><Icon name="play" /></span>
+      </a>
+      <template>
+        <video controls playsinline preload="none" poster={trailer.poster} tabindex="0"
+          aria-label={`${title} trailer`} aria-describedby="trailer-note">
+          <source src={trailer.src} type="video/mp4" />
+          <track kind="captions" label="English" srclang="en" src={trailer.captions} />
+        </video>
+      </template>
+    </div>
+    <p id="trailer-note">{trailer.note}</p>
+  </section>
+  {shots.length > 0 && (
+    <section aria-labelledby="shots-h">
+      <h2 id="shots-h" class="eyebrow">Gameplay screenshots</h2>
+      <Gallery shots={shots} label={`${title} screenshots`} thumbnailSizes="(min-width: 1180px) 220px, (min-width: 900px) 18vw, 46vw" />
+    </section>
+  )}
+</div>
+
+<script>
+  // A phone can preload the entire gallery with native lazy loading alone.
+  // Keep those requests behind the cover until the reader reaches this section.
+  for (const row of document.querySelectorAll('.project-media')) {
+    const player = row.querySelector('.player');
+    if (!player) continue;
+    player.querySelector('a.play')?.addEventListener('click', (event) => {
+      if (!(event instanceof MouseEvent) || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const video = player.querySelector('template')?.content.querySelector('video');
+      if (!video) return;
+      event.preventDefault();
+      player.replaceChildren(video);
+      video.focus({ preventScroll: true });
+      void video.play().catch(() => { /* Native controls remain available if playback was interrupted. */ });
+    });
+    const load = () => {
+      for (const image of row.querySelectorAll<HTMLImageElement>('img[data-thumbnail]')) {
+        if (image.dataset.sources) image.srcset = image.dataset.sources;
+        if (image.dataset.thumbnail) image.src = image.dataset.thumbnail;
+      }
+    };
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(([entry]) => {
+        if (!entry?.isIntersecting) return;
+        observer.disconnect();
+        load();
+      });
+      observer.observe(player);
+    } else load();
+  }
+</script>
+
+<style>
+  .project-media {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: var(--flow);
+    width: 100%;
+    padding-block: var(--op-space-24);
+    margin-bottom: var(--op-space-24);
+    border-block: var(--rule);
+  }
+  .project-media h2 {
+    margin: 0 0 var(--op-space-16);
+  }
+  .player img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .player .play:focus-visible {
+    outline-offset: -6px;
+  }
+  #trailer-note {
+    margin: var(--op-space-12) 0 0;
+    font-size: var(--op-size-caption);
+  }
+  .project-media :global(.gallery) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--op-space-12);
+  }
+  .project-media :global(.gallery figure) {
+    margin: 0;
+    border: 0;
+    background: none;
+    border-radius: 0;
+  }
+  .project-media :global(.shot) {
+    display: block;
+    width: 100%;
+    padding: 0;
+    background: var(--op-key);
+    border: var(--rule);
+    cursor: zoom-in;
+  }
+  .project-media :global(.shot img) {
+    display: block;
+    aspect-ratio: 16 / 9;
+  }
+  .project-media :global(img[data-thumbnail]:not([src])) {
+    display: none;
+  }
+  .project-media :global(.shot .media) {
+    aspect-ratio: 16 / 9;
+  }
+  .project-media :global(.gallery figcaption) {
+    padding: var(--op-space-4) 0 0;
+    border: 0;
+    font-size: var(--op-size-caption);
+    line-height: 1.3;
+  }
+  @media (min-width: 900px) {
+    .with-shots {
+      grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    }
+  }
+</style>

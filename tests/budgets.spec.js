@@ -18,7 +18,9 @@ const gz = (text) => gzipSync(text, { level: 9 }).length;
 test('the styles every page shares are a file the pages link, not printed in each page', () => {
   const dist = fileURLToPath(new URL('../dist/', import.meta.url));
   const files = routes.map((route) => join(dist, route.path, 'index.html')).filter(existsSync);
-  const framed = files.map((file) => [file, readFileSync(file, 'utf8')]).filter(([, html]) => html.includes('<header class="mast">'));
+  // A project with a Studio cover alone prints its styles on purpose (astro.config.mjs, studioProjectStyles).
+  const framed = files.map((file) => [file, readFileSync(file, 'utf8')])
+    .filter(([, html]) => html.includes('<header class="mast">') && !html.includes('data-studio-cover'));
   expect(framed.length).toBeGreaterThan(10);
   const shared = new Set();
   for (const [file, html] of framed) {

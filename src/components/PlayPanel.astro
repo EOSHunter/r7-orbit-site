@@ -5,6 +5,7 @@
 // only a button that opens the game in a new tab. Without JavaScript the facade is hidden and a plain link takes its place.
 import Icon from './Icon.astro';
 import MediaPlaceholder from './MediaPlaceholder.astro';
+import WebGLHelp from './WebGLHelp.astro';
 import { PLATFORM_LABEL, aspectRatio, playsOnSite, type PlayFields } from '../lib/play';
 import Poster from './Poster.astro';
 
@@ -21,6 +22,8 @@ interface Props extends PlayFields {
   showHeading?: boolean;
   /** Link mode: draw the Play button (default). A project page leaves it out: its header already has the one Play button. */
   showButton?: boolean;
+  /** Shared game blocks default to games. Other playable projects opt out of graphics help. */
+  game?: boolean;
 }
 
 const {
@@ -35,6 +38,7 @@ const {
   id: idProp,
   showHeading = true,
   showButton = true,
+  game = true,
 } = Astro.props;
 const embed = playMode !== 'link';
 // A page of this site opens in the same tab: no new tab, no external icon.
@@ -68,7 +72,7 @@ const id = idProp
         ) : (
           <MediaPlaceholder />
         )}
-        <button class="btn solid play-start" type="button" data-play-start data-play-facade>
+        <button class="btn solid play-start" type="button" data-play-start data-play-facade data-webgl-launch={game || undefined}>
           <Icon name="play" />
           Play {title}
         </button>
@@ -77,11 +81,12 @@ const id = idProp
         <button class="btn" type="button" data-play-fullscreen hidden>
           <span data-play-fullscreen-label>Fullscreen</span>
         </button>
-        <a class="btn" href={playUrl} target="_blank" rel="noopener">
+        <a class="btn" href={playUrl} target="_blank" rel="noopener" data-webgl-launch={game || undefined}>
           Open in a new tab
           <Icon name="external" />
         </a>
       </div>
+      {game && <WebGLHelp />}
       <p class="play-hint" data-play-hint>
         The game loads when you press Play, and keyboard focus moves into it. <kbd>Esc</kbd> leaves fullscreen and
         releases the mouse. <kbd>Tab</kbd> moves focus back to this page, or click anywhere outside the game.
@@ -98,13 +103,22 @@ const id = idProp
     </>
   ) : (
     showButton && (
-      <div class="cluster play-bar">
-        <a class="btn solid" href={playUrl} target={onSite ? undefined : '_blank'} rel={onSite ? undefined : 'noopener'}>
-          <Icon name="play" />
-          Play {title}
-          {!onSite && <Icon name="external" />}
-        </a>
-      </div>
+      <>
+        <div class="cluster play-bar">
+          <a
+            class="btn solid"
+            href={playUrl}
+            target={onSite ? undefined : '_blank'}
+            rel={onSite ? undefined : 'noopener'}
+            data-webgl-launch={(game && !onSite) || undefined}
+          >
+            <Icon name="play" />
+            Play {title}
+            {!onSite && <Icon name="external" />}
+          </a>
+        </div>
+        {game && <WebGLHelp />}
+      </>
     )
   )}
 
