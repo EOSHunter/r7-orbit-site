@@ -1,11 +1,13 @@
 // The apps' characters, drawn by the same code as in the apps (art/), and the one move each of them makes.
+import film from './art/film.js';
 import spool from './art/spool.js';
 import light from './art/switch.js';
 
 type Draw = (at: number, id: string) => string;
-export const MATES: Record<'switch' | 'spool', { box: string; draw: Draw }> = {
+export const MATES: Record<'switch' | 'spool' | 'film', { box: string; draw: Draw }> = {
   switch: { box: '-195 -285 390 570', draw: (at, id) => light(at, id) },
   spool: { box: '-190 -230 474 460', draw: (at, id) => spool(at, id) },
+  film: { box: '-176 -232 480 460', draw: (at, id) => film(at, id) },
 };
 export type MateName = keyof typeof MATES;
 

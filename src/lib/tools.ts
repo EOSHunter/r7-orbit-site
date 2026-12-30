@@ -10,7 +10,7 @@ export interface Tool {
   /** The installer, in public/downloads/. */
   file: string;
   /** Its character (overprint/tools/Mate.astro). */
-  mate: 'bin' | 'switch' | 'spool';
+  mate: 'bin' | 'switch' | 'spool' | 'film';
 }
 
 export const TOOLS: Tool[] = [
@@ -34,6 +34,13 @@ export const TOOLS: Tool[] = [
     line: 'Finds projects with work you never saved to Git.',
     file: 'R7-Loose-Ends-Setup.exe',
     mate: 'spool',
+  },
+  {
+    slug: 'r7-roll-call',
+    name: 'Roll Call',
+    line: 'Backs up your iPhone and iCloud photos.',
+    file: 'R7-Roll-Call-Setup.exe',
+    mate: 'film',
   },
 ];
 

@@ -1,0 +1,15 @@
+---
+// This app has a page of its own design, so [slug].astro leaves it out (src/lib/tools.ts). The rest parameter is always empty:
+// it is only here so that a draft (or a deleted entry) makes no page, like any other project.
+import RollCall from '../../../../overprint/tools/RollCall.astro';
+import { getPosts } from '../../../lib/content-queries';
+
+export async function getStaticPaths() {
+  const post = (await getPosts('projects')).find((project) => project.id === 'r7-roll-call');
+  return post ? [{ params: { page: undefined }, props: { post } }] : [];
+}
+
+const { post } = Astro.props;
+---
+
+<RollCall {post} />

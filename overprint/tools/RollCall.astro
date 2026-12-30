@@ -1,0 +1,124 @@
+---
+import type { SitePost } from '../../src/lib/content-queries';
+import AppPage from './AppPage.astro';
+import backup from './roll/backup.webp';
+import people from './roll/people.webp';
+import swipe from './roll/swipe.webp';
+
+interface Props {
+  post: SitePost<'projects'>;
+}
+const { post } = Astro.props;
+const screens = [
+  {
+    src: backup,
+    alt: 'A backup partway through. Each year has its number of photos and a tag that says Safe or Not yet.',
+    caption: 'Stop whenever you like. It picks up where it left off.',
+  },
+  {
+    src: swipe,
+    alt: 'One photo with a Delete button and a Keep button under it.',
+    caption: 'Swipe left to delete, right to keep.',
+  },
+  {
+    src: people,
+    alt: 'A grid of faces. Two have names and the rest ask, Who is this?',
+    caption: 'Put a name to a face and keep the photos it finds of them.',
+  },
+];
+const needs = [
+  [
+    'From iCloud',
+    "Apple's free iCloud app for Windows, with iCloud Photos turned on. Your PC needs room for the downloads.",
+  ],
+  [
+    'From iPhone',
+    'A cable. If Optimize iPhone Storage is on, most of your photos are probably only in iCloud, so use iCloud instead.',
+  ],
+  [
+    'To see them',
+    'Windows opens newer iPhone photos with two Microsoft add-ons. One is free and the other costs $0.99 in the US. Many PCs already have them, and backing up works without them.',
+  ],
+  [
+    'To run it',
+    "Microsoft Edge WebView2, which most PCs already have. The app is new, and so far it's only been tested on Windows 11.",
+  ],
+];
+---
+
+<AppPage
+  {post}
+  deck="Copies the photos and videos from your iPhone or iCloud to your PC or a drive. Then you can swipe through your iCloud photos and clear out the ones you don't want."
+  about="What it does"
+  points={[
+    [
+      'Backs up',
+      'It sorts everything into folders by year and month, then reads each copy back to check it before calling it safe.',
+    ],
+    [
+      'Swipes',
+      'Go through your iCloud photos one at a time, or pick a whole month or year. Nothing is deleted until you look over your picks and say so.',
+    ],
+    [
+      'Knows faces',
+      "It groups your iCloud backup by who's in each photo. Keep someone, and picking a whole month or year leaves their photos out. It can miss a face, so look over your picks.",
+    ],
+    [
+      'Stays put',
+      'The app never uploads your photos. The faces it finds stay on your PC too, and Forget everyone erases them.',
+    ],
+  ]}
+  know="Before you delete"
+  facts={[
+    [
+      'Deleting goes through iCloud',
+      "Photos you delete also leave your iPhone and anything else that uses your iCloud Photos. Apple keeps them in Recently Deleted for 30 days. With only a cable, the app can back up but can't delete.",
+    ],
+    [
+      'Live Photos lose their motion',
+      "iCloud sends a PC the picture without the moving part, so your backup won't have it. Picking a whole month or year leaves out the Live Photos it finds, unless you add them. It can miss a few edited ones.",
+    ],
+    [
+      'Open your backup first',
+      'Look through the folders and open a few photos before you delete anything. A second copy on another drive is safer than one.',
+    ],
+  ]}
+  note="A photo app isn't worth turning off your protection."
+  last="Get them all in"
+>
+  <section class="band" slot="see" aria-labelledby="see-title">
+    <div class="op-wrap">
+      <h2 class="titlebar" id="see-title">
+        See it work
+      </h2>
+      <p class="lead">These are the app's real screens, with drawings standing in for photos.</p>
+      <div class="screens">
+        {screens.map(({ src, alt, caption }) => (
+          <figure>
+            <img src={src.src} width={src.width} height={src.height} {alt} loading="lazy" decoding="async" />
+            <figcaption>{caption}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+  <section class="band" slot="needs" aria-labelledby="needs-title">
+    <div class="op-wrap">
+      <h2 class="titlebar" id="needs-title">
+        What you need
+      </h2>
+      <ul class="finds">
+        {needs.map(([what, text]) => (
+          <li>
+            <b>{what}</b>
+            <span>{text}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  <p slot="end">
+    It installs just for you, with no admin password. Don't like it? Remove it in Windows Settings like any other app.
+    Your backup stays where it is.
+  </p>
+</AppPage>

@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import sharp from 'sharp';
+import film from './art/film.js';
 import spool from './art/spool.js';
 import light from './art/switch.js';
 
@@ -31,6 +32,11 @@ const page = (fold, lines = '<path d="M-42-26H44M-42 14H44M-42 54H10" fill="none
   cut(`<path d="M-78-100H36l46 46V100H-78Z" fill="${stock}"/><path d="M36-100v46h46Z" fill="${fold}"/>${lines}`);
 const code = '<path d="M-14-20-44 12l30 32M22-20 52 12 22 44" fill="none"/>';
 const folder = cut(`<path d="M-120-70h78l24 28H120V84H-120Z" fill="${yellow}"/><path d="M-120-14H120" fill="none"/>`);
+/** A printed photo of some hills. */
+const photo = (sky, sun, land) =>
+  cut(
+    `<path d="M-104-92H104V92H-104Z" fill="${stock}"/><path d="M-82-70H82V52H-82Z" fill="${sky}"/><circle cx="38" cy="-30" r="20" fill="${sun}"/><path d="M-82 52V10L-34-28 12 22 40 0 82 34V52Z" fill="${land}"/>`,
+  );
 /** A program's window. Its screen goes dark when it is off. */
 const program = (on, bar, inside) =>
   cut(
@@ -100,6 +106,34 @@ const apps = {
         ${riding.join('')}<ellipse cx="1240" cy="985" rx="330" ry="32" fill="${key}"/><g transform="translate(1230 555) scale(1.85)">${spool(1, 'art', false, Math.sin(t * Math.PI * 4) * 0.8)}</g>`);
     },
   },
+  'r7-roll-call': {
+    lines: ['ROLL', 'CALL'],
+    box: '-176 -232 480 460',
+    draw: (id) => film(1, id),
+    size: [0.86, 0.88],
+    /** Photos sail in from both sides and drop behind the canister while its film winds in and out. */
+    frame(t) {
+      const photos = [
+        [cobalt, yellow, mint],
+        [yellow, red, key],
+        [mint, stock, cobalt],
+        [stock, red, yellow],
+        [mint, yellow, red],
+        [yellow, stock, cobalt],
+      ];
+      const flying = photos.map(([sky, sun, land], i) => {
+        const p = (i / 6 + t + 0.08) % 1;
+        const side = i % 2 ? 1 : -1;
+        const x = 960 + side * (1 - p) * 1120;
+        const y = 330 + (i % 3) * 90 - Math.sin(p * Math.PI) * 190;
+        const size = 1.35 * (1 - ease((p - 0.72) / 0.28) * 0.8);
+        return put(x, y, side * (16 - p * 30), size, photo(sky, sun, land));
+      });
+      const out = 0.5 + Math.cos(t * Math.PI * 2) * 0.5;
+      return print(`<path d="M0 0H1920V1080H0Z" fill="${red}"/>${rays(yellow, 0.4)}${floor(mint)}${disc(yellow)}${flying.join('')}
+        <ellipse cx="960" cy="985" rx="290" ry="32" fill="${key}"/><g transform="translate(940 575) scale(1.95)">${film(out, 'art')}</g>`);
+    },
+  },
 };
 
 const data = (path, type) => `data:${type};base64,${readFileSync(here(path)).toString('base64')}`;
@@ -122,11 +156,11 @@ function share({ lines, box, draw, size }) {
 const together = () => {
   const bin = data('../trash/bin.svg', 'image/svg+xml');
   const tile = (bg, circle, inside, i) =>
-    `<div style="position:absolute;top:352px;left:${64 + i * 368}px;width:336px;height:230px;border:4px solid ${key};background:${bg};overflow:hidden"><i style="position:absolute;left:76px;top:23px;width:176px;height:176px;border-radius:50%;background:${circle}"></i>${inside}</div>`;
-  const at = 'style="position:absolute;left:64px;top:11px;width:200px;height:200px"';
+    `<div style="position:absolute;top:352px;left:${64 + i * 276}px;width:244px;height:230px;border:4px solid ${key};background:${bg};overflow:hidden"><i style="position:absolute;left:30px;top:26px;width:176px;height:176px;border-radius:50%;background:${circle}"></i>${inside}</div>`;
+  const at = 'style="position:absolute;left:18px;top:14px;width:200px;height:200px"';
   const drawn = ({ box, draw }, id) => `<svg ${at} viewBox="${box}">${draw(id)}</svg>`;
   return `${base}<h1 style="font-size:122px;top:112px">SMALL TOOLS<br>FOR YOUR <b>PC</b></h1><p class="p" style="bottom:auto;top:58px;left:auto;right:64px;font-size:32px">FREE FOR WINDOWS</p>
-    ${tile(yellow, red, `<img ${at} src="${bin}">`, 0)}${tile(mint, yellow, drawn(apps['r7-still-running'], 'a'), 1)}${tile(cobalt, mint, drawn(apps['r7-loose-ends'], 'b'), 2)}`;
+    ${tile(yellow, red, `<img ${at} src="${bin}">`, 0)}${tile(mint, yellow, drawn(apps['r7-still-running'], 'a'), 1)}${tile(cobalt, mint, drawn(apps['r7-loose-ends'], 'b'), 2)}${tile(red, yellow, drawn(apps['r7-roll-call'], 'c'), 3)}`;
 };
 
 const browser = await chromium.launch({ channel: process.env.CHANNEL });
