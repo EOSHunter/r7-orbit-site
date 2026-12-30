@@ -1,5 +1,6 @@
 ---
-// The page for one of the small Windows apps: what it does, a copy to try, the honest limits and the download.
+// The page for one of the small Windows apps: what it does, a copy to try or pictures of it, the honest limits and the download.
+// Slots: try (the copy, under tryIt), see (pictures, in its place), needs (after the dark band) and end (the last words).
 // Its title, summary and pictures come from src/content/projects/<slug>.md, like any project's.
 import { statSync } from 'node:fs';
 import AuthorByline from '../../src/components/AuthorByline.astro';
@@ -21,17 +22,29 @@ interface Props {
   post: SitePost<'projects'>;
   deck: string;
   /** The line above the copy to try. */
-  tryIt: string;
+  tryIt?: string;
   /** The heading over what the app does, and what goes in it. */
   about: string;
   points: [string, string][];
   /** The dark band: what people should know before they rely on it. */
   know: string;
   facts: [string, string][];
+  /** Ends the advice to leave Smart App Control on. */
+  note?: string;
   /** The last heading. */
   last: string;
 }
-const { post, deck, tryIt, about, points, know, facts, last } = Astro.props;
+const {
+  post,
+  deck,
+  tryIt,
+  about,
+  points,
+  know,
+  facts,
+  note = "This app isn't worth turning off your protection.",
+  last,
+} = Astro.props;
 const data = post.entry.data as unknown as ProjectData;
 const tool = TOOLS.find((one) => one.slug === post.id)!;
 const edition = await loadEdition();
@@ -110,15 +123,18 @@ const path = `/projects/${post.id}/`;
       </div>
     </section>
 
-    <section class="band" id="try" aria-labelledby="try-title">
-      <div class="op-wrap">
-        <h2 class="titlebar" id="try-title">
-          Try it right here
-        </h2>
-        <p class="lead">{tryIt}</p>
-        <slot name="try" />
-      </div>
-    </section>
+    {tryIt && (
+      <section class="band" id="try" aria-labelledby="try-title">
+        <div class="op-wrap">
+          <h2 class="titlebar" id="try-title">
+            Try it right here
+          </h2>
+          <p class="lead">{tryIt}</p>
+          <slot name="try" />
+        </div>
+      </section>
+    )}
+    <slot name="see" />
 
     <section class="band" aria-labelledby="about-title">
       <div class="op-wrap">
@@ -152,7 +168,9 @@ const path = `/projects/${post.id}/`;
       </div>
     </section>
 
-    <Warning note="This app isn't worth turning off your protection." />
+    <slot name="needs" />
+
+    <Warning {note} />
 
     <section class="band" aria-labelledby="last-title">
       <div class="op-wrap last">
@@ -163,10 +181,12 @@ const path = `/projects/${post.id}/`;
           <h2 class="plate" id="last-title">
             {last}
           </h2>
-          <p>
-            It installs just for you, with no admin password, and it never goes online. It needs Microsoft Edge
-            WebView2, which most PCs already have. Don't like it? Remove it in Windows Settings like any other app.
-          </p>
+          <slot name="end">
+            <p>
+              It installs just for you, with no admin password, and it never goes online. It needs Microsoft Edge
+              WebView2, which most PCs already have. Don't like it? Remove it in Windows Settings like any other app.
+            </p>
+          </slot>
           <p class="also">
             <a href="/tools/">See all the tools</a>
           </p>

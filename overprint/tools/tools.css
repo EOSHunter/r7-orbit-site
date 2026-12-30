@@ -19,7 +19,7 @@
   }
   .shelf {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 24px;
     margin-top: 30px;
   }
@@ -53,6 +53,10 @@
   .poster.spool {
     --bg: var(--op-cobalt);
     --disc: var(--op-pool);
+  }
+  .poster.film {
+    --bg: var(--op-signal);
+    --disc: var(--op-ticket);
   }
   .poster::before {
     content: '';
@@ -139,6 +143,26 @@
   }
   .finds li {
     grid-template-columns: 164px minmax(0, 1fr);
+  }
+
+  .screens {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 28px;
+  }
+  .screens figure:first-child {
+    grid-column: 1/-1;
+  }
+  .screens img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: var(--rule);
+    box-shadow: 8px 8px var(--op-key);
+  }
+  .screens figcaption {
+    margin-top: 18px;
+    font-weight: 600;
   }
 
   /* ---------- the copies to try ---------- */
@@ -512,6 +536,10 @@
   }
 
   @media (max-width: 62rem) {
+    .shelf {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 32px 24px;
+    }
     .kit h1 {
       font-size: min(13vw, 6rem);
     }
@@ -522,6 +550,12 @@
     }
   }
   @media (max-width: 40rem) {
+    .screens {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .screens img {
+      box-shadow: 5px 5px var(--op-key);
+    }
     .kit h1 {
       font-size: min(16.4vw, 5rem);
     }

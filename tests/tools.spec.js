@@ -75,6 +75,18 @@ test('Loose Ends opens a project, sorts and looks again', async ({ page }) => {
   await expect(win.locator('.more')).toHaveCount(0);
 });
 
+test("Roll Call shows the app's screens and says what to know before deleting", async ({ page }) => {
+  await open(page, 'r7-roll-call');
+  const screens = page.locator('.screens img');
+  await expect(screens).toHaveCount(3);
+  for (const screen of await screens.all()) {
+    await screen.scrollIntoViewIfNeeded();
+    await expect.poll(() => screen.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
+    await expect(screen).toHaveAttribute('alt', /\S/);
+  }
+  await expect(page.locator('.promises li')).toHaveCount(3);
+});
+
 for (const path of ['/tools/', ...apps.map((tool) => `/projects/${tool.slug}/`)]) {
   for (const width of [320, 768, 1280]) {
     test(`${path} fits and has no accessibility problems at ${width}px`, async ({ page }) => {

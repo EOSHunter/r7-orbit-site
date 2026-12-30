@@ -14,7 +14,7 @@ const edition = await loadEdition();
 const published = new Set((await getPosts('projects')).map((post) => post.id));
 const tools = TOOLS.filter((tool) => published.has(tool.slug));
 const description =
-  'Small free Windows apps that clean up after your games, videos and code. No account and no admin password.';
+  'Small free Windows apps that clean up your PC, keep track of your code and back up your photos. No account and no admin password.';
 const ld = [
   collectionPageLd(site, { path: '/tools/', name: 'Tools', description }),
   itemListLd(site, {
@@ -31,7 +31,7 @@ const ld = [
   {description}
   current="/tools/"
   image="/media/tools/share.jpg"
-  imageAlt="Small tools for your PC. The smiling trash can, light switch and spool of thread from the three apps."
+  imageAlt="Small tools for your PC. The smiling trash can, light switch, spool of thread and film canister from the four apps."
 >
   <script slot="head" type="application/ld+json" set:html={jsonLdString(ld)} />
   <div class="trash">
@@ -39,7 +39,7 @@ const ld = [
       <h1>
         Small tools for your <b>PC</b>
       </h1>
-      <p class="op-deck">Free Windows apps that clean up after your games, videos and code.</p>
+      <p class="op-deck">Free Windows apps that clean up your PC, keep track of your code and back up your photos.</p>
       <ul class="shelf">
         {tools.map((tool) => (
           <li>
